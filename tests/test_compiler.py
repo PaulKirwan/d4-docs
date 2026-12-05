@@ -359,3 +359,24 @@ def test_architecture_index_requires_level_one(tmp_path):
                          "--out", str(tmp_path / "x"))
     assert result.returncode == 3
     assert "D4-E006" in result.stderr
+
+
+def test_l3_focus_container_not_rendered_twice(tmp_path):
+    mmd = tmp_path / "L3.mmd"
+    assert run_compile(*render_args("mermaid", 3, mmd)).returncode == 0
+    text = mmd.read_text(encoding="utf-8")
+    assert "subgraph SYS_PAY_CNT_API[" in text
+    assert "\n  SYS_PAY_CNT_API[\"" not in text
+
+    puml = tmp_path / "L3.puml"
+    assert run_compile(*render_args("plantuml", 3, puml)).returncode == 0
+    text = puml.read_text(encoding="utf-8")
+    assert "Container_Boundary(SYS_PAY_CNT_API" in text
+    assert "\nContainer(SYS_PAY_CNT_API" not in text
+
+
+def test_ticket_relationship_description_is_synthesized(tmp_path):
+    result = run_compile("tickets", "--arch", str(EXAMPLE_ARCH), "--out", "-")
+    assert result.returncode == 0
+    assert "**Description:** Execute charge from SYS-PAY.CNT-API.CMP-ROUTER" in result.stdout
+    assert "synchronous" in result.stdout

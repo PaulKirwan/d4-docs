@@ -57,6 +57,7 @@
 **Type:** Integration Task
 **Status:** active
 **Traceability:** `REL-API-CACHE-01`
+**Description:** Read idempotency key from SYS-PAY.CNT-API to SYS-PAY.CNT-CACHE; via Redis / TLS; synchronous
 **Required annotation:** `@arch-rel: REL-API-CACHE-01`
 **Required test name:** `Test_REL_API_CACHE_01_Behaviour`
 **Acceptance criteria:**
@@ -68,6 +69,7 @@
 **Type:** Integration Task
 **Status:** active
 **Traceability:** `REL-API-EVENTS-01`
+**Description:** Publish payment authorized from SYS-PAY.CNT-API.CMP-ROUTER to SYS-PAY.CNT-EVENTS; via Kafka; asynchronous; classification: restricted: PII
 **Required annotation:** `@arch-rel: REL-API-EVENTS-01`
 **Required test name:** `Test_REL_API_EVENTS_01_Behaviour`
 **Acceptance criteria:**
@@ -79,6 +81,7 @@
 **Type:** Integration Task
 **Status:** active
 **Traceability:** `REL-API-LEDGER-01`
+**Description:** Record pending authorization from SYS-PAY.CNT-API.CMP-ROUTER to SYS-PAY.CNT-LEDGER; via SQL / TLS 1.3; synchronous; classification: restricted: PII, Financial
 **Required annotation:** `@arch-rel: REL-API-LEDGER-01`
 **Required test name:** `Test_REL_API_LEDGER_01_Behaviour`
 **Acceptance criteria:**
@@ -90,6 +93,7 @@
 **Type:** Integration Task
 **Status:** active
 **Traceability:** `REL-API-STRIPE-01`
+**Description:** Execute charge from SYS-PAY.CNT-API.CMP-ROUTER to EXT-STRIPE; via HTTPS / JSON; synchronous; classification: restricted: PII, Financial; resilience: Circuit Breaker + Exponential Backoff
 **Required annotation:** `@arch-rel: REL-API-STRIPE-01`
 **Required test name:** `Test_REL_API_STRIPE_01_Behaviour`
 **Acceptance criteria:**
@@ -101,6 +105,7 @@
 **Type:** Integration Task
 **Status:** active
 **Traceability:** `REL-OPERATOR-API-01`
+**Description:** Review payment exceptions from PER-OPERATOR to SYS-PAY.CNT-API; via HTTPS; synchronous
 **Required annotation:** `@arch-rel: REL-OPERATOR-API-01`
 **Required test name:** `Test_REL_OPERATOR_API_01_Behaviour`
 **Acceptance criteria:**

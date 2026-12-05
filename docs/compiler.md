@@ -424,6 +424,9 @@ Rules:
 - Skip `deprecated`; skip any entity with non-empty `plan_refs`.
 - Sort by type (`CNT`, `CMP`, `REL`) then ID.
 - Relationships use `label`, not `name`.
+- A relationship ticket without an explicit `description` synthesizes one from
+  `label`, `source`, `target`, `protocol`, `sync`, `data_classification`, and
+  `resilience`.
 - The ticket body must include the required annotation and test-name convention.
 - Ticket mode does not emit a provenance header; it is not a compiled diagram.
 

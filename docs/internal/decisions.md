@@ -671,3 +671,33 @@ The linter checks local links and index completeness, and verifies the usual
 - Negative: all targets must be recompiled when the index is regenerated.
 - Follow-ups: keep link labels free of non-L1 traceability IDs so the L1 ID
   check remains exact.
+
+---
+
+## DEC-D4-019 — Structural review hardening
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** linter.md §5, compiler.md §12
+
+### Context
+
+Architecture review found two classes of defect that the gate missed: components
+with no incident relationships, and adapter bugs that rendered a node twice.
+Integration-task tickets were also hollow when relationships had no explicit
+description.
+
+### Decision
+
+Add `D4-L046` as a warning for containers/components with zero incident
+relationships, `D4-L047` as an error for duplicate node IDs in non-Markdown
+artifacts, and synthesize relationship-ticket descriptions from the model fields
+when no description exists.
+
+### Consequences
+
+- Positive: structurally hollow models are visible; duplicate-node adapter bugs
+  fail the gate; integration tasks are actionable.
+- Negative: planned/deprecated floating components now produce warnings.
+- Follow-ups: none.

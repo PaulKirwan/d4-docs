@@ -201,7 +201,8 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
     else:  # level 3
         focus_node = next(n for n in nodes if n["id"] == focus)
         contained = [n for n in nodes if n["kind"] == "CMP"]
-        outside = [n for n in nodes if n["kind"] not in ("SYS", "CMP")]
+        outside = [n for n in nodes
+                   if n["kind"] not in ("SYS", "CMP") and n["id"] != focus]
         lines.append(f'  subgraph {aliases[focus]}["{esc(boundary_label(focus_node))}"]')
         for n in contained:
             lines.append(f'    {aliases[n["id"]]}["{html_label(n)}"]:::{visual_class(n)}')
@@ -462,7 +463,8 @@ def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
     else:
         focus_node = next(n for n in nodes if n["id"] == focus)
         cmps = [n for n in nodes if n["kind"] == "CMP"]
-        others = [n for n in nodes if n["kind"] not in ("SYS", "CMP")]
+        others = [n for n in nodes
+                  if n["kind"] not in ("SYS", "CMP") and n["id"] != focus]
         lines.append(f'Container_Boundary({aliases[focus]}, "[{focus}] {focus_node["name"]}") {{')
         for n in cmps:
             out = node_decl(n)

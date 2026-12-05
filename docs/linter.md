@@ -135,6 +135,8 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Unexpected relationship in artifact for this view | `D4-L043` | error |
 | Broken local link in a Markdown artifact | `D4-L044` | error |
 | Architecture index omits a declared target | `D4-L045` | error |
+| Container/component has no incident relationships | `D4-L046` | warning |
+| Node ID appears more than once in a non-Markdown artifact | `D4-L047` | error |
 
 Escalation flags: `--strict-tickets` makes `D4-L010` fatal;
 `--strict-drift` makes `D4-L022` fatal.

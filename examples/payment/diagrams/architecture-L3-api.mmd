@@ -17,7 +17,6 @@ flowchart TD
   end
   EXT_STRIPE["<code>[EXT-STRIPE]</code><br/><b>Stripe Payment Gateway</b><br/><i>[External SaaS]</i><br/>🏷️ Standards: PCI-DSS Level 1"]:::external
   PER_OPERATOR["<code>[PER-OPERATOR]</code><br/><b>Merchant Operations Staff</b><br/><i>[Person: external_person]</i>"]:::personExternal
-  SYS_PAY_CNT_API["<code>[SYS-PAY.CNT-API]</code><br/><b>Payment Gateway API</b><br/><i>[Container: service; Go, gRPC, REST]</i><br/>🏷️ Standards: PCI-DSS v4.0"]:::container
   SYS_PAY_CNT_CACHE["<code>[SYS-PAY.CNT-CACHE]</code><br/><b>Payment Cache</b><br/><i>[Container: cache; Redis]</i>"]:::cache
   SYS_PAY_CNT_EVENTS["<code>[SYS-PAY.CNT-EVENTS]</code><br/><b>Payment Event Bus</b><br/><i>[Container: queue; Kafka]</i>"]:::queue
   SYS_PAY_CNT_LEDGER["<code>[SYS-PAY.CNT-LEDGER]</code><br/><b>Double-Entry Ledger</b><br/><i>[Container: database; PostgreSQL 16]</i><br/>🏷️ Standards: ACID, SOC2"]:::datastore

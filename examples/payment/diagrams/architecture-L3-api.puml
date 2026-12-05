@@ -22,7 +22,6 @@ Container_Boundary(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API] Payment Gateway API") {
 }
 System_Ext(EXT_STRIPE, "[EXT-STRIPE] Stripe Payment Gateway", "external_saas", $tags="d4_ext")
 Person_Ext(PER_OPERATOR, "[PER-OPERATOR] Merchant Operations Staff", $tags="d4_person_external")
-Container(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API] Payment Gateway API", "service; Go, gRPC, REST", "Standards: PCI-DSS v4.0", $tags="d4_container")
 Container(SYS_PAY_CNT_CACHE, "[SYS-PAY.CNT-CACHE] Payment Cache", "cache; Redis", $tags="d4_cache")
 Container(SYS_PAY_CNT_EVENTS, "[SYS-PAY.CNT-EVENTS] Payment Event Bus", "queue; Kafka", $tags="d4_queue")
 Container(SYS_PAY_CNT_LEDGER, "[SYS-PAY.CNT-LEDGER] Double-Entry Ledger", "database; PostgreSQL 16", "Standards: ACID, SOC2", $tags="d4_db")

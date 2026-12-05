@@ -14,6 +14,8 @@ and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 - D4-L009 duplicate declaration in a Structurizr DSL artifact (error)
 - D4-L044 broken local link in a Markdown artifact (error)
 - D4-L045 architecture index missing a declared target (error)
+- D4-L046 container/component with no incident relationships (warning)
+- D4-L047 duplicate node ID occurrence in an artifact (error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
@@ -383,7 +385,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     if duplicate:
         return fatal_exit()
 
-    # 5-6. per-sidecar model checks with defaults applied
+    # 5. structural warning: nodes with no incident relationships
+    for path, model in sidecars:
+        sys_model = model.get("system", {})
+        touched: Set[str] = set()
+        for rel in sys_model.get("relationships", []) or []:
+            touched.add(rel.get("source", ""))
+            touched.add(rel.get("target", ""))
+        for cnt in sys_model.get("containers", []) or []:
+            if cnt["id"] not in touched:
+                add(DIAG_CODES["lint_isolated"], "warning",
+                    f"container {cnt['id']} has no incident relationships",
+                    path, cnt["id"])
+            for cmp_ in cnt.get("components", []) or []:
+                if cmp_["id"] not in touched:
+                    add(DIAG_CODES["lint_isolated"], "warning",
+                        f"component {cmp_['id']} has no incident relationships",
+                        path, cmp_["id"])
+
+    # 6. per-sidecar model checks with defaults applied
     for path, model in sidecars:
         apply_defaults(model)
         for d in validate_model(model, path, codes=LINT_CODES):
@@ -576,6 +596,16 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
                     add(DIAG_CODES["lint_index_missing"], "error",
                         f"{out_path}: architecture index does not link to {other['output']}",
                         artifact_path)
+
+    if fmt not in ("markdown", "architecture-index"):
+        occurrences: Dict[str, int] = {}
+        for node_id in NODE_ID_RE.findall(text):
+            occurrences[node_id] = occurrences.get(node_id, 0) + 1
+        for node_id, count in sorted(occurrences.items()):
+            if count > 1:
+                add(DIAG_CODES["lint_duplicate_in_artifact"], "error",
+                    f"{out_path}: node ID {node_id} appears {count} times",
+                    artifact_path, node_id)
 
     found_nodes, found_rels = extract_ids(text)
     for missing in sorted(expected_nodes - found_nodes):

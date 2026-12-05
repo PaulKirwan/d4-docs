@@ -6,6 +6,17 @@ A fresh `d4_init.py` scaffold still has `{{...}}` template values. Replace them 
 `system.arch.yaml` before compiling or validating. This is a single friendly
 error; it suppresses the cascade of ID-regex failures.
 
+## `D4-L046` structurally isolated node
+
+A container or component has no relationship touching it. Add the missing flow or
+confirm the node is intentionally standalone. This is a warning, not a gate
+failure.
+
+## `D4-L047` duplicate node in an artifact
+
+A non-Markdown artifact renders the same node ID twice — usually an adapter
+bug. Recompile; if it persists, report the model and target.
+
 ## `D4-L044` / `D4-L045` Markdown link/index failures
 
 - `D4-L044`: a generated Markdown page links to a missing local file; recompile

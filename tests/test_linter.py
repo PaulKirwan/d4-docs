@@ -467,3 +467,29 @@ def test_architecture_index_missing_target_is_reported(tmp_path):
     result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
                         "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
     assert "D4-L045" in error_codes(result)
+
+
+def test_isolated_model_component_warns(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-ISO\n"
+        "  name: Isolated\n"
+        "  containers:\n"
+        "    - id: SYS-ISO.CNT-APP\n"
+        "      name: App\n"
+        "      type: service\n"
+        "      status: planned\n"
+        "      components:\n"
+        "        - id: SYS-ISO.CNT-APP.CMP-FLOAT\n"
+        "          name: Floating\n"
+        "          type: module\n"
+        "          status: planned\n",
+        encoding="utf-8",
+    )
+    result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
+                        "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
+    payload = lint_json(result)
+    assert payload["status"] == "pass"
+    assert any(d["code"] == "D4-L046" for d in payload["diagnostics"])
