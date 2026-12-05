@@ -100,6 +100,7 @@ before a diagram “missing ID” cascade.
 | :--- | :--- | :--- |
 | YAML parse / duplicate keys | `D4-L002` | error |
 | Unfilled `{{placeholders}}` in scaffold | `D4-L008` | error |
+| Duplicate Structurizr declaration | `D4-L009` | error |
 | JSON Schema validation | `D4-L003` | error |
 | Unknown field / bad enum | `D4-L003` | error |
 | Duplicate ID across sidecars | `D4-L001` | error |

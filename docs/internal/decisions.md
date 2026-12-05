@@ -531,6 +531,7 @@ cross-field rules the spec assigns to schema enforcement.
 - Compiler and linter share `tools/d4_model.py` for loading, validation,
   zoom filtering, aggregation, and canonicalization — they cannot diverge.
 - New diagnostic codes (documented in `linter.md` §5a):
+  `D4-L009` duplicate Structurizr declaration,
   `D4-L030` changed cross-boundary flow without label (error),
   `D4-L031` cross-boundary flow advisory, `D4-L032` audit input failure,
   `D4-L040`–`L043` diagram content checks (both directions).

@@ -303,3 +303,37 @@ def test_scaffold_placeholders_report_one_friendly_compiler_error(tmp_path):
     assert result.returncode == 2
     assert "D4-E008" in result.stderr
     assert "placeholder" in result.stderr.lower()
+
+
+def test_structurizr_l1_deduplicates_person_with_multiple_relationships(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-PERSON\n"
+        "  name: Person Test\n"
+        "  containers:\n"
+        "    - id: SYS-PERSON.CNT-APP\n"
+        "      name: App\n"
+        "      type: service\n"
+        "  persons:\n"
+        "    - id: PER-ANALYST\n"
+        "      name: Analyst\n"
+        "      type: external_person\n"
+        "  relationships:\n"
+        "    - id: REL-ANALYST-APP-01\n"
+        "      source: PER-ANALYST\n"
+        "      target: SYS-PERSON.CNT-APP\n"
+        "      label: View\n"
+        "    - id: REL-ANALYST-APP-02\n"
+        "      source: PER-ANALYST\n"
+        "      target: SYS-PERSON.CNT-APP\n"
+        "      label: Edit\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "L1.dsl"
+    result = run_compile("render", "--arch", str(sidecar), "--target", "structurizr",
+                         "--level", "1", "--out", str(out))
+    assert result.returncode == 0, result.stderr
+    text = out.read_text(encoding="utf-8")
+    assert text.count("PER_ANALYST = person") == 1

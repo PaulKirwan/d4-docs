@@ -6,6 +6,11 @@ A fresh `d4_init.py` scaffold still has `{{...}}` template values. Replace them 
 `system.arch.yaml` before compiling or validating. This is a single friendly
 error; it suppresses the cascade of ID-regex failures.
 
+## `D4-L009` duplicate Structurizr identifier
+
+The Structurizr adapter emitted the same identifier twice (usually a dedupe bug).
+Recompile; if it persists, report it with the sidecar and `.dsl` artifact.
+
 ## `D4-E007` cannot load schema
 
 The tool cannot find `schema/d4-arch.schema.json`.

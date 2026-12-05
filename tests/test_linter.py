@@ -12,11 +12,15 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
+sys.path.insert(0, str(REPO_ROOT))
 
 from conftest import (  # noqa: E402
     EXAMPLE, EXAMPLE_ARCH, NEGATIVE, REPO_ROOT, SCHEMA,
-    annotation_dir, error_codes, header_hash_swapped, lint_json, run_linter,
+    annotation_dir, error_codes, header_hash_swapped, lint_json, run_compile,
+    run_linter,
 )
+
+from d4_linter import duplicate_dsl_declarations  # noqa: E402
 
 
 def lint(arch, tmp_path, *, src=None, tests=None, iac=None, extra=()):
@@ -371,3 +375,39 @@ def test_text_output_includes_pathless_ghost_diagnostics(tmp_path):
     assert "D4-L013" in result.stdout
     assert str(ghost) in result.stdout
     assert "other findings" in result.stdout
+
+
+def test_structurizr_duplicate_declarations_are_detected():
+    text = """
+    model {
+      PER_ANALYST = person "Analyst"
+      PER_ANALYST = person "Analyst again"
+      SYS_DATA = softwareSystem "Data"
+    }
+    """
+    assert duplicate_dsl_declarations(text) == ["PER_ANALYST"]
+
+
+def test_linter_rejects_duplicate_structurizr_declaration(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-DUP-DSL\n"
+        "  name: Duplicate DSL\n"
+        "  render_targets:\n"
+        '    - format: "structurizr"\n'
+        '      output: "L1.dsl"\n'
+        "      zoom_level: 1\n",
+        encoding="utf-8",
+    )
+    artifact = tmp_path / "L1.dsl"
+    assert run_compile("render", "--arch", str(sidecar), "--target", "structurizr",
+                       "--level", "1", "--out", str(artifact)).returncode == 0
+    text = artifact.read_text(encoding="utf-8")
+    dup = '    SYS_DUP_DSL = softwareSystem "[SYS-DUP-DSL] Duplicate" "" "d4-system"\n'
+    artifact.write_text(text.replace("  model {\n", "  model {\n" + dup), encoding="utf-8")
+
+    result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
+                        "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
+    assert "D4-L009" in error_codes(result)
