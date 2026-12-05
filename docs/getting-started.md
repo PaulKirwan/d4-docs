@@ -111,8 +111,9 @@ target:
   zoom_level: 2
 ```
 
-The generated page embeds the Mermaid view, carries the provenance header, and
-links to the sidecar and raw `.mmd` source.
+The generated page embeds the Mermaid view, carries the provenance header,
+adds overview/node/relationship tables and boundary-crossing notes, and links to
+the sidecar and raw `.mmd` source.
 
 For an architectural landing page, add one level-1 index target:
 

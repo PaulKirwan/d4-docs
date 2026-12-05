@@ -380,3 +380,15 @@ def test_ticket_relationship_description_is_synthesized(tmp_path):
     assert result.returncode == 0
     assert "**Description:** Execute charge from SYS-PAY.CNT-API.CMP-ROUTER" in result.stdout
     assert "synchronous" in result.stdout
+
+
+def test_markdown_page_has_human_readable_sections(tmp_path):
+    out = tmp_path / "L2.md"
+    assert run_compile(*render_args("markdown", 2, out)).returncode == 0
+    text = out.read_text(encoding="utf-8")
+    assert "## Overview" in text
+    assert "## Diagram" in text
+    assert "## Nodes" in text
+    assert "## Relationships" in text
+    assert "## Boundary crossings" in text
+    assert "Payment Gateway API" in text

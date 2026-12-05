@@ -378,7 +378,13 @@ relationship "deprecated" { color "#94A3B8" style dashed }
 - Emit a provenance header as an HTML comment on the first line.
 - Add a Markdown title containing the expected node ID for the view: the system
   ID for L1/L2 and the focus container ID for L3.
+- Add a human-readable `## Overview` with the view scope and node/relationship
+  counts.
 - Embed the Mermaid adapter body in a fenced `mermaid` block.
+- Add `## Nodes` and `## Relationships` tables with IDs, names, kinds, types,
+  technologies, status, standards, actions, protocols, and sync mode.
+- Add a `## Boundary crossings` section when any edge crosses an `EXT-*`
+  boundary.
 - Link to the sidecar and, when a Mermaid target exists for the same
   level/focus, the raw `.mmd` file. Links are computed from the declared
   Markdown output path so output is byte-identical when compiled elsewhere.

@@ -8,7 +8,8 @@ error; it suppresses the cascade of ID-regex failures.
 
 ## `D4-L046` structurally isolated node
 
-A container or component has no relationship touching it. Add the missing flow or
+A component has no relationship touching it, or a container has no incident
+relationship and none of its components do either. Add the missing flow or
 confirm the node is intentionally standalone. This is a warning, not a gate
 failure.
 

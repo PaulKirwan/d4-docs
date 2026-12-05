@@ -916,7 +916,7 @@ Adapter contract:
 | Draw.io | Uncompressed `<mxfile>` XML; no timestamp; stable cell IDs; parent/child boundaries; deterministic grid; exact palette/component/actor/queue/cache styles; `endArrow=block` sync, `dashed=1;endArrow=open;endFill=0` async; red cross-boundary; Draw.io 24.0+ |
 | PlantUML | C4 includes; `AddElementTag`/`AddRelTag` palette; `System_Boundary`, `Container_Boundary`, `Component`, `Container`, `System_Ext`, `Person`/`Person_Ext`; async/cross-boundary/deprecated tags; C4-PlantUML 2.10+ |
 | Structurizr | DSL workspace with `model`/`views`; C4 `softwareSystem`/`container`/`component`/`person`; L1 `systemContext`, L2 `container`, L3 `component`; D4 tags and styles; `//` provenance header; Structurizr CLI v2026.09.19+ |
-| Markdown | Human-readable page with a fenced Mermaid view, provenance header, sidecar link, and raw Mermaid link; HTML-comment provenance header |
+| Markdown | Human-readable page with overview counts, fenced Mermaid view, node/relationship tables, boundary crossings, provenance header, and sidecar/raw links |
 | Architecture index | Landing page with the L1 Mermaid view, provenance header, sidecar link, and links to every declared view/target; `zoom_level` 1 only |
 
 Ticket mode follows §5.2. It skips deprecated entities and entities with

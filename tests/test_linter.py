@@ -493,3 +493,66 @@ def test_isolated_model_component_warns(tmp_path):
     payload = lint_json(result)
     assert payload["status"] == "pass"
     assert any(d["code"] == "D4-L046" for d in payload["diagnostics"])
+
+
+def test_l046_container_is_not_warned_when_components_are_wired(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-WIRED\n"
+        "  name: Wired\n"
+        "  containers:\n"
+        "    - id: SYS-WIRED.CNT-APP\n"
+        "      name: App\n"
+        "      type: service\n"
+        "      status: planned\n"
+        "      components:\n"
+        "        - id: SYS-WIRED.CNT-APP.CMP-WORKER\n"
+        "          name: Worker\n"
+        "          type: module\n"
+        "          status: planned\n"
+        "  externals:\n"
+        "    - id: EXT-TARGET\n"
+        "      name: Target\n"
+        "      type: external_system\n"
+        "  relationships:\n"
+        "    - id: REL-WORKER-TARGET-01\n"
+        "      source: SYS-WIRED.CNT-APP.CMP-WORKER\n"
+        "      target: EXT-TARGET\n"
+        "      label: Send\n"
+        "      status: planned\n",
+        encoding="utf-8",
+    )
+    result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
+                        "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
+    payload = lint_json(result)
+    assert payload["status"] == "pass"
+    assert not any(d["code"] == "D4-L046" for d in payload["diagnostics"])
+
+
+def test_l046_container_is_warned_when_components_are_also_unwired(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-HOLLOW\n"
+        "  name: Hollow\n"
+        "  containers:\n"
+        "    - id: SYS-HOLLOW.CNT-APP\n"
+        "      name: App\n"
+        "      type: service\n"
+        "      status: planned\n"
+        "      components:\n"
+        "        - id: SYS-HOLLOW.CNT-APP.CMP-WORKER\n"
+        "          name: Worker\n"
+        "          type: module\n"
+        "          status: planned\n",
+        encoding="utf-8",
+    )
+    result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
+                        "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
+    payload = lint_json(result)
+    messages = [d["message"] for d in payload["diagnostics"] if d["code"] == "D4-L046"]
+    assert any("container SYS-HOLLOW.CNT-APP" in m for m in messages)
+    assert any("component SYS-HOLLOW.CNT-APP.CMP-WORKER" in m for m in messages)

@@ -690,8 +690,8 @@ description.
 
 ### Decision
 
-Add `D4-L046` as a warning for containers/components with zero incident
-relationships, `D4-L047` as an error for duplicate node IDs in non-Markdown
+Add `D4-L046` as a warning for components with zero incident relationships;
+containers warn only when neither the container nor any component is wired, `D4-L047` as an error for duplicate node IDs in non-Markdown
 artifacts, and synthesize relationship-ticket descriptions from the model fields
 when no description exists.
 

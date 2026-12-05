@@ -138,6 +138,11 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Container/component has no incident relationships | `D4-L046` | warning |
 | Node ID appears more than once in a non-Markdown artifact | `D4-L047` | error |
 
+`D4-L046` warns per component with zero incident relationships; a container is
+warned only when neither it nor any of its components has an incident
+relationship. This avoids noise when the model uses precise component-level
+edges.
+
 Escalation flags: `--strict-tickets` makes `D4-L010` fatal;
 `--strict-drift` makes `D4-L022` fatal.
 
