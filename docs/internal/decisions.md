@@ -49,7 +49,7 @@ canonical sources after this decision.
 ## DEC-D4-002 — Supported targets in v1.0
 
 - **Date:** 2026-12-05
-- **Status:** accepted
+- **Status:** superseded by DEC-D4-016
 - **Deciders:** Architecture
 - **Traceability:** SPEC-D4-001 §1.1
 
@@ -559,3 +559,41 @@ cross-field rules the spec assigns to schema enforcement.
   contracts; behavior changes must update both.
 - Follow-ups: keep §5a in `linter.md` in sync; record new codes there
   first.
+
+---
+
+## DEC-D4-016 — Promote the Structurizr adapter into v1.0
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** SPEC-D4-001 §1.1, §9; compiler.md §9
+
+### Context
+
+DEC-D4-002 deferred Structurizr, but v1.0 has not been tagged and the adapter is
+now small enough to complete the target set. The compiler already has a shared
+filtered model and three adapter implementations; Structurizr DSL can consume the
+same nodes/edges.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Keep Structurizr deferred | No new surface | Leaves the advertised target unfinished |
+| 2 | Implement Adapter D now | Completes the C4 target set; text artifact; straightforward linter checks | Adds DSL syntax and styles to maintain |
+| 3 | Add only a partial adapter | Less work | Still not usable; violates the support statement |
+
+### Decision
+
+Implement Structurizr as Adapter D in v1.0. The target value is `structurizr`,
+the artifact is `.dsl`, the provenance header uses `//`, and the adapter emits
+L1 `systemContext`, L2 `container`, and L3 `component` views with D4 tags/styles.
+The linter treats `.dsl` as text and checks it like Mermaid/PlantUML.
+
+### Consequences
+
+- Positive: all four C4 targets are supported and golden-tested.
+- Negative: Structurizr DSL syntax becomes part of the v1.0 contract.
+- Follow-ups: validate goldens with the pinned Structurizr CLI when available;
+  keep the adapter's tags/styles in sync with spec §4.1.

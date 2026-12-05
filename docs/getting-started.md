@@ -86,7 +86,7 @@ Rules to remember:
   the containing container name.
 - `CNT`/`CMP`/`REL` use `planned`, `active`, or `deprecated`.
 - `planned` and `deprecated` are exempt from code annotations.
-- Structurizr is not supported in v1.0.
+- Structurizr is supported through the `.dsl` target.
 - Level 3 render targets require `focus`.
 
 See [sidecar-starter-template.yaml](../templates/documents/sidecar-starter-template.yaml)
@@ -101,7 +101,7 @@ python3 tools/d4_compile.py render \
   --out docs/architecture/L2.mmd
 ```
 
-Repeat for Mermaid, Draw.io, and PlantUML as needed.
+Repeat for Mermaid, Draw.io, PlantUML, and Structurizr as needed.
 
 Each artifact gets a `model-sha256` provenance header. Commit the text artifact
 together with the sidecar change.

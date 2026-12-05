@@ -47,7 +47,7 @@ repository was reset for reuse.
 | Multi-sidecar linter | `--arch` glob, roots unclear | Global registry, shared roots, per-sidecar diagram checks |
 | Boundary audit | Config not defined | Explicit `--base-ref`/`--changed-files`, `--fail-on-boundary`, `--security-label` |
 | Reference example | YAML only | YAML plus annotated source, tests, and IaC fixtures |
-| Golden coverage | Subset | All three targets × all three levels |
+| Golden coverage | Subset | All four targets × all three levels |
 | Schema ordering | Field table/schema before new fields | Model decisions first; schema and field table last |
 
 ## 4. Implementation status
@@ -60,11 +60,11 @@ The executable toolchain landed on 2026-12-05 (plan Phases 1–4):
 - `d4_linter.py` — global ID registry, zoom-aware diagram checks, content-hash
   drift, and boundary audit.
 - `examples/payment/` — reference sidecar, annotated src/tests/iac fixtures,
-  nine goldens, and `tickets.md`.
+  twelve goldens, and `tickets.md`.
 - `tests/` — schema, compiler, linter, goldens, and fixture coverage.
 - `.github/workflows/d4.yml` — the CI gate.
 
-Structurizr remains Planned — not implemented (v1.1 backlog).
+Structurizr is supported in v1.0.
 
 ## 5. How to use the new set
 
@@ -81,5 +81,5 @@ Structurizr remains Planned — not implemented (v1.1 backlog).
 - Use `specification.md`, `compiler.md`, `linter.md`, and
   `tooling.md`.
 - Use `docs/` as the canonical documentation path.
-- Structurizr is always written as “Planned — not implemented” in v1.0.
+- Structurizr is supported in v1.0; see the compiler contract.
 - Historical mentions of DDDD belong only in this migration note.

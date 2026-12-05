@@ -10,6 +10,7 @@ and audits cross-boundary changes.
 Diagnostic codes beyond the contract tables (which are silent about diagram
 and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 
+- D4-L008 unfilled {{placeholder}} values in a scaffold (error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
@@ -49,6 +50,7 @@ from d4_model import (  # noqa: E402
     check_schema_version,
     load_sidecar_file,
     load_sidecar_text,
+    placeholder_count,
     model_sha256,
     render_view,
     sidecar_sha256,
@@ -70,7 +72,7 @@ REL_ID_RE = re.compile(r"\[(REL-[A-Za-z0-9\-]+(?:\s*,\s*REL-[A-Za-z0-9\-]+)*)\]"
 HEADER_RE = re.compile(
     r"d4-generated:\s*model-sha256=([0-9a-f]{64})\s+sidecar-sha256=([0-9a-f]{64})\s+"
     r"schema_version=([0-9.]+)\s+level=([123])\s+focus=(\S+)\s+"
-    r"target=(mermaid|drawio|plantuml)\s+generator=d4-compiler/(\S+)")
+    r"target=(mermaid|drawio|plantuml|structurizr)\s+generator=d4-compiler/(\S+)")
 
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz",
               ".tgz", ".whl", ".so", ".dylib", ".dll", ".exe", ".bin", ".class",
@@ -295,7 +297,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     if load_diags:
         return fatal_exit()
 
-    # 2. schema validation + schema_version policy
+    # 2. friendly placeholder pre-check — stop before cascading schema errors
+    for path, model in sidecars:
+        placeholders = placeholder_count(model)
+        if placeholders:
+            add(DIAG_CODES["lint_placeholder"], "error",
+                f"{path} still contains {placeholders} template placeholder(s); "
+                "replace {{...}} values before validation", path)
+    if any(d["severity"] == "error" for d in diagnostics):
+        return fatal_exit()
+
+    # 3. schema validation + schema_version policy
     schema_path = args.schema or DEFAULT_SCHEMA
     if not os.path.isabs(schema_path):
         candidate = os.path.join(REPO_ROOT, schema_path)
@@ -318,7 +330,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if any(d["severity"] == "error" for d in diagnostics):
         return fatal_exit()
 
-    # 3. global ID registry — duplicates across the run are fatal
+    # 4. global ID registry — duplicates across the run are fatal
     registry: Dict[str, str] = {}
     duplicate = False
     for path, model in sidecars:
@@ -333,7 +345,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if duplicate:
         return fatal_exit()
 
-    # 4-5. per-sidecar model checks with defaults applied
+    # 5-6. per-sidecar model checks with defaults applied
     for path, model in sidecars:
         apply_defaults(model)
         for d in validate_model(model, path, codes=LINT_CODES):
@@ -341,7 +353,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if any(d["severity"] == "error" for d in diagnostics):
         return fatal_exit()
 
-    # 6. scan annotations
+    # 7. scan annotations
     declared_nodes = set(registry.keys())
     declared_rels: Set[str] = set()
     for _, model in sidecars:
@@ -351,7 +363,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     annotated_nodes = scan_annotations(args.src, args.iac)
     annotated_rels = scan_rel_annotations(args.src, args.tests, declared_rels)
 
-    # 7. orphan/ghost and status checks
+    # 8. orphan/ghost and status checks
     for path, model in sidecars:
         sys_model = model.get("system", {})
         for cnt in sys_model.get("containers", []) or []:
@@ -382,12 +394,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 f"@arch-rel {annotated_id!r} is not declared in any sidecar", "",
                 annotated_id)
 
-    # 8-9. diagram validation + provenance drift per declared render target
+    # 9-10. diagram validation + provenance drift per declared render target
     for path, model in sidecars:
         for target in model.get("system", {}).get("render_targets", []) or []:
             validate_target(model, target, path, add, args)
 
-    # 10. boundary audit
+    # 11. boundary audit
     boundary_audit(sidecars, args, add)
 
     # mtime fallback warnings (content hash is authoritative)

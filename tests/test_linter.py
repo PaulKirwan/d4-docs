@@ -122,7 +122,7 @@ def test_duplicate_code_isolated(tmp_path):
         ("unknown-field.arch.yaml", "D4-L003"),
         ("l3-no-focus.arch.yaml", "D4-L003"),
         ("focus-on-l2.arch.yaml", "D4-L003"),
-        ("structurizr.arch.yaml", "D4-L003"),
+        ("unsupported-target.arch.yaml", "D4-L003"),
         ("status-on-ext.arch.yaml", "D4-L003"),
         ("schema-major.arch.yaml", "D4-L023"),
     ]:
@@ -314,3 +314,19 @@ def test_hostile_labels_in_diagram_checks(tmp_path):
         encoding="utf-8")
     result = lint(sidecar, tmp_path, src=src)
     assert error_codes(result) == [], lint_json(result)["diagnostics"]
+
+
+def test_scaffold_placeholders_report_one_friendly_error(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-{{NAME}}\n"
+        "  name: Demo\n",
+        encoding="utf-8",
+    )
+    result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
+                        "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
+    assert result.returncode == 1
+    assert error_codes(result) == ["D4-L008"]
+    assert "placeholder" in result.stdout.lower()

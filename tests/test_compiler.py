@@ -15,8 +15,8 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 from conftest import COMPILER, EXAMPLE, EXAMPLE_ARCH, REPO_ROOT, run_compile  # noqa: E402
 
 GOLDENS = EXAMPLE / "diagrams"
-TARGETS = ("mermaid", "drawio", "plantuml")
-EXTENSIONS = {"mermaid": "mmd", "drawio": "drawio", "plantuml": "puml"}
+TARGETS = ("mermaid", "drawio", "plantuml", "structurizr")
+EXTENSIONS = {"mermaid": "mmd", "drawio": "drawio", "plantuml": "puml", "structurizr": "dsl"}
 
 GOLDEN_MATRIX = [
     (target, level,
@@ -61,6 +61,9 @@ def test_provenance_header_fields(tmp_path, target, level):
     elif target == "plantuml":
         first = text.splitlines()[0]
         assert first.startswith("' d4-generated: ")
+    elif target == "structurizr":
+        first = text.splitlines()[0]
+        assert first.startswith("// d4-generated: ")
     else:  # drawio: header is the first child of <mxfile> (contract §7.1)
         lines = text.splitlines()
         assert lines[0].startswith("<mxfile ")
@@ -86,12 +89,15 @@ def test_focus_required_for_l3_and_rejected_for_l1_l2(tmp_path):
     assert "D4-E005" in result.stderr
 
 
-def test_structurizr_target_rejected(tmp_path):
+def test_structurizr_target_renders(tmp_path):
+    out = tmp_path / "workspace.dsl"
     result = run_compile("render", "--arch", str(EXAMPLE_ARCH), "--target",
-                         "structurizr", "--level", "1", "--out", str(tmp_path / "x"))
-    assert result.returncode == 3
-    assert "D4-E006" in result.stderr
-    assert "Planned" in result.stderr
+                         "structurizr", "--level", "2", "--out", str(out))
+    assert result.returncode == 0, result.stderr
+    text = out.read_text(encoding="utf-8")
+    assert text.startswith("// d4-generated: ")
+    assert "target=structurizr" in text
+    assert "container SYS_PAY \"L2\"" in text
 
 
 def test_no_timestamps_or_env_values(tmp_path):
@@ -278,3 +284,19 @@ def test_compiler_resolves_schema_from_any_cwd(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert out.exists()
+
+
+def test_scaffold_placeholders_report_one_friendly_compiler_error(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-{{NAME}}\n"
+        "  name: Demo\n",
+        encoding="utf-8",
+    )
+    result = run_compile("render", "--arch", str(sidecar), "--target", "mermaid",
+                         "--level", "1", "--out", str(tmp_path / "x"))
+    assert result.returncode == 2
+    assert "D4-E008" in result.stderr
+    assert "placeholder" in result.stderr.lower()

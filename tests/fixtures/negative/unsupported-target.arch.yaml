@@ -3,6 +3,6 @@ system:
   id: SYS-NEG8
   name: "Negative Fixture Eight"
   render_targets:
-    - format: "structurizr"
+    - format: "graphviz"
       output: "out.dsl"
       zoom_level: 1

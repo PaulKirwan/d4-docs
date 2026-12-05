@@ -1,5 +1,11 @@
 # Troubleshooting
 
+## `D4-E008` / `D4-L008` unfilled placeholders
+
+A fresh `d4_init.py` scaffold still has `{{...}}` template values. Replace them in
+`system.arch.yaml` before compiling or validating. This is a single friendly
+error; it suppresses the cascade of ID-regex failures.
+
 ## `D4-E007` cannot load schema
 
 The tool cannot find `schema/d4-arch.schema.json`.

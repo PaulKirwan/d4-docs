@@ -15,8 +15,7 @@ Thanks for contributing to Decomposable Diagram-Driven Documentation (D4).
 
 - The `.arch.yaml` sidecar is the source of truth. Never hand-edit generated
   diagrams or tickets; edit the sidecar and regenerate.
-- v1.0 supports Mermaid, Draw.io, and PlantUML. Structurizr is Planned — not
-  implemented.
+- v1.0 supports Mermaid, Draw.io, PlantUML, and Structurizr.
 - Keep code and contracts in sync. If behavior changes, update the spec and the
   affected contract, templates, plan/tasks, and decision log.
 - Add or update cross-document links when moving or renaming documentation.

@@ -35,10 +35,10 @@ planning tickets, and source code.
 | Mermaid.js | **Supported** | `.mmd` |
 | Draw.io / mxGraph | **Supported** | uncompressed `.drawio` XML |
 | PlantUML C4 | **Supported** | `.puml` |
-| Structurizr DSL | **Planned — not implemented** | none in v1.0 |
+| Structurizr DSL | **Supported** | `.dsl` |
 
-No document may advertise Structurizr as supported in v1.0. There is no Adapter D,
-no linter support, and no accepted `structurizr` value in `render_targets.format`.
+Structurizr is supported through the built-in Adapter D. The accepted
+`render_targets.format` value is `structurizr`.
 
 > **Artifact status:** this directory contains the v1.0 specification, workflow
 > templates, implementation contracts, and planning records. The JSON Schema,
@@ -206,14 +206,13 @@ declares:
 
 | Field | Required | Allowed values |
 | :--- | :--- | :--- |
-| `format` | yes | `mermaid`, `drawio`, `plantuml` |
+| `format` | yes | `mermaid`, `drawio`, `plantuml`, `structurizr` |
 | `output` | yes | path relative to the sidecar's directory; unique within the sidecar |
 | `zoom_level` | yes | `1`, `2`, `3` |
 | `focus` | level 3 only | `CNT-*` ID in this sidecar |
 
 `focus` MUST be present for `zoom_level: 3` and MUST be absent for levels 1 and
-2. A target without a declared level is invalid. Structurizr is not an accepted
-format.
+2. A target without a declared level is invalid.
 
 ### 2.8 Field reference
 
@@ -688,7 +687,7 @@ Boundaries use `[SYS-ID] Name` and no stereotype/standards. Persons use
 Every generated artifact begins with a provenance header. Exact field order:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr> generator=d4-compiler/<semver>
 ```
 
 Header syntax by target:
@@ -697,6 +696,7 @@ Header syntax by target:
 | :--- | :--- | :--- |
 | Mermaid | `%% d4-generated: ...` | first line |
 | PlantUML | `' d4-generated: ...` | first line |
+| Structurizr | `// d4-generated: ...` | first line |
 | Draw.io | `<!-- d4-generated: ... -->` | first child of `<mxfile>` |
 
 Hash input rules:
@@ -789,7 +789,7 @@ ID sets from §3 and checks the artifact in both directions:
 - every `REL-*` ID in the artifact is expected for that view.
 
 The linter reads labels, not aliases: node labels carry `[ID]`; edge labels carry
-every constituent `[REL-*]`. Mermaid and PlantUML are parsed as text; Draw.io is
+every constituent `[REL-*]`. Mermaid, PlantUML, and Structurizr are parsed as text; Draw.io is
 parsed as XML. Relationship IDs are aggregated into edge labels and are not
 invented as new IDs.
 
@@ -843,7 +843,7 @@ The reference gate runs:
 - Spec version: semantic version in this document.
 - Schema version: `MAJOR.MINOR` in `schema_version`; major mismatch fails.
 - v1.1 backlog: system-namespaced relationship IDs, cross-sidecar relationships,
-  `d4.config.yaml`, Structurizr adapter, three-way document split.
+  `d4.config.yaml`, advanced Structurizr views, three-way document split.
 - Any incompatible model change bumps the schema major and requires a migration
   note beside the schema.
 - The former root-level D4 documents and historical review plans were removed.
@@ -858,13 +858,13 @@ A v1.0 implementation conforms only when:
 
 - [ ] the spec and JSON Schema agree;
 - [ ] the reference example validates and compiles deterministically;
-- [ ] all three supported adapters emit the palette, anatomy, edges, and
+- [ ] all four supported adapters emit the palette, anatomy, edges, and
       provenance header;
 - [ ] the linter implements §5.3–§5.7, including EXT/PER known IDs, global ID
       uniqueness, zoom-aware checks, content-hash drift, and boundary audit;
 - [ ] the positive example passes the full gate;
 - [ ] each negative fixture fails for exactly one intended reason;
-- [ ] Structurizr is consistently marked Planned — not implemented;
+- [ ] Structurizr is consistently marked Supported and has a golden fixture;
 - [ ] the catalog entries carry license, pin, and audit metadata.
 
 ---
@@ -909,6 +909,7 @@ Adapter contract:
 | Mermaid | `flowchart TD`; fixed `classDef` order; HTML labels; sanitized stable aliases; `-->` sync, `-.->` async; computed `linkStyle` indices for red cross-boundary edges; Mermaid 10.9+ |
 | Draw.io | Uncompressed `<mxfile>` XML; no timestamp; stable cell IDs; parent/child boundaries; deterministic grid; exact palette/component/actor/queue/cache styles; `endArrow=block` sync, `dashed=1;endArrow=open;endFill=0` async; red cross-boundary; Draw.io 24.0+ |
 | PlantUML | C4 includes; `AddElementTag`/`AddRelTag` palette; `System_Boundary`, `Container_Boundary`, `Component`, `Container`, `System_Ext`, `Person`/`Person_Ext`; async/cross-boundary/deprecated tags; C4-PlantUML 2.10+ |
+| Structurizr | DSL workspace with `model`/`views`; C4 `softwareSystem`/`container`/`component`/`person`; L1 `systemContext`, L2 `container`, L3 `component`; D4 tags and styles; `//` provenance header; Structurizr CLI v2026.09.19+ |
 
 Ticket mode follows §5.2. It skips deprecated entities and entities with
 non-empty `plan_refs`.
@@ -971,7 +972,7 @@ and audited before use. Re-audit on update and record the new pin/date together.
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
-| 2026-12-05 | 1.0.0 | Initial definitive release. Resolves the review findings: global ID uniqueness, deterministic REL derivation, status semantics, persons, type mapping, zoom algorithms, aggregated-edge traceability, dual provenance hashes, multi-sidecar linting, ticket semantics, catalog pins, and template alignment. |
+| 2026-12-05 | 1.0.0 | Initial definitive release. Resolves the review findings: global ID uniqueness, deterministic REL derivation, status semantics, persons, type mapping, zoom algorithms, aggregated-edge traceability, dual provenance hashes, multi-sidecar linting, ticket semantics, catalog pins, template alignment, and the Structurizr adapter. |
 
 ## Appendix A — ID regex summary
 

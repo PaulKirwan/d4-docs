@@ -99,6 +99,7 @@ before a diagram “missing ID” cascade.
 | Check | Code | Failure |
 | :--- | :--- | :--- |
 | YAML parse / duplicate keys | `D4-L002` | error |
+| Unfilled `{{placeholders}}` in scaffold | `D4-L008` | error |
 | JSON Schema validation | `D4-L003` | error |
 | Unknown field / bad enum | `D4-L003` | error |
 | Duplicate ID across sidecars | `D4-L001` | error |
@@ -107,7 +108,6 @@ before a diagram “missing ID” cascade.
 | `status` on `SYS`/`EXT`/`PER` | `D4-L005` | error |
 | L3 target without `focus` | `D4-L006` | error |
 | `focus` on L1/L2 target | `D4-L006` | error |
-| Structurizr target | `D4-L007` | error |
 
 All model errors are fatal. A warning does not make the run pass if it is
 configured as an error.
@@ -194,6 +194,7 @@ Artifact handling:
 | :--- | :--- | :--- |
 | Mermaid | text | `[ID]` in node labels; `[REL-*]` in edge labels |
 | PlantUML | text | `[ID]` in C4 labels; `[REL-*]` in `Rel` labels |
+| Structurizr | text | `[ID]` in element names; `[REL-*]` in relationship descriptions |
 | Draw.io | XML | cell values/labels; `[ID]` and `[REL-*]` |
 
 The linter MUST NOT rely on filename heuristics such as `L2` in the path or on the
@@ -219,7 +220,7 @@ artifact. The linter does not require a synthetic aggregate ID.
 The linter parses the header:
 
 ```text
-d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr> generator=d4-compiler/<semver>
 ```
 
 It recomputes `model-sha256` using the same canonicalization as the compiler

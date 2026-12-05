@@ -105,7 +105,7 @@
 - **Acceptance:**
   - [x] Positive example passes.
   - [x] Unknown field, bad enum, duplicate ID, unresolved endpoint, self-edge,
-        L3 without focus, focus on L1/L2, Structurizr format, and schema-major
+        L3 without focus, focus on L1/L2, unsupported format, and schema-major
         mismatch fail with the intended diagnostic.
   - [x] `python3 -m pytest tests/test_schema.py -q` passes.
 
@@ -176,7 +176,7 @@
   - [x] `model-sha256` and `sidecar-sha256` use the shared canonicalization.
   - [x] Header field order and per-target syntax match spec §4.6.
   - [x] No timestamps or environment-dependent values.
-  - [x] Compile-twice byte comparison passes for all nine goldens.
+  - [x] Compile-twice byte comparison passes for all twelve goldens.
 
 ### T-2.7 — Ticket mode
 
@@ -363,7 +363,7 @@
 
 - [ ] All tasks `done` with acceptance criteria checked.
 - [ ] Schema, compiler, and linter agree on the model and hash contract.
-- [ ] All nine goldens and every negative fixture pass/fail as intended.
+- [ ] All twelve goldens and every negative fixture pass/fail as intended.
 - [ ] The positive reference example passes the full gate.
 - [ ] Catalog metadata and migration notes are complete.
 - [ ] No root document is presented as canonical.

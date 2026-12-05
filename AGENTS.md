@@ -29,9 +29,7 @@ and linter are implemented and covered by `tests/` and
 - The `.arch.yaml` **sidecar is the source of truth**. Diagrams and tickets are
   compiled views. Never hand-edit generated `.mmd`, `.drawio`, or `.puml`
   artifacts; edit the sidecar and regenerate.
-- v1.0 supports **Mermaid, Draw.io, and PlantUML**. Structurizr is **Planned —
-  not implemented**; never describe it as supported or add a Structurizr adapter
-  without an explicit decision.
+- v1.0 supports **Mermaid, Draw.io, PlantUML, and Structurizr**.
 - Follow the spec’s ID taxonomy, lifecycle statuses, type enums, annotation
   formats, zoom-level algorithms, visual contract, and enforcement matrix. Do not
   invent IDs, fields, statuses, or targets.
@@ -99,7 +97,7 @@ python3 -m pytest tests/ -q
   schema validation, global ID registry, status/annotation enforcement,
   zoom-aware diagram checks, content-hash drift, and boundary audit.
 - Do not add structure that belongs to v1.1 without a decision: cross-sidecar
-  relationships, system-namespaced `REL-*`, `d4.config.yaml`, Structurizr.
+  relationships, system-namespaced `REL-*`, and `d4.config.yaml`.
 - When implementation and docs disagree, stop and fix the contract or the code;
   do not silently choose one.
 
@@ -116,7 +114,7 @@ python3 -m pytest tests/ -q
 | `tools/d4_compile.py`, `tools/d4_model.py` | v1.0 deterministic compiler and shared model logic (implements `compiler.md`) |
 | `tools/d4_init.py` | New-project scaffolder |
 | `schema/` | JSON Schema (`d4-arch.schema.json`) and schema changelog |
-| `examples/payment/` | Reference sidecar, annotated fixtures, nine goldens, ticket golden |
+| `examples/payment/` | Reference sidecar, annotated fixtures, twelve goldens, ticket golden |
 | `tests/` | pytest suite: schema, compiler, linter, goldens, negative fixtures |
 | `AGENTS.md` | Canonical instructions for AGENTS.md-compatible harnesses |
 | `CLAUDE.md` | Claude Code entry point |

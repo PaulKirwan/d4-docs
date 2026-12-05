@@ -37,7 +37,6 @@ executable.
 
 - Cross-sidecar relationships and system-namespaced `REL-*` IDs (v1.1).
 - `d4.config.yaml` and per-sidecar source-root mapping (v1.1).
-- A Structurizr adapter; Structurizr stays Planned — not implemented.
 - A web UI, hosted service, or diagram editor.
 - Replacing human architecture/security review.
 
@@ -98,7 +97,7 @@ schema and a valid reference sidecar before the compiler and linter can share it
 - `schema/CHANGELOG.md` — schema version policy and migration notes.
 - `examples/payment/system.arch.yaml` — the §2.9 reference sidecar.
 - `tests/test_schema.py` — positive example; unknown field, bad enum, duplicate
-  ID, L3 without focus, focus on L1/L2, schema-major mismatch, Structurizr format.
+  ID, L3 without focus, focus on L1/L2, schema-major mismatch, unsupported format.
 - Update the spec if schema review finds a contract gap.
 
 **Verification:**
@@ -126,8 +125,8 @@ that owns filtering, adapter syntax, escaping, provenance, and tickets.
 - SHA-256 canonicalization for `model-sha256` and `sidecar-sha256`.
 - Ticket mode: planned/active with empty `plan_refs`; skip deprecated and
   already-tracked items.
-- `tests/test_compiler.py` plus golden fixtures for all three targets × all three
-  levels (nine artifacts), hostile labels, and compile-twice determinism.
+- `tests/test_compiler.py` plus golden fixtures for all four targets × all three
+  levels (twelve artifacts), hostile labels, and compile-twice determinism.
 
 **Verification:**
 
@@ -217,7 +216,7 @@ methodology needs a pilot before v1.0 is tagged.
 - Run one pilot repository through sidecar → compile → lint → tickets → review;
   record feedback in the evidence log.
 - Tag spec/schema/compiler `v1.0.0`; open the v1.1 backlog (multi-system RELs,
-  `d4.config.yaml`, Structurizr adapter, doc split).
+  `d4.config.yaml`, doc split).
 
 **Verification:**
 
@@ -245,7 +244,7 @@ jsonschema.validate(model, schema)
 print("schema OK")
 PY
 
-# Determinism: all nine goldens
+# Determinism: all twelve goldens
 python3 -m pytest tests/test_compiler.py -q
 
 # Linter: positive example and all negative fixtures
@@ -262,9 +261,9 @@ Manual checks:
 
 - Every `status` mention resolves to spec §2.4.
 - Every skill in the canonical table carries license, pin, and audit date.
-- Every supported target has an adapter and nine-level golden coverage.
+- Every supported target has an adapter and three-level golden coverage.
 - Every linter check has a positive and a negative test.
-- Structurizr is consistently “Planned — not implemented”.
+- Structurizr is consistently marked Supported and has a golden fixture.
 - No root document is still presented as canonical.
 
 ## 7. Risks

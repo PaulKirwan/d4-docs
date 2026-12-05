@@ -8,6 +8,7 @@ system:
   standards:
     - "{{e.g. PCI-DSS v4.0}}"
 
+  # Compiled-view targets: mermaid | drawio | plantuml | structurizr
   render_targets:
     - format: "mermaid"
       output: "docs/architecture/L1.mmd"

@@ -39,6 +39,16 @@ system:
       output: "diagrams/architecture-L3-api.puml"
       zoom_level: 3
       focus: "SYS-PAY.CNT-API"
+    - format: "structurizr"
+      output: "diagrams/architecture-L1.dsl"
+      zoom_level: 1
+    - format: "structurizr"
+      output: "diagrams/architecture-L2.dsl"
+      zoom_level: 2
+    - format: "structurizr"
+      output: "diagrams/architecture-L3-api.dsl"
+      zoom_level: 3
+      focus: "SYS-PAY.CNT-API"
 
   containers:
     - id: SYS-PAY.CNT-API

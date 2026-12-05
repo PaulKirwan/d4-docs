@@ -38,7 +38,7 @@ def test_positive_example_validates():
     "unknown-field.arch.yaml",
     "l3-no-focus.arch.yaml",
     "focus-on-l2.arch.yaml",
-    "structurizr.arch.yaml",
+    "unsupported-target.arch.yaml",
     "status-on-ext.arch.yaml",
 ])
 def test_negative_fixtures_fail_schema(fixture):

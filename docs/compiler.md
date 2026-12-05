@@ -22,8 +22,7 @@ generation. The agent skill is an orchestration wrapper: it selects a target,
 invokes the CLI, inspects diagnostics, and presents the result. The agent skill
 MUST NOT hand-write diagram syntax that the CLI does not generate.
 
-Structurizr is **Planned — not implemented** in v1.0. The compiler MUST reject
-`--target structurizr` with a clear diagnostic.
+Structurizr is supported through Adapter D.
 
 ## 2. CLI contract
 
@@ -31,7 +30,7 @@ Structurizr is **Planned — not implemented** in v1.0. The compiler MUST reject
 # Render a diagram
 python3 tools/d4_compile.py render \
   --arch path/to/system.arch.yaml \
-  --target mermaid|drawio|plantuml \
+  --target mermaid|drawio|plantuml|structurizr \
   --level 1|2|3 \
   [--focus SYS-...CNT-...] \
   --out path/to/artifact \
@@ -99,7 +98,7 @@ requirement and is checked by the CI determinism test.
 The compiler emits the exact header format from spec §4.6:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr> generator=d4-compiler/<semver>
 ```
 
 - `model-sha256`: canonicalized filtered model, as defined in spec §4.6.
@@ -301,7 +300,69 @@ Map the four-part anatomy as follows:
 - Deprecated: add `deprecated` to tags; the line is muted/dashed.
 - Sort `Rel` declarations by rendered source, target, sync, then constituent IDs.
 
-## 9. Ticket mode
+## 9. Adapter D — Structurizr DSL
+
+**Target:** `structurizr`
+**Artifact:** `.dsl`
+**Minimum version:** Structurizr CLI `v2026.09.19` or later.
+
+### 9.1 Structure
+
+- Emit a Structurizr DSL workspace with a `model` and `views` block.
+- The provenance header is the first line using a `//` comment.
+- Use the same rendered nodes and aggregated edges as the other adapters.
+- Place the system, containers, and components in the C4 hierarchy:
+  - `SYS-*` → `softwareSystem`
+  - `CNT-*` → `container` inside the system
+  - `CMP-*` → `component` inside the focus container
+  - `EXT-*` → external `softwareSystem`
+  - `PER-*` → `person` (with `External` tag for external people)
+- Use one view per artifact:
+  - L1 → `systemContext`
+  - L2 → `container`
+  - L3 → `component` for the focus container
+- Use `include *` and `autoLayout tb`.
+
+### 9.2 Labels and tags
+
+- Element names include `[ID] Name` (and ` (planned)`/` (deprecated)` when
+  applicable), so diagram checks can find the traceability ID.
+- Include standards in the element description as `Standards: ...`.
+- Use D4 style tags: `d4-system`, `d4-container`, `d4-database`, `d4-queue`,
+  `d4-cache`, `d4-component`, `d4-external`, `d4-person-internal`,
+  `d4-person-external`, `d4-deprecated`.
+- Relationship tags: `async` for `sync: false`, `cross_boundary` for an `EXT-*`
+  crossing, and `deprecated` for deprecated relationships.
+
+### 9.3 Styles
+
+Emit `styles` with the D4 palette:
+
+```text
+element "d4-system" { background "#F8FAFC" color "#334155" stroke "#64748B" border dashed shape RoundedBox }
+element "d4-container" { background "#DBEAFE" color "#1E3A8A" stroke "#1D4ED8" shape RoundedBox }
+element "d4-database" { background "#E0E7FF" color "#312E81" stroke "#4338CA" shape Cylinder }
+element "d4-queue" { background "#FCE7F3" color "#831843" stroke "#BE185D" shape Hexagon }
+element "d4-cache" { background "#CCFBF1" color "#134E4A" stroke "#0F766E" shape Cylinder }
+element "d4-component" { background "#F0F9FF" color "#0C4A6E" stroke "#0284C7" shape Component }
+element "d4-external" { background "#F1F5F9" color "#1E293B" stroke "#475569" shape Box }
+element "d4-person-external" { background "#FEF3C7" color "#78350F" stroke "#B45309" shape Person }
+element "d4-person-internal" { background "#DBEAFE" color "#1E3A8A" stroke "#1D4ED8" shape Person }
+element "d4-deprecated" { background "#F1F5F9" color "#64748B" stroke "#94A3B8" border dashed }
+relationship "async" { style dashed }
+relationship "cross_boundary" { color "#DC2626" thickness 2 }
+relationship "deprecated" { color "#94A3B8" style dashed }
+```
+
+### 9.4 Determinism
+
+- Sort aliases, elements, and relationships deterministically.
+- Do not emit timestamps, absolute paths, or random view keys.
+- Use fixed view keys `L1`, `L2`, `L3`.
+- Validate with `structurizr validate -workspace <file>` when the CLI is
+  available; the golden tests do not require it.
+
+## 10. Ticket mode
 
 `tickets` emits deterministic Markdown:
 
@@ -327,7 +388,7 @@ Rules:
 - The ticket body must include the required annotation and test-name convention.
 - Ticket mode does not emit a provenance header; it is not a compiled diagram.
 
-## 10. Diagnostics
+## 11. Diagnostics
 
 Use stable codes and actionable messages:
 
@@ -338,24 +399,25 @@ Use stable codes and actionable messages:
 | `D4-E003` | Unknown/duplicate/reserved ID |
 | `D4-E004` | Unresolved `source`/`target` or self-edge |
 | `D4-E005` | Invalid focus/level combination |
-| `D4-E006` | Unsupported target (including Structurizr) |
+| `D4-E006` | Unsupported target |
 | `D4-E007` | I/O failure |
+| `D4-E008` | Unfilled `{{placeholders}}` in the scaffold |
 
 Diagnostics go to stderr. `--json` adds a structured object with `code`,
 `severity`, `message`, `path`, and `id` when available.
 
-## 11. Testing requirements
+## 12. Testing requirements
 
 - Unit tests for ID parsing, endpoint promotion, aggregation, escaping, sorting,
   and status modifiers.
-- Golden tests for **all three targets × all three levels** (nine artifacts),
+- Golden tests for **all four targets × all three levels** (twelve artifacts),
   using the reference example and focus `SYS-PAY.CNT-API`.
 - Hostile-label tests: quotes, brackets, HTML, newlines, emoji, backslashes.
 - Determinism: compile each golden twice and byte-compare.
 - Provenance: recompute hashes and verify headers.
 - Ticket-mode golden tests for planned/active/deprecated/`plan_refs` cases.
 
-## 12. Agent workflow
+## 13. Agent workflow
 
 1. Read the sidecar and confirm `schema_version` and requested level/focus.
 2. Run `render` with the exact target/level/focus.

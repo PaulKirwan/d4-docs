@@ -4,8 +4,8 @@
 
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
-`.arch.yaml` sidecar is the source of truth; Mermaid, Draw.io, PlantUML, and
-tickets are deterministic compiled views.
+`.arch.yaml` sidecar is the source of truth; Mermaid, Draw.io, PlantUML,
+Structurizr, and tickets are deterministic compiled views.
 
 This repository is the canonical home of the D4 specification, the reference
 compiler and linter, the JSON Schema, the workflow templates, the project

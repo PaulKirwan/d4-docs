@@ -124,7 +124,7 @@ for local rendering/validation. Do not run its installer blindly.
 
 Use it to draft an initial sidecar. Every inferred node and relationship must be
 reviewed by a human and converted to the D4 schema before it is committed.
-Structurizr output is not a supported D4 v1.0 target.
+Structurizr output is supported by the built-in adapter.
 
 ### 2.6 Internal `d4-architect-compiler`
 
@@ -146,7 +146,6 @@ This is the only component allowed to generate committed diagrams.
 | `hoodini/ai-agents-skills` (`mermaid-diagrams`) | No declared license; duplicate name; broad installer pattern; not needed |
 | `Agents365-ai/plantuml-skill` | Candidate only; not audited for this catalog |
 | Any unpinned `main`/`master` install | Violates the immutable-pin rule |
-| Any Structurizr adapter advertised for v1.0 | No implementation exists |
 
 ## 4. Supply-chain rules
 
