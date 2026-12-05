@@ -12,7 +12,7 @@ or [linter](docs/linter.md) contract.
 
 - The `.arch.yaml` sidecar is the source of truth; never hand-edit generated
   `.mmd`, `.drawio`, or `.puml` artifacts.
-- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, and Markdown pages.
+- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, Markdown pages, and architecture indexes.
 - The spec is normative; templates are advisory. The pre-v1.0 linter at the repo
   root is not normative.
 - Keep the documentation index and cross-document links current.

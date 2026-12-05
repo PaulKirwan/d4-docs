@@ -60,7 +60,7 @@ The executable toolchain landed on 2026-12-05 (plan Phases 1–4):
 - `d4_linter.py` — global ID registry, zoom-aware diagram checks, content-hash
   drift, and boundary audit.
 - `examples/payment/` — reference sidecar, annotated src/tests/iac fixtures,
-  fifteen goldens, and `tickets.md`.
+  sixteen goldens, and `tickets.md`.
 - `tests/` — schema, compiler, linter, goldens, and fixture coverage.
 - `.github/workflows/d4.yml` — the CI gate.
 

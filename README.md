@@ -5,7 +5,8 @@
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
 `.arch.yaml` sidecar is the source of truth; Mermaid, Draw.io, PlantUML,
-Structurizr, Markdown pages, and tickets are deterministic compiled views.
+Structurizr, Markdown pages, architecture indexes, and tickets are deterministic
+compiled views.
 
 This repository is the canonical home of the D4 specification, the reference
 compiler and linter, the JSON Schema, the workflow templates, the project
@@ -50,6 +51,7 @@ Read [Getting Started](docs/getting-started.md) for the full walkthrough.
 - [Project starter](templates/project/README.md)
 - [Minimal example](examples/minimal/README.md)
 - [Payment reference example](examples/payment/system.arch.yaml)
+- [Architecture landing page example](examples/payment/diagrams/README.md)
 
 ## Agent skill
 

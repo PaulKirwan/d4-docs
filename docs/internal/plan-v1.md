@@ -126,7 +126,7 @@ that owns filtering, adapter syntax, escaping, provenance, and tickets.
 - Ticket mode: planned/active with empty `plan_refs`; skip deprecated and
   already-tracked items.
 - `tests/test_compiler.py` plus golden fixtures for all five targets × all three
-  levels (fifteen artifacts), hostile labels, and compile-twice determinism.
+  levels (fifteen diagram artifacts plus the architecture index), hostile labels, and compile-twice determinism.
 
 **Verification:**
 
@@ -244,7 +244,7 @@ jsonschema.validate(model, schema)
 print("schema OK")
 PY
 
-# Determinism: all fifteen goldens
+# Determinism: all sixteen goldens
 python3 -m pytest tests/test_compiler.py -q
 
 # Linter: positive example and all negative fixtures

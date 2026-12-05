@@ -30,7 +30,7 @@ Structurizr is supported through Adapter D.
 # Render a diagram
 python3 tools/d4_compile.py render \
   --arch path/to/system.arch.yaml \
-  --target mermaid|drawio|plantuml|structurizr|markdown \
+  --target mermaid|drawio|plantuml|structurizr|markdown|architecture-index \
   --level 1|2|3 \
   [--focus SYS-...CNT-...] \
   --out path/to/artifact \
@@ -384,7 +384,24 @@ relationship "deprecated" { color "#94A3B8" style dashed }
   Markdown output path so output is byte-identical when compiled elsewhere.
 - Mark the page as generated; it is never hand-edited.
 
-## 11. Ticket mode
+## 11. Adapter F — Architecture index
+
+**Target:** `architecture-index`
+**Artifact:** `.md` landing page
+**Level:** 1 only.
+
+- Emit an HTML-comment provenance header on the first line.
+- Title includes `[SYS-ID]` and the system name.
+- Embed the L1 System Context Mermaid view.
+- Add a `## Detailed views` section with links to every other declared render
+  target, grouped by L1/L2/L3. Do not include traceability IDs in the link
+  labels beyond the L1 view.
+- Link the sidecar.
+- Compute links from the declared index output path so output remains
+  byte-identical when compiled elsewhere.
+- The linter checks local links and that every declared target is linked.
+
+## 12. Ticket mode
 
 `tickets` emits deterministic Markdown:
 
@@ -410,7 +427,7 @@ Rules:
 - The ticket body must include the required annotation and test-name convention.
 - Ticket mode does not emit a provenance header; it is not a compiled diagram.
 
-## 12. Diagnostics
+## 13. Diagnostics
 
 Use stable codes and actionable messages:
 
@@ -428,18 +445,18 @@ Use stable codes and actionable messages:
 Diagnostics go to stderr. `--json` adds a structured object with `code`,
 `severity`, `message`, `path`, and `id` when available.
 
-## 13. Testing requirements
+## 14. Testing requirements
 
 - Unit tests for ID parsing, endpoint promotion, aggregation, escaping, sorting,
   and status modifiers.
-- Golden tests for **all five targets × all three levels** (fifteen artifacts),
+- Golden tests for **all five targets × all three levels** (fifteen artifacts) plus the architecture index,
   using the reference example and focus `SYS-PAY.CNT-API`.
 - Hostile-label tests: quotes, brackets, HTML, newlines, emoji, backslashes.
 - Determinism: compile each golden twice and byte-compare.
 - Provenance: recompute hashes and verify headers.
 - Ticket-mode golden tests for planned/active/deprecated/`plan_refs` cases.
 
-## 14. Agent workflow
+## 15. Agent workflow
 
 1. Read the sidecar and confirm `schema_version` and requested level/focus.
 2. Run `render` with the exact target/level/focus.

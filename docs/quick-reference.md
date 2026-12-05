@@ -35,6 +35,7 @@
 | PlantUML C4 | `plantuml` | `.puml` |
 | Structurizr | `structurizr` | `.dsl` |
 | Markdown page | `markdown` | `.md` with embedded Mermaid |
+| Architecture index | `architecture-index` | `.md` landing page (level 1 only) |
 
 Structurizr is supported in v1.0.
 

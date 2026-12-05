@@ -31,6 +31,7 @@ spec wins.
 - [Project starter](../templates/project/README.md) — copied by `d4_init.py`
 - [Minimal example](../examples/minimal/README.md) — one container, one external
 - [Payment reference example](../examples/payment/system.arch.yaml) — full model
+- [Architecture landing page example](../examples/payment/diagrams/README.md)
 - [Portable agent skill](../skills/d4/SKILL.md)
 
 ## Project history

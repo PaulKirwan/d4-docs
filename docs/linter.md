@@ -133,6 +133,8 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Expected relationship missing from artifact | `D4-L041` | error |
 | Unexpected node in artifact for this view | `D4-L042` | error |
 | Unexpected relationship in artifact for this view | `D4-L043` | error |
+| Broken local link in a Markdown artifact | `D4-L044` | error |
+| Architecture index omits a declared target | `D4-L045` | error |
 
 Escalation flags: `--strict-tickets` makes `D4-L010` fatal;
 `--strict-drift` makes `D4-L022` fatal.
@@ -197,6 +199,7 @@ Artifact handling:
 | PlantUML | text | `[ID]` in C4 labels; `[REL-*]` in `Rel` labels |
 | Structurizr | text | `[ID]` in element names; `[REL-*]` in relationship descriptions |
 | Markdown | text | `[ID]` in title/Mermaid block; `[REL-*]` in Mermaid labels |
+| Architecture index | text | `[SYS-ID]` in title/embedded L1; links checked for existence/completeness |
 | Draw.io | XML | cell values/labels; `[ID]` and `[REL-*]` |
 
 The linter MUST NOT rely on filename heuristics such as `L2` in the path or on the
@@ -222,7 +225,7 @@ artifact. The linter does not require a synthetic aggregate ID.
 The linter parses the header:
 
 ```text
-d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown|architecture-index> generator=d4-compiler/<semver>
 ```
 
 It recomputes `model-sha256` using the same canonicalization as the compiler

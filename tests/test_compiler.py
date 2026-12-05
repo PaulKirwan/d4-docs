@@ -337,3 +337,25 @@ def test_structurizr_l1_deduplicates_person_with_multiple_relationships(tmp_path
     assert result.returncode == 0, result.stderr
     text = out.read_text(encoding="utf-8")
     assert text.count("PER_ANALYST = person") == 1
+
+
+def test_architecture_index_golden(tmp_path):
+    out = tmp_path / "README.md"
+    result = run_compile("render", "--arch", str(EXAMPLE_ARCH),
+                         "--target", "architecture-index", "--level", "1",
+                         "--out", str(out))
+    assert result.returncode == 0, result.stderr
+    golden = EXAMPLE / "diagrams" / "README.md"
+    assert out.read_text(encoding="utf-8") == golden.read_text(encoding="utf-8")
+    text = out.read_text(encoding="utf-8")
+    assert "## System Context" in text
+    assert "## Detailed views" in text
+    assert "architecture-L2.md" in text
+
+
+def test_architecture_index_requires_level_one(tmp_path):
+    result = run_compile("render", "--arch", str(EXAMPLE_ARCH),
+                         "--target", "architecture-index", "--level", "2",
+                         "--out", str(tmp_path / "x"))
+    assert result.returncode == 3
+    assert "D4-E006" in result.stderr

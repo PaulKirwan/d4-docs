@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5fa14a37ef6396657a92b8c221f19c0df33bf0aa9dda74af88da93c1abb9e234 sidecar-sha256=f7ad78c7c06e42c8da3898f947185e972594d5fd431da7c9f63ae20279c24c93 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=markdown generator=d4-compiler/1.0.0 -->
+<!-- d4-generated: model-sha256=5fa14a37ef6396657a92b8c221f19c0df33bf0aa9dda74af88da93c1abb9e234 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=markdown generator=d4-compiler/1.0.0 -->
 # [SYS-PAY.CNT-API] Payment Processing Platform — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-PAY.CNT-API`

@@ -29,7 +29,7 @@ and linter are implemented and covered by `tests/` and
 - The `.arch.yaml` **sidecar is the source of truth**. Diagrams and tickets are
   compiled views. Never hand-edit generated `.mmd`, `.drawio`, or `.puml`
   artifacts; edit the sidecar and regenerate.
-- v1.0 supports **Mermaid, Draw.io, PlantUML, Structurizr, and Markdown pages**.
+- v1.0 supports **Mermaid, Draw.io, PlantUML, Structurizr, Markdown pages, and architecture indexes**.
 - Follow the spec’s ID taxonomy, lifecycle statuses, type enums, annotation
   formats, zoom-level algorithms, visual contract, and enforcement matrix. Do not
   invent IDs, fields, statuses, or targets.
@@ -114,7 +114,7 @@ python3 -m pytest tests/ -q
 | `tools/d4_compile.py`, `tools/d4_model.py` | v1.0 deterministic compiler and shared model logic (implements `compiler.md`) |
 | `tools/d4_init.py` | New-project scaffolder |
 | `schema/` | JSON Schema (`d4-arch.schema.json`) and schema changelog |
-| `examples/payment/` | Reference sidecar, annotated fixtures, fifteen goldens, ticket golden |
+| `examples/payment/` | Reference sidecar, annotated fixtures, sixteen goldens, ticket golden |
 | `tests/` | pytest suite: schema, compiler, linter, goldens, negative fixtures |
 | `AGENTS.md` | Canonical instructions for AGENTS.md-compatible harnesses |
 | `CLAUDE.md` | Claude Code entry point |

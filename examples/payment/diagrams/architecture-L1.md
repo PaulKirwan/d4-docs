@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=df3c8661ef34f7dd117dc3a214294b39e9bae72aed074be5184a3a5422d4a177 sidecar-sha256=f7ad78c7c06e42c8da3898f947185e972594d5fd431da7c9f63ae20279c24c93 schema_version=1.0 level=1 focus=- target=markdown generator=d4-compiler/1.0.0 -->
+<!-- d4-generated: model-sha256=df3c8661ef34f7dd117dc3a214294b39e9bae72aed074be5184a3a5422d4a177 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=markdown generator=d4-compiler/1.0.0 -->
 # [SYS-PAY] Payment Processing Platform — L1 System Context
 
 **View:** L1 System Context · **Focus:** —

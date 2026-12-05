@@ -20,7 +20,7 @@ This directory is the canonical D4 documentation set. Read the root
   normative for their tools.
 - The `.arch.yaml` sidecar is the source of truth; never hand-edit generated
   diagrams or tickets.
-- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, and Markdown pages.
+- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, Markdown pages, and architecture indexes.
 - The linter at the repository root implements the v1.0 contract
   ([linter.md](linter.md)); `tools/d4_compile.py` implements the
   compiler contract. When implementation and contracts disagree, fix one or the

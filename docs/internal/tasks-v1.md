@@ -176,7 +176,7 @@
   - [x] `model-sha256` and `sidecar-sha256` use the shared canonicalization.
   - [x] Header field order and per-target syntax match spec §4.6.
   - [x] No timestamps or environment-dependent values.
-  - [x] Compile-twice byte comparison passes for all fifteen goldens.
+  - [x] Compile-twice byte comparison passes for all sixteen goldens.
 
 ### T-2.7 — Ticket mode
 
@@ -363,7 +363,7 @@
 
 - [ ] All tasks `done` with acceptance criteria checked.
 - [ ] Schema, compiler, and linter agree on the model and hash contract.
-- [ ] All fifteen goldens and every negative fixture pass/fail as intended.
+- [ ] All sixteen goldens and every negative fixture pass/fail as intended.
 - [ ] The positive reference example passes the full gate.
 - [ ] Catalog metadata and migration notes are complete.
 - [ ] No root document is presented as canonical.

@@ -114,6 +114,16 @@ target:
 The generated page embeds the Mermaid view, carries the provenance header, and
 links to the sidecar and raw `.mmd` source.
 
+For an architectural landing page, add one level-1 index target:
+
+```yaml
+- format: "architecture-index"
+  output: "docs/architecture/index.md"
+  zoom_level: 1
+```
+
+It embeds the L1 system context and links every other declared view.
+
 Each artifact gets a `model-sha256` provenance header. Commit the text artifact
 together with the sidecar change.
 

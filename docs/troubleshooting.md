@@ -6,6 +6,13 @@ A fresh `d4_init.py` scaffold still has `{{...}}` template values. Replace them 
 `system.arch.yaml` before compiling or validating. This is a single friendly
 error; it suppresses the cascade of ID-regex failures.
 
+## `D4-L044` / `D4-L045` Markdown link/index failures
+
+- `D4-L044`: a generated Markdown page links to a missing local file; recompile
+  the referenced target.
+- `D4-L045`: the architecture index omits a declared render target; recompile
+  the index.
+
 ## `D4-L009` duplicate Structurizr identifier
 
 The Structurizr adapter emitted the same identifier twice (usually a dedupe bug).

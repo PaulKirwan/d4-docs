@@ -25,7 +25,7 @@
       `tests/test_linter.py`.
 - [x] T-4.1 — `examples/payment/src|tests|iac` fixtures annotating every active
       entity; positive lint run is clean (exit 0).
-- [x] T-4.2 — fifteen goldens under `examples/payment/diagrams/` plus
+- [x] T-4.2 — sixteen goldens under `examples/payment/diagrams/` plus
       `examples/payment/tickets.md`; exact-match golden tests pass.
 - [x] T-4.3 — eleven negative fixtures under `tests/fixtures/negative/`, each
       failing with exactly one intended diagnostic; stale-artifact,
@@ -58,6 +58,6 @@
 - Local full gate: `python3 -m pytest tests/ -q` → `64 passed`
   (schema, compiler, linter, goldens, negative fixtures, boundary audit).
 - Positive lint: exit 0 with D4-L010 advisories only.
-- Determinism: compile-twice byte-compare green for all fifteen goldens.
+- Determinism: compile-twice byte-compare green for all sixteen goldens.
 
 ---

@@ -59,6 +59,9 @@ system:
       output: "diagrams/architecture-L3-api.md"
       zoom_level: 3
       focus: "SYS-PAY.CNT-API"
+    - format: "architecture-index"
+      output: "diagrams/README.md"
+      zoom_level: 1
 
   containers:
     - id: SYS-PAY.CNT-API

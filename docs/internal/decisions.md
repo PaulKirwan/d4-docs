@@ -634,3 +634,40 @@ artifact remains deterministic when compiled elsewhere.
 - Positive: human-readable review artifact with the same drift protection.
 - Negative: Markdown pages are another generated artifact to commit.
 - Follow-ups: keep the embedded Mermaid body aligned with Adapter A.
+
+---
+
+## DEC-D4-018 — Add an architecture index target
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** SPEC-D4-001 §1.1, §4.6, §9; compiler.md §11
+
+### Context
+
+Markdown pages made individual views reviewable, but there was no generated
+architectural landing page combining the high-level system context with links to
+the detailed L1/L2/L3 pages.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Hand-maintain an index | Flexible | Drifts from the target list |
+| 2 | Generate an architecture index | Deterministic; link-checkable; embeds L1 | One more generated artifact |
+| 3 | Generate a full docs site | More features | Scope creep |
+
+### Decision
+
+Add `architecture-index` as a level-1 render target. It embeds the L1 System
+Context Mermaid view and links every declared view/target, grouped by level.
+The linter checks local links and index completeness, and verifies the usual
+`model-sha256` provenance.
+
+### Consequences
+
+- Positive: one reviewable architecture landing page per sidecar.
+- Negative: all targets must be recompiled when the index is regenerated.
+- Follow-ups: keep link labels free of non-L1 traceability IDs so the L1 ID
+  check remains exact.

@@ -411,3 +411,59 @@ def test_linter_rejects_duplicate_structurizr_declaration(tmp_path):
     result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
                         "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
     assert "D4-L009" in error_codes(result)
+
+
+def test_markdown_broken_link_is_reported(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-LINK\n"
+        "  name: Link Test\n"
+        "  render_targets:\n"
+        '    - format: "markdown"\n'
+        '      output: "L1.md"\n'
+        "      zoom_level: 1\n",
+        encoding="utf-8",
+    )
+    artifact = tmp_path / "L1.md"
+    assert run_compile("render", "--arch", str(sidecar), "--target", "markdown",
+                       "--level", "1", "--out", str(artifact)).returncode == 0
+    artifact.write_text(
+        artifact.read_text(encoding="utf-8") + "\n[missing](does-not-exist.md)\n",
+        encoding="utf-8",
+    )
+    result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
+                        "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
+    assert "D4-L044" in error_codes(result)
+
+
+def test_architecture_index_missing_target_is_reported(tmp_path):
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-INDEX\n"
+        "  name: Index Test\n"
+        "  render_targets:\n"
+        '    - format: "markdown"\n'
+        '      output: "L1.md"\n'
+        "      zoom_level: 1\n"
+        '    - format: "architecture-index"\n'
+        '      output: "README.md"\n'
+        "      zoom_level: 1\n",
+        encoding="utf-8",
+    )
+    l1 = tmp_path / "L1.md"
+    assert run_compile("render", "--arch", str(sidecar), "--target", "markdown",
+                       "--level", "1", "--out", str(l1)).returncode == 0
+    index = tmp_path / "README.md"
+    assert run_compile("render", "--arch", str(sidecar), "--target",
+                       "architecture-index", "--level", "1",
+                       "--out", str(index)).returncode == 0
+    text = index.read_text(encoding="utf-8")
+    index.write_text(text.replace("[System Context — markdown](L1.md)", "L1 page removed"),
+                     encoding="utf-8")
+    result = run_linter("--arch", str(sidecar), "--src", str(tmp_path),
+                        "--tests", str(tmp_path), "--iac", str(tmp_path), "--json")
+    assert "D4-L045" in error_codes(result)

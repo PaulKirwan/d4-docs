@@ -12,6 +12,8 @@ and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 
 - D4-L008 unfilled {{placeholder}} values in a scaffold (error)
 - D4-L009 duplicate declaration in a Structurizr DSL artifact (error)
+- D4-L044 broken local link in a Markdown artifact (error)
+- D4-L045 architecture index missing a declared target (error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
@@ -69,6 +71,7 @@ IAC_NODE_RE = re.compile(r"\b(?:ArchID|arch_id)\s*=\s*\"([A-Za-z0-9.\-]+)\"")
 
 NODE_ID_RE = re.compile(r"\[((?:SYS|EXT|PER)-[A-Za-z0-9.\-]+)\]")
 REL_ID_RE = re.compile(r"\[(REL-[A-Za-z0-9\-]+(?:\s*,\s*REL-[A-Za-z0-9\-]+)*)\]")
+MARKDOWN_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 
 DSL_DECL_RE = re.compile(
     r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"
@@ -78,7 +81,7 @@ DSL_DECL_RE = re.compile(
 HEADER_RE = re.compile(
     r"d4-generated:\s*model-sha256=([0-9a-f]{64})\s+sidecar-sha256=([0-9a-f]{64})\s+"
     r"schema_version=([0-9.]+)\s+level=([123])\s+focus=(\S+)\s+"
-    r"target=(mermaid|drawio|plantuml|structurizr|markdown)\s+generator=d4-compiler/(\S+)")
+    r"target=(mermaid|drawio|plantuml|structurizr|markdown|architecture-index)\s+generator=d4-compiler/(\S+)")
 
 DOC_EXT = {".md", ".mdx", ".rst", ".txt", ".adoc", ".asciidoc"}
 
@@ -545,6 +548,34 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
             add(DIAG_CODES["lint_dsl_dup"], "error",
                 f"{out_path}: duplicate Structurizr identifier {identifier!r}",
                 artifact_path, identifier)
+
+    if fmt in ("markdown", "architecture-index"):
+        link_targets = set()
+        for raw_link in MARKDOWN_LINK_RE.findall(text):
+            target = raw_link.strip()
+            if target.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            target_path = target.split("#", 1)[0].strip("<>")
+            if not target_path:
+                continue
+            link_targets.add(target_path)
+            resolved = os.path.normpath(os.path.join(
+                os.path.dirname(os.path.abspath(artifact_path)), target_path))
+            if not os.path.exists(resolved):
+                add(DIAG_CODES["lint_broken_link"], "error",
+                    f"{out_path}: broken local link {target!r}", artifact_path)
+        if fmt == "architecture-index":
+            artifact_dir = os.path.dirname(os.path.abspath(artifact_path))
+            for other in model["system"].get("render_targets", []) or []:
+                if other.get("format") == "architecture-index" or not other.get("output"):
+                    continue
+                other_abs = os.path.normpath(os.path.join(
+                    os.path.dirname(os.path.abspath(path)), other["output"]))
+                relative = os.path.relpath(other_abs, start=artifact_dir)
+                if relative not in link_targets:
+                    add(DIAG_CODES["lint_index_missing"], "error",
+                        f"{out_path}: architecture index does not link to {other['output']}",
+                        artifact_path)
 
     found_nodes, found_rels = extract_ids(text)
     for missing in sorted(expected_nodes - found_nodes):

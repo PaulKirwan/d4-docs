@@ -37,9 +37,12 @@ planning tickets, and source code.
 | PlantUML C4 | **Supported** | `.puml` |
 | Structurizr DSL | **Supported** | `.dsl` |
 | Markdown page | **Supported** | `.md` with embedded Mermaid |
+| Architecture index | **Supported** | `.md` landing page |
 
-Structurizr is supported through the built-in Adapter D. The accepted
-`render_targets.format` value is `structurizr`.
+Structurizr is supported through the built-in Adapter D; Markdown pages and
+architecture indexes are supported through Adapters E/F. The accepted
+`render_targets.format` values are `structurizr`, `markdown`, and
+`architecture-index`.
 
 > **Artifact status:** this directory contains the v1.0 specification, workflow
 > templates, implementation contracts, and planning records. The JSON Schema,
@@ -207,7 +210,7 @@ declares:
 
 | Field | Required | Allowed values |
 | :--- | :--- | :--- |
-| `format` | yes | `mermaid`, `drawio`, `plantuml`, `structurizr`, `markdown` |
+| `format` | yes | `mermaid`, `drawio`, `plantuml`, `structurizr`, `markdown`, `architecture-index` |
 | `output` | yes | path relative to the sidecar's directory; unique within the sidecar |
 | `zoom_level` | yes | `1`, `2`, `3` |
 | `focus` | level 3 only | `CNT-*` ID in this sidecar |
@@ -688,7 +691,7 @@ Boundaries use `[SYS-ID] Name` and no stereotype/standards. Persons use
 Every generated artifact begins with a provenance header. Exact field order:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown|architecture-index> generator=d4-compiler/<semver>
 ```
 
 Header syntax by target:
@@ -699,6 +702,7 @@ Header syntax by target:
 | PlantUML | `' d4-generated: ...` | first line |
 | Structurizr | `// d4-generated: ...` | first line |
 | Markdown | `<!-- d4-generated: ... -->` | first line |
+| Architecture index | `<!-- d4-generated: ... -->` | first line |
 | Draw.io | `<!-- d4-generated: ... -->` | first child of `<mxfile>` |
 
 Hash input rules:
@@ -791,7 +795,7 @@ ID sets from §3 and checks the artifact in both directions:
 - every `REL-*` ID in the artifact is expected for that view.
 
 The linter reads labels, not aliases: node labels carry `[ID]`; edge labels carry
-every constituent `[REL-*]`. Mermaid, PlantUML, Structurizr, and Markdown are parsed as text; Draw.io is
+every constituent `[REL-*]`. Mermaid, PlantUML, Structurizr, Markdown, and architecture-index pages are parsed as text; Draw.io is
 parsed as XML. Relationship IDs are aggregated into edge labels and are not
 invented as new IDs.
 
@@ -860,8 +864,8 @@ A v1.0 implementation conforms only when:
 
 - [ ] the spec and JSON Schema agree;
 - [ ] the reference example validates and compiles deterministically;
-- [ ] all four diagram adapters plus the Markdown page target emit the palette,
-      anatomy, edges, and provenance header;
+- [ ] all four diagram adapters plus the Markdown and architecture-index targets
+      emit the palette, anatomy, edges, and provenance header;
 - [ ] the linter implements §5.3–§5.7, including EXT/PER known IDs, global ID
       uniqueness, zoom-aware checks, content-hash drift, and boundary audit;
 - [ ] the positive example passes the full gate;
@@ -913,6 +917,7 @@ Adapter contract:
 | PlantUML | C4 includes; `AddElementTag`/`AddRelTag` palette; `System_Boundary`, `Container_Boundary`, `Component`, `Container`, `System_Ext`, `Person`/`Person_Ext`; async/cross-boundary/deprecated tags; C4-PlantUML 2.10+ |
 | Structurizr | DSL workspace with `model`/`views`; C4 `softwareSystem`/`container`/`component`/`person`; L1 `systemContext`, L2 `container`, L3 `component`; D4 tags and styles; `//` provenance header; Structurizr CLI v2026.09.19+ |
 | Markdown | Human-readable page with a fenced Mermaid view, provenance header, sidecar link, and raw Mermaid link; HTML-comment provenance header |
+| Architecture index | Landing page with the L1 Mermaid view, provenance header, sidecar link, and links to every declared view/target; `zoom_level` 1 only |
 
 Ticket mode follows §5.2. It skips deprecated entities and entities with
 non-empty `plan_refs`.
