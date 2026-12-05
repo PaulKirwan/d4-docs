@@ -58,33 +58,19 @@ and linter are implemented and covered by `tests/` and
 - Add relative Markdown links to the index and related documents.
 - Keep the spec’s section references and the contracts’ section references in
   sync when sections move.
-- Verify local links before finishing. A suitable check is:
+- Verify local links before finishing:
 
 ```bash
-python3 - <<'PY'
-import pathlib, re
-root = pathlib.Path(".")
-files = list(root.glob("*.md")) + list((root / "docs").rglob("*.md"))
-bad = []
-for f in files:
-    for target in re.findall(r"\[[^]]*\]\(([^)]+)\)", f.read_text(encoding="utf-8")):
-        if target.startswith(("http://", "https://", "#", "mailto:")):
-            continue
-        if not (f.parent / target.split("#")[0]).resolve().exists():
-            bad.append((f, target))
-for f, target in bad:
-    print(f"BROKEN {f}: {target}")
-raise SystemExit(bool(bad))
-PY
+python3 scripts/check-doc-links.py
 ```
 
-- Keep the linter syntactically valid when touching it, and run the test suite
-  after tool changes:
+- Run the deterministic gate after tool or documentation changes:
 
 ```bash
-python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py tools/d4_init.py
-python3 -m pytest tests/ -q
+./scripts/check.sh
 ```
+
+Individual scripts are documented in [scripts/README.md](scripts/README.md).
 
 ## 4. Implementation work
 
@@ -116,6 +102,7 @@ python3 -m pytest tests/ -q
 | `schema/` | JSON Schema (`d4-arch.schema.json`) and schema changelog |
 | `examples/payment/` | Reference sidecar, annotated fixtures, sixteen goldens, ticket golden |
 | `tests/` | pytest suite: schema, compiler, linter, goldens, negative fixtures |
+| `scripts/` | Deterministic link, compile-all, determinism, Structurizr, and full-gate scripts |
 | `AGENTS.md` | Canonical instructions for AGENTS.md-compatible harnesses |
 | `CLAUDE.md` | Claude Code entry point |
 | `GEMINI.md` | Gemini CLI / Antigravity entry point |

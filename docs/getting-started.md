@@ -21,6 +21,10 @@ your-project/
 ├── tools/
 │   ├── d4_compile.py
 │   └── d4_model.py
+├── scripts/
+│   ├── compile-all.py
+│   ├── check-doc-links.py
+│   └── check-determinism.py
 ├── schema/
 │   └── d4-arch.schema.json
 └── d4_linter.py
@@ -93,6 +97,14 @@ See [sidecar-starter-template.yaml](../templates/documents/sidecar-starter-templ
 for the full starter.
 
 ## 4. Compile views
+
+Compile every target declared in the sidecar with one deterministic command:
+
+```bash
+python3 scripts/compile-all.py --arch system.arch.yaml
+```
+
+For a single view:
 
 ```bash
 python3 tools/d4_compile.py render \

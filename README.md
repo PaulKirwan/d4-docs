@@ -97,15 +97,19 @@ Project-level skill installs:
 | `d4_linter.py` | CI gate / traceability and drift linter |
 | `examples/payment/` | Reference sidecar, fixtures, goldens, tickets |
 | `tests/` | Schema, compiler, linter, and fixture tests |
+| `scripts/` | Deterministic link, compile-all, determinism, and gate scripts |
 | `.github/workflows/d4.yml` | CI gate |
 
 ## Repository development
 
 ```bash
 python3 -m pip install "pyyaml>=6.0.1,<7" "jsonschema>=4.19,<5" "pytest>=8,<10"
-python3 -m pytest tests/ -q
-python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py tools/d4_init.py
+./scripts/check.sh
 ```
+
+The deterministic scripts are documented in
+[`scripts/README.md`](scripts/README.md): link checking, compile-all,
+determinism, the full gate, and optional Structurizr CLI validation.
 
 ## Project history
 

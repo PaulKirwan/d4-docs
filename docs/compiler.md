@@ -464,6 +464,8 @@ Diagnostics go to stderr. `--json` adds a structured object with `code`,
 - Determinism: compile each golden twice and byte-compare.
 - Provenance: recompute hashes and verify headers.
 - Ticket-mode golden tests for planned/active/deprecated/`plan_refs` cases.
+- Repository scripts: `scripts/compile-all.py --check` for committed-artifact
+  freshness and `scripts/check-determinism.py` for byte-identical repeat runs.
 
 ## 15. Agent workflow
 

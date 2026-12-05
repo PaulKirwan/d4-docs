@@ -108,6 +108,16 @@ def main(argv: list[str] | None = None) -> int:
     copied += int(ok)
     skipped += int(skip)
 
+    # Deterministic project scripts.
+    for name in ("compile-all.py", "check-doc-links.py", "check-determinism.py"):
+        ok, skip = copy_file(
+            REPO_ROOT / "scripts" / name,
+            target / "scripts" / name,
+            args.force,
+        )
+        copied += int(ok)
+        skipped += int(skip)
+
     # Portable skill plus harness wrappers.
     if not args.no_skill:
         c, s = copy_tree(REPO_ROOT / "skills" / "d4", target / "skills" / "d4", args.force)
@@ -129,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  existing files kept: {skipped} (use --force to overwrite)")
     print("\nNext steps:")
     print("  1. Replace the placeholders in system.arch.yaml.")
-    print("  2. Compile diagrams with tools/d4_compile.py.")
+    print("  2. Compile every view with scripts/compile-all.py --arch system.arch.yaml.")
     print("  3. Run d4_linter.py against src/, tests/, and iac/.")
     return 0
 

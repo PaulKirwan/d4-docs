@@ -24,12 +24,13 @@ Thanks for contributing to Decomposable Diagram-Driven Documentation (D4).
 ## Verification
 
 ```bash
-python3 -m pytest tests/ -q
-python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py tools/d4_init.py
+./scripts/check.sh
 ```
 
-Run the documented link checker from [AGENTS.md](AGENTS.md) if you changed
-Markdown navigation.
+This runs syntax checks, local link checks, the test suite, committed-artifact
+freshness, compiler determinism, the positive linter example, and optional
+Structurizr CLI validation. Individual scripts are documented in
+[`scripts/README.md`](scripts/README.md).
 
 ## Pull requests
 
