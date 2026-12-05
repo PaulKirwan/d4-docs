@@ -8,50 +8,58 @@ models, diagrams, planning tickets, and source annotations synchronized. A YAML
 tickets are deterministic compiled views.
 
 This repository is the canonical home of the D4 specification, the reference
-compiler and linter, the JSON Schema, the workflow templates, and the reference
-example.
+compiler and linter, the JSON Schema, the workflow templates, the project
+starter, the agent skill, and the reference example.
+
+## Use D4 in a new project
+
+```bash
+python3 tools/d4_init.py --target /path/to/your-project
+```
+
+The command copies:
+
+- `system.arch.yaml` starter and `docs/architecture/` scaffold;
+- the D4 compiler, linter, and JSON Schema;
+- the CI workflow;
+- the D4 agent skill;
+- the document templates.
+
+Then:
+
+1. Replace the `{{placeholders}}` in `system.arch.yaml`.
+2. Compile diagrams with `tools/d4_compile.py`.
+3. Add `@arch-id` / `@arch-rel` annotations to code and tests.
+4. Run `d4_linter.py` before merging.
+5. Create tickets from `d4_compile.py tickets` and write the IDs into
+   `plan_refs`.
+
+Read [Getting Started](docs/getting-started.md) for the full walkthrough.
 
 ## Documentation
 
-- [Documentation index](docs/d4/README.md)
-- [D4 v1.0 specification](docs/d4/d4-specification.md)
-- [Compiler contract](docs/d4/d4-compiler.md)
-- [Linter contract](docs/d4/d4-linter.md)
-- [Tooling reference](docs/d4/d4-tooling-reference.md)
-- [Workflow templates](docs/d4/_templates/README.md)
-- [Implementation plan](docs/d4/plan-d4-v1.md)
-- [Tasks](docs/d4/tasks-d4-v1.md)
-- [Decision log](docs/d4/decision-log.md)
-- [Migration notes](docs/d4/migration-notes.md)
+- [Documentation index](docs/README.md)
+- [Getting started](docs/getting-started.md)
+- [Quick reference](docs/quick-reference.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [D4 v1.0 specification](docs/specification.md)
+- [Compiler contract](docs/compiler.md)
+- [Linter contract](docs/linter.md)
+- [Tooling reference](docs/tooling.md)
+- [Document templates](templates/documents/README.md)
+- [Project starter](templates/project/README.md)
+- [Minimal example](examples/minimal/README.md)
+- [Payment reference example](examples/payment/system.arch.yaml)
 
-## Quick start
+## Agent skill
 
-```bash
-# Install test/runtime dependencies
-python3 -m pip install "pyyaml>=6.0.1,<7" "jsonschema>=4.19,<5" "pytest>=8,<10"
+The portable skill is [skills/d4/SKILL.md](skills/d4/SKILL.md). It tells an
+agent when and how to use D4 in a project.
 
-# Validate the reference model
-python3 -m json.tool schema/d4-arch.schema.json >/dev/null
-python3 -m pytest tests/ -q
+Harness entry points:
 
-# Compile a view
-python3 tools/d4_compile.py render \
-  --arch examples/payment/system.arch.yaml \
-  --target mermaid --level 2 \
-  --out /tmp/l2.mmd
-
-# Run the linter
-python3 d4_linter.py \
-  --arch examples/payment/system.arch.yaml \
-  --src examples/payment/src \
-  --tests examples/payment/tests \
-  --iac examples/payment/iac
-```
-
-## Agent instructions
-
-- [AGENTS.md](AGENTS.md) — canonical guide for AGENTS.md-compatible harnesses
-  (OpenCode, Codex, Antigravity, Gemini, Amp, and others)
+- [AGENTS.md](AGENTS.md) — OpenCode, Codex, Antigravity, Gemini, and other
+  AGENTS.md-compatible harnesses
 - [CLAUDE.md](CLAUDE.md) — Claude Code
 - [GEMINI.md](GEMINI.md) — Gemini CLI / Antigravity
 - [.github/copilot-instructions.md](.github/copilot-instructions.md) — GitHub Copilot
@@ -67,17 +75,43 @@ python3 d4_linter.py \
 - [.amazonq/rules/d4.md](.amazonq/rules/d4.md) — Amazon Q Developer
 - [.kilocode/rules/d4.md](.kilocode/rules/d4.md) — Kilo Code
 
+Project-level skill installs:
+
+- OpenCode: `.opencode/skills/d4/SKILL.md`
+- Claude Code: `.claude/skills/d4/SKILL.md`
+- Antigravity / AGENTS-compatible: `.agents/skills/d4/SKILL.md`
+
 ## Repository layout
 
 | Path | Purpose |
 | :--- | :--- |
-| `docs/d4/` | Specification, contracts, plan, decisions, templates |
+| `docs/` | Specification, contracts, onboarding, quick reference |
+| `docs/internal/` | Implementation history: plan, tasks, decisions, progress |
+| `templates/documents/` | Spec, plan, tasks, evidence, decision, PR templates |
+| `templates/project/` | New-project starter copied by `d4_init.py` |
+| `skills/d4/` | Portable D4 agent skill and references |
 | `schema/` | JSON Schema and schema changelog |
-| `tools/` | Deterministic compiler and shared model logic |
+| `tools/` | Compiler, shared model logic, and project initializer |
 | `d4_linter.py` | CI gate / traceability and drift linter |
 | `examples/payment/` | Reference sidecar, fixtures, goldens, tickets |
 | `tests/` | Schema, compiler, linter, and fixture tests |
 | `.github/workflows/d4.yml` | CI gate |
+
+## Repository development
+
+```bash
+python3 -m pip install "pyyaml>=6.0.1,<7" "jsonschema>=4.19,<5" "pytest>=8,<10"
+python3 -m pytest tests/ -q
+python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py tools/d4_init.py
+```
+
+## Project history
+
+- [Implementation plan](docs/internal/plan-v1.md)
+- [Tasks](docs/internal/tasks-v1.md)
+- [Progress log](docs/internal/progress-v1.md)
+- [Decision log](docs/internal/decisions.md)
+- [Migration notes](docs/internal/migration.md)
 
 ## License
 

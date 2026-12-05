@@ -1,6 +1,6 @@
 # PR: {{Title}}
 
-**Related:** [Agent guide](../AGENTS.md) · [Specification](../docs/d4/d4-specification.md) · [Docs index](../docs/d4/README.md) · [Template index](../docs/d4/_templates/README.md) · [Plan](../docs/d4/_templates/plan-template.md) · [Tasks](../docs/d4/_templates/tasks-template.md) · [Evidence](../docs/d4/_templates/evidence-template.md)
+**Related:** [Agent guide](../AGENTS.md) · [Specification](../docs/specification.md) · [Docs index](../docs/README.md) · [Template index](../templates/documents/README.md) · [Plan](../templates/documents/plan-template.md) · [Tasks](../templates/documents/tasks-template.md) · [Evidence](../templates/documents/evidence-template.md)
 
 **PR #{{n}}:** {{branch → base branch}}
 **Implements:** PLAN-{{ID}} / SPEC-{{ID}}

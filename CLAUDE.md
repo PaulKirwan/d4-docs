@@ -3,10 +3,10 @@
 @AGENTS.md
 
 Canonical agent guide: [AGENTS.md](AGENTS.md). Before editing, read the
-[D4 index](docs/d4/README.md), the
-[specification](docs/d4/d4-specification.md),
-and the relevant [compiler](docs/d4/d4-compiler.md)
-or [linter](docs/d4/d4-linter.md) contract.
+[D4 index](docs/README.md), the
+[specification](docs/specification.md),
+and the relevant [compiler](docs/compiler.md)
+or [linter](docs/linter.md) contract.
 
 ## Key invariants
 
@@ -20,6 +20,6 @@ or [linter](docs/d4/d4-linter.md) contract.
 - Do not commit secrets or unrelated `.obsidian/` state.
 
 If a task changes the model or a tool contract, update the spec, the affected
-contract, the templates, and the [plan](docs/d4/plan-d4-v1.md)
-or [tasks](docs/d4/tasks-d4-v1.md) as
+contract, the templates, and the [plan](docs/internal/plan-v1.md)
+or [tasks](docs/internal/tasks-v1.md) as
 appropriate.

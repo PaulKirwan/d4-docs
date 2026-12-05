@@ -1,0 +1,367 @@
+---
+name: d4-architect-compiler
+description: Deterministic compiler that transforms D4 .arch.yaml sidecars into Mermaid, Draw.io, and PlantUML diagrams and traceable planning tickets.
+---
+
+# D4 Multi-Target Compiler Contract
+
+**Status:** Definitive — v1.0.0
+**Date:** 2026-12-05
+**Owner:** Architecture
+**Normative spec:** [specification.md](specification.md)
+**Implementation target:** `tools/d4_compile.py`
+**Related:** [Documentation index](README.md) · [Linter contract](linter.md) · [Tooling reference](tooling.md) · [Implementation plan](internal/plan-v1.md) · [Tasks](internal/tasks-v1.md) · [Decision log](internal/decisions.md)
+
+---
+
+## 1. Role
+
+The compiler is a deterministic transpiler. It owns model filtering, endpoint
+promotion, edge aggregation, sorting, escaping, styling, provenance, and ticket
+generation. The agent skill is an orchestration wrapper: it selects a target,
+invokes the CLI, inspects diagnostics, and presents the result. The agent skill
+MUST NOT hand-write diagram syntax that the CLI does not generate.
+
+Structurizr is **Planned — not implemented** in v1.0. The compiler MUST reject
+`--target structurizr` with a clear diagnostic.
+
+## 2. CLI contract
+
+```bash
+# Render a diagram
+python3 tools/d4_compile.py render \
+  --arch path/to/system.arch.yaml \
+  --target mermaid|drawio|plantuml \
+  --level 1|2|3 \
+  [--focus SYS-...CNT-...] \
+  --out path/to/artifact \
+  [--json]
+
+# Generate tickets
+python3 tools/d4_compile.py tickets \
+  --arch path/to/system.arch.yaml \
+  --out path/to/tickets.md \
+  [--json]
+
+# Inspect
+python3 tools/d4_compile.py --version
+python3 tools/d4_compile.py --help
+```
+
+Rules:
+
+- `--focus` is required for `--level 3` and MUST be rejected for levels 1 and 2.
+- `--out` is required for both modes. `--out -` MAY write to stdout for render
+  mode; diagnostics always go to stderr.
+- `--target` is case-sensitive lowercase.
+- The compiler MUST NOT read `render_targets` to decide what to compile; that is
+  the linter’s job. It compiles exactly the requested target/level/focus.
+- Exit codes: `0` success, `2` validation/usage error, `3` unsupported
+  target/level/focus, `4` I/O error.
+- `--json` emits a machine-readable diagnostic object on failure and a summary on
+  success.
+
+## 3. Input validation
+
+Before rendering, the compiler:
+
+1. Loads YAML with `yaml.safe_load` and duplicate-key detection.
+2. Validates against `schema/d4-arch.schema.json` (draft 2020-12).
+3. Applies defaults: `status: active`, `sync: true`.
+4. Validates ID patterns, unique IDs, resolvable endpoints, same-sidecar
+   endpoints, and no self-edges.
+5. Validates the requested level/focus against the model.
+6. Resolves the effective render target (`format`, `zoom_level`, `focus`).
+
+A model error is fatal. The compiler MUST NOT emit a partial artifact.
+
+## 4. Filtering and determinism
+
+The compiler implements §3 of the spec:
+
+- L1 maps `CNT`/`CMP` endpoints to `SYS`, keeps `EXT`/`PER`, drops `SYS → SYS`.
+- L2 promotes `CMP` endpoints to their containing `CNT`, drops same-container
+  edges.
+- L3 renders the focus container and its components; promotes non-focus `CMP`
+  endpoints to their sibling `CNT`; keeps direct `EXT`/`PER`.
+- Edges are aggregated by `(rendered_source, rendered_target, sync)`. Every
+  constituent `REL-*` ID appears in the edge label.
+- Nodes are sorted by ID. Edges are sorted by source ID, target ID, `sync`
+  (`true` first), then sorted constituent `REL-*` IDs.
+- The output is UTF-8, LF, one trailing newline. No timestamps, hostnames,
+  absolute paths, random IDs, or environment-dependent values.
+
+Byte-identical output for the same sidecar, target, level, and focus is a hard
+requirement and is checked by the CI determinism test.
+
+## 5. Provenance header
+
+The compiler emits the exact header format from spec §4.6:
+
+```text
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml> generator=d4-compiler/<semver>
+```
+
+- `model-sha256`: canonicalized filtered model, as defined in spec §4.6.
+- `sidecar-sha256`: canonicalized full sidecar.
+- `focus=-` when no focus.
+- The header is excluded from both hashes.
+- The compiler MUST recompute both hashes from the same parsed model; it MUST NOT
+  copy a hash from an existing artifact.
+
+## 6. Adapter A — Mermaid
+
+**Minimum version:** Mermaid 10.9+ with flowchart HTML labels.
+
+### 6.1 Structure
+
+- Use `flowchart TD`.
+- Emit `classDef` declarations in fixed order:
+  `sysBoundary`, `container`, `datastore`, `queue`, `cache`, `component`,
+  `external`, `personInternal`, `personExternal`, `deprecated`.
+- L1: `SYS` is a single node with `:::sysBoundary`; no subgraph.
+- L2: `SYS` is a `subgraph` containing container nodes; `EXT`/`PER` are outside.
+- L3: the focus `CNT` is a `subgraph` containing component nodes; sibling
+  containers, `EXT`, and `PER` are outside.
+- Assign classes with `class <alias> <classDef>` in sorted alias order.
+
+### 6.2 Aliases and labels
+
+- Alias sanitization: replace `.` and `-` with `_`; if the result starts with a
+  digit, prefix `N_`; if two IDs collide after sanitization, append `_2`, `_3`,
+  ... in sorted ID order.
+- Node labels use HTML:
+  `<code>[ID]</code><br/><b>Name</b><br/><i>[Kind: type; tech]</i><br/>🏷️ Standards: ...`
+- Omit `; tech` when empty and omit the standards line when absent.
+- Boundaries use `<code>[SYS-ID]</code><br/><b>Name</b>`.
+- Escape `&`, `<`, `>`, and `"` in all user text.
+
+### 6.3 Edges
+
+- Sync: `-->`.
+- Async: `-.->` (dashed; Mermaid’s documented equivalent for an open async edge).
+- Cross-boundary: still `-->`/`-.->` plus a computed `linkStyle` line; the label
+  includes `🔒`.
+- `linkStyle` index is the zero-based position of the edge in the emitted edge
+  list. Emit one `linkStyle <index> stroke:#DC2626,stroke-width:2px,color:#DC2626`
+  per cross-boundary edge, in ascending index order.
+- Edge labels include all constituent `REL-*` IDs and the merged action/protocol.
+
+Example skeleton:
+
+```mermaid
+%% d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/1.0.0
+flowchart TD
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:2px,stroke-dasharray: 4 4,color:#334155
+  classDef container fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
+  classDef datastore fill:#E0E7FF,stroke:#4338CA,stroke-width:2px,color:#312E81
+  classDef queue fill:#FCE7F3,stroke:#BE185D,stroke-width:2px,color:#831843
+  classDef cache fill:#CCFBF1,stroke:#0F766E,stroke-width:2px,color:#134E4A
+  classDef component fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+  classDef external fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#1E293B
+  classDef personInternal fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
+  classDef personExternal fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#78350F
+  classDef deprecated fill:#F1F5F9,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 4 2,color:#64748B
+  subgraph SYS_PAY["[SYS-PAY] Payment Processing Platform"]
+    SYS_PAY_CNT_API["<code>[SYS-PAY.CNT-API]</code><br/><b>Payment Gateway API</b><br/><i>[Container: service; Go, gRPC, REST]</i><br/>🏷️ Standards: PCI-DSS v4.0"]:::container
+  end
+  class SYS_PAY sysBoundary
+  EXT_STRIPE["<code>[EXT-STRIPE]</code><br/><b>Stripe Payment Gateway</b><br/><i>[External SaaS]</i>"]:::external
+  SYS_PAY_CNT_API -->|"[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
+  linkStyle 0 stroke:#DC2626,stroke-width:2px,color:#DC2626
+```
+
+## 7. Adapter B — Draw.io
+
+**Minimum version:** Draw.io Desktop/CLI 24.0+.
+**Format:** uncompressed `<mxfile>` XML, no base64/compressed diagram payload.
+
+### 7.1 Structure and IDs
+
+```xml
+<mxfile host="d4" agent="d4-compiler/1.0.0" version="24.0.0">
+  <!-- d4-generated: ... -->
+  <diagram id="d4" name="[SYS-PAY] L2">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
+                  tooltips="1" connect="1" arrows="1" fold="1" page="1"
+                  pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <!-- boundary / node / edge cells -->
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+```
+
+- Do not emit a `modified` timestamp or any environment-dependent attribute.
+- Boundary cell ID: `b-<sanitized-node-id>`.
+- Node cell ID: `n-<sanitized-node-id>`.
+- Edge cell ID: `e-<sorted-constituent-rel-ids-joined>`.
+- Aliases are sanitized as in §6.2; collisions get deterministic suffixes.
+- Parent/child:
+  - L1: `SYS` node parent `1`.
+  - L2: `SYS` boundary cell parent `1`; containers parent the boundary.
+  - L3: focus `CNT` boundary parent `1`; focus components parent the boundary;
+    sibling containers, `EXT`, and `PER` parent `1`.
+- Geometry: deterministic grid. Boundary origin `(40,40)`, padding `40`, node
+  width `240`, height `100`, horizontal gap `40`, vertical gap `40`; contained
+  nodes two per row. Outside nodes are one column at `x=680`, sorted by ID,
+  starting at `y=40`, spacing `140`. Edge geometry is source/target centered with
+  `edgeStyle=orthogonalEdgeStyle;rounded=1;`.
+
+### 7.2 Styles
+
+Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
+
+| Class | Style |
+| :--- | :--- |
+| System boundary | `rounded=1;dashed=1;dashPattern=4 4;fillColor=#F8FAFC;strokeColor=#64748B;fontColor=#334155;` |
+| Container | `rounded=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;` |
+| Datastore | `shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#E0E7FF;strokeColor=#4338CA;strokeWidth=2;fontColor=#312E81;` |
+| Queue | `shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;fillColor=#FCE7F3;strokeColor=#BE185D;strokeWidth=2;fontColor=#831843;` |
+| Cache | `shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontColor=#134E4A;` |
+| Component | `rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;fontColor=#0C4A6E;` |
+| External | `rounded=0;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontColor=#1E293B;` |
+| Person internal | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;` |
+| Person external | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontColor=#78350F;` |
+| Deprecated modifier | append `dashed=1;dashPattern=4 2;fillColor=#F1F5F9;strokeColor=#94A3B8;fontColor=#64748B;` |
+
+### 7.3 Labels and edges
+
+- Use `html=1`; labels are the same four-part HTML as Mermaid, with `<br>`.
+- Escape `&`, `<`, `>`, `"`.
+- Sync edge: `endArrow=block;endFill=1;`.
+- Async edge: `dashed=1;endArrow=open;endFill=0;`.
+- Cross-boundary: `strokeColor=#DC2626;strokeWidth=2;` plus `🔒` in the label.
+- Edge label style: `edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];`.
+- Draw.io manual layout is not supported in v1.0; a generated `.drawio` is a
+  build product and MUST NOT be hand-edited. Manual presentation copies belong
+  outside the tracked artifact path.
+
+## 8. Adapter C — PlantUML C4
+
+**Minimum version:** C4-PlantUML 2.10.0+ and PlantUML 1.2024+.
+
+### 8.1 Includes and tags
+
+- L1/L2: `!include <C4/C4_Container>`.
+- L3: `!include <C4/C4_Component>`.
+- Define `AddElementTag` and `AddRelTag` for the palette, async, cross-boundary,
+  and deprecated modifiers. Do not rely on default C4 colors.
+
+```plantuml
+' d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/1.0.0
+@startuml
+!include <C4/C4_Container>
+
+AddElementTag("d4_container", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
+AddElementTag("d4_db", $bgColor="#E0E7FF", $borderColor="#4338CA", $fontColor="#312E81", $shape=Cylinder())
+AddElementTag("d4_queue", $bgColor="#FCE7F3", $borderColor="#BE185D", $fontColor="#831843", $shape=Queue())
+AddElementTag("d4_cache", $bgColor="#CCFBF1", $borderColor="#0F766E", $fontColor="#134E4A", $shape=Cylinder())
+AddElementTag("d4_component", $bgColor="#F0F9FF", $borderColor="#0284C7", $fontColor="#0C4A6E")
+AddElementTag("d4_ext", $bgColor="#F1F5F9", $borderColor="#475569", $fontColor="#1E293B")
+AddElementTag("d4_person_internal", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
+AddElementTag("d4_person_external", $bgColor="#FEF3C7", $borderColor="#B45309", $fontColor="#78350F")
+AddElementTag("d4_deprecated", $bgColor="#F1F5F9", $borderColor="#94A3B8", $fontColor="#64748B", $borderStyle=DashedLine())
+AddRelTag("async", $lineStyle=DashedLine())
+AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626")
+AddRelTag("deprecated", $lineColor="#94A3B8", $textColor="#64748B", $lineStyle=DashedLine())
+
+System_Boundary(SYS_PAY, "[SYS-PAY] Payment Processing Platform") {
+  Container(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API] Payment Gateway API", "service; Go, gRPC, REST", "Standards: PCI-DSS v4.0", $tags="d4_container")
+}
+System_Ext(EXT_STRIPE, "[EXT-STRIPE] Stripe Payment Gateway", "external_saas", $tags="d4_ext")
+Rel(SYS_PAY_CNT_API, EXT_STRIPE, "[REL-API-STRIPE-01] 🔒 Execute charge", "HTTPS / JSON", $tags="cross_boundary")
+@enduml
+```
+
+### 8.2 Macros by level
+
+| Level | Container macros |
+| :--- | :--- |
+| L1 | `System`, `System_Ext`, `Person`, `Person_Ext`, `Rel` |
+| L2 | `System_Boundary` + `Container`/`ContainerDb`/`Queue`/`ContainerQueue`/`Container_Boundary` as applicable |
+| L3 | `Container_Boundary` + `Component`, collapsed sibling `Container`, `System_Ext`, `Person_Ext` |
+
+Map the four-part anatomy as follows:
+
+- `label`: `[ID] Name` plus ` (planned)`/` (deprecated)`.
+- `technology`: `type; tech_stack` (omit `; tech` when empty).
+- `description`: `Standards: ...` (omit when absent).
+- Persons: `Person` for `internal_person`, `Person_Ext` for `external_person`.
+- Boundaries: the `System_Boundary`/`Container_Boundary` label is `[ID] Name`.
+
+### 8.3 Edges
+
+- Sync: `Rel(...)` with no async tag.
+- Async: `Rel(..., $tags="async")`.
+- Cross-boundary: add `cross_boundary` to tags and include `🔒` in the label.
+- Deprecated: add `deprecated` to tags; the line is muted/dashed.
+- Sort `Rel` declarations by rendered source, target, sync, then constituent IDs.
+
+## 9. Ticket mode
+
+`tickets` emits deterministic Markdown:
+
+```markdown
+## [CNT-ID] Implement <name>
+**Type:** Epic
+**Status:** planned
+**Traceability:** `CNT-ID`
+**Description:** ...
+**Standards:** ...
+**Acceptance criteria:**
+- [ ] Implement the behaviour described above.
+- [ ] Add `@arch-id: CNT-ID` to the implementation.
+- [ ] Add a contract/integration test referencing the ID.
+```
+
+Rules:
+
+- Include `planned` and `active` entities whose `plan_refs` is empty.
+- Skip `deprecated`; skip any entity with non-empty `plan_refs`.
+- Sort by type (`CNT`, `CMP`, `REL`) then ID.
+- Relationships use `label`, not `name`.
+- The ticket body must include the required annotation and test-name convention.
+- Ticket mode does not emit a provenance header; it is not a compiled diagram.
+
+## 10. Diagnostics
+
+Use stable codes and actionable messages:
+
+| Code | Meaning |
+| :--- | :--- |
+| `D4-E001` | YAML parse or duplicate-key error |
+| `D4-E002` | JSON Schema validation failure |
+| `D4-E003` | Unknown/duplicate/reserved ID |
+| `D4-E004` | Unresolved `source`/`target` or self-edge |
+| `D4-E005` | Invalid focus/level combination |
+| `D4-E006` | Unsupported target (including Structurizr) |
+| `D4-E007` | I/O failure |
+
+Diagnostics go to stderr. `--json` adds a structured object with `code`,
+`severity`, `message`, `path`, and `id` when available.
+
+## 11. Testing requirements
+
+- Unit tests for ID parsing, endpoint promotion, aggregation, escaping, sorting,
+  and status modifiers.
+- Golden tests for **all three targets × all three levels** (nine artifacts),
+  using the reference example and focus `SYS-PAY.CNT-API`.
+- Hostile-label tests: quotes, brackets, HTML, newlines, emoji, backslashes.
+- Determinism: compile each golden twice and byte-compare.
+- Provenance: recompute hashes and verify headers.
+- Ticket-mode golden tests for planned/active/deprecated/`plan_refs` cases.
+
+## 12. Agent workflow
+
+1. Read the sidecar and confirm `schema_version` and requested level/focus.
+2. Run `render` with the exact target/level/focus.
+3. Check the exit code and diagnostics; never patch the generated file by hand.
+4. Verify the provenance header and compare `model-sha256` if the linter reports
+   drift.
+5. Run `tickets` when the user asks for a work breakdown; write issued ticket IDs
+   back to `plan_refs` in the sidecar.
+6. Commit the sidecar and the regenerated text artifacts together.

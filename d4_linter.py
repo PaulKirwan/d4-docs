@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """D4 Traceability & Drift Linter — v1.0.0.
 
-Implements docs/d4/d4-linter.md and
-d4-specification.md §5: validates sidecar models against the JSON Schema,
+Implements docs/linter.md and
+specification.md §5: validates sidecar models against the JSON Schema,
 enforces the status/annotation matrix, checks diagram artifacts in both
 directions, verifies content-hash provenance (model-sha256 is authoritative),
 and audits cross-boundary changes.
 
 Diagnostic codes beyond the contract tables (which are silent about diagram
-and boundary findings) are recorded in d4-linter.md §5a and DEC-D4-015:
+and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)

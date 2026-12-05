@@ -5,13 +5,13 @@ the Aider convenience entry point.
 
 ## D4 sources of truth
 
-- [Documentation index](docs/d4/README.md)
-- [D4 v1.0 specification](docs/d4/d4-specification.md)
-- [Compiler contract](docs/d4/d4-compiler.md)
-- [Linter contract](docs/d4/d4-linter.md)
-- [Tooling reference](docs/d4/d4-tooling-reference.md)
-- [Implementation plan](docs/d4/plan-d4-v1.md)
-- [Tasks](docs/d4/tasks-d4-v1.md)
+- [Documentation index](docs/README.md)
+- [D4 v1.0 specification](docs/specification.md)
+- [Compiler contract](docs/compiler.md)
+- [Linter contract](docs/linter.md)
+- [Tooling reference](docs/tooling.md)
+- [Implementation plan](docs/internal/plan-v1.md)
+- [Tasks](docs/internal/tasks-v1.md)
 
 ## Rules
 

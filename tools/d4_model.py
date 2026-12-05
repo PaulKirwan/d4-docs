@@ -3,8 +3,8 @@
 
 Used by both tools/d4_compile.py (compiler) and the root linter so that
 canonicalization and zoom-level semantics can never diverge between the two
-tools (spec d4-specification.md v1.0.0 §3, §4.6; tool contracts
-d4-compiler.md §3–§5, d4-linter.md §3–§8).
+tools (spec specification.md v1.0.0 §3, §4.6; tool contracts
+compiler.md §3–§5, linter.md §3–§8).
 """
 
 from __future__ import annotations

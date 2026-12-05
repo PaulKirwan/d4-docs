@@ -1,10 +1,10 @@
 # Gemini CLI / Antigravity Instructions
 
 Canonical agent guide: [AGENTS.md](AGENTS.md). Read it first, then the
-[D4 index](docs/d4/README.md) and the
-[specification](docs/d4/d4-specification.md).
-Use the [compiler](docs/d4/d4-compiler.md)
-or [linter](docs/d4/d4-linter.md)
+[D4 index](docs/README.md) and the
+[specification](docs/specification.md).
+Use the [compiler](docs/compiler.md)
+or [linter](docs/linter.md)
 contract when the task touches those tools.
 
 ## Key invariants
@@ -20,7 +20,7 @@ contract when the task touches those tools.
   state.
 
 For document creation, start from the
-[template index](docs/d4/_templates/README.md).
+[template index](templates/documents/README.md).
 For implementation work, follow the
-[plan](docs/d4/plan-d4-v1.md) and
-[tasks](docs/d4/tasks-d4-v1.md).
+[plan](docs/internal/plan-v1.md) and
+[tasks](docs/internal/tasks-v1.md).

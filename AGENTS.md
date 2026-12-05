@@ -8,19 +8,21 @@ and linter are implemented and covered by `tests/` and
 ## 1. Start here
 
 0. [Repository README](README.md)
-1. [D4 documentation index](docs/d4/README.md)
-2. [D4 v1.0 specification](docs/d4/d4-specification.md)
+1. [D4 documentation index](docs/README.md)
+2. [D4 v1.0 specification](docs/specification.md)
 3. The contract relevant to the task:
-   - [Compiler contract](docs/d4/d4-compiler.md)
-   - [Linter contract](docs/d4/d4-linter.md)
-   - [Tooling reference](docs/d4/d4-tooling-reference.md)
+   - [Compiler contract](docs/compiler.md)
+   - [Linter contract](docs/linter.md)
+   - [Tooling reference](docs/tooling.md)
 4. Delivery context:
-   - [Implementation plan](docs/d4/plan-d4-v1.md)
-   - [Tasks](docs/d4/tasks-d4-v1.md)
-   - [Decision log](docs/d4/decision-log.md)
-   - [Migration notes](docs/d4/migration-notes.md)
+   - [Implementation plan](docs/internal/plan-v1.md)
+   - [Tasks](docs/internal/tasks-v1.md)
+   - [Decision log](docs/internal/decisions.md)
+   - [Migration notes](docs/internal/migration.md)
 5. When creating a spec, plan, tasks, evidence, decision, progress log, or PR,
-   start from the [template index](docs/d4/_templates/README.md).
+   start from the [template index](templates/documents/README.md).
+6. For applying D4 to a new project, load the [portable D4 skill](skills/d4/SKILL.md)
+   and the [project starter](templates/project/README.md).
 
 ## 2. Non-negotiable invariants
 
@@ -37,14 +39,14 @@ and linter are implemented and covered by `tests/` and
   for their tools. Templates are advisory; if a template conflicts with the spec,
   the spec wins.
 - The root `d4_linter.py` implements the v1.0 contract in
-  [d4-linter.md](docs/d4/d4-linter.md) (rewritten 2026-12-05, plan Phase 3).
+  [linter.md](docs/linter.md) (rewritten 2026-12-05, plan Phase 3).
   The pre-v1.0 ancestor is not part of this repository.
 - The JSON Schema (`schema/d4-arch.schema.json`), the v1.0 compiler
   (`tools/d4_compile.py` + `tools/d4_model.py`), and the v1.0 linter are
   implemented and covered by `tests/` and `.github/workflows/d4.yml`.
   Keep code and contracts in sync when changing either.
 - Keep navigation current. When adding, removing, renaming, or moving a document,
-  update the [index](docs/d4/README.md) and
+  update the [index](docs/README.md) and
   every relevant cross-document link.
 - If a change affects the model or tool behavior, update the spec **and** the
   affected compiler/linter contract, templates, plan/tasks, and decision log.
@@ -82,18 +84,18 @@ PY
   after tool changes:
 
 ```bash
-python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py
+python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py tools/d4_init.py
 python3 -m pytest tests/ -q
 ```
 
 ## 4. Implementation work
 
-- Follow [plan-d4-v1.md](docs/d4/plan-d4-v1.md)
-  and [tasks-d4-v1.md](docs/d4/tasks-d4-v1.md).
-- Compiler work follows [d4-compiler.md](docs/d4/d4-compiler.md):
+- Follow [plan-v1.md](docs/internal/plan-v1.md)
+  and [tasks-v1.md](docs/internal/tasks-v1.md).
+- Compiler work follows [compiler.md](docs/compiler.md):
   deterministic ordering, provenance headers, exact palette/anatomy, and ticket
   rules.
-- Linter work follows [d4-linter.md](docs/d4/d4-linter.md):
+- Linter work follows [linter.md](docs/linter.md):
   schema validation, global ID registry, status/annotation enforcement,
   zoom-aware diagram checks, content-hash drift, and boundary audit.
 - Do not add structure that belongs to v1.1 without a decision: cross-sidecar
@@ -105,9 +107,14 @@ python3 -m pytest tests/ -q
 
 | Path | Purpose |
 | :--- | :--- |
-| `docs/d4/` | Canonical spec, contracts, plan, decisions, templates |
-| `d4_linter.py` | v1.0 CI-gate linter (implements `d4-linter.md`) |
-| `tools/d4_compile.py`, `tools/d4_model.py` | v1.0 deterministic compiler and shared model logic (implements `d4-compiler.md`) |
+| `docs/` | Spec, contracts, getting started, quick reference |
+| `docs/internal/` | Plan, tasks, progress, decisions, migration history |
+| `templates/documents/` | Spec, plan, tasks, evidence, decision, PR templates |
+| `templates/project/` | New-project starter copied by `d4_init.py` |
+| `skills/d4/` | Portable D4 agent skill and references |
+| `d4_linter.py` | v1.0 CI-gate linter (implements `linter.md`) |
+| `tools/d4_compile.py`, `tools/d4_model.py` | v1.0 deterministic compiler and shared model logic (implements `compiler.md`) |
+| `tools/d4_init.py` | New-project scaffolder |
 | `schema/` | JSON Schema (`d4-arch.schema.json`) and schema changelog |
 | `examples/payment/` | Reference sidecar, annotated fixtures, nine goldens, ticket golden |
 | `tests/` | pytest suite: schema, compiler, linter, goldens, negative fixtures |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-from conftest import EXAMPLE, EXAMPLE_ARCH, REPO_ROOT, run_compile  # noqa: E402
+from conftest import COMPILER, EXAMPLE, EXAMPLE_ARCH, REPO_ROOT, run_compile  # noqa: E402
 
 GOLDENS = EXAMPLE / "diagrams"
 TARGETS = ("mermaid", "drawio", "plantuml")
@@ -252,3 +253,28 @@ def test_duplicate_key_sidecar_rejected(tmp_path):
                          "--level", "1", "--out", str(tmp_path / "x"))
     assert result.returncode == 2
     assert "D4-E001" in result.stderr
+
+
+def test_compiler_resolves_schema_from_any_cwd(tmp_path):
+    """The compiler must work from outside the D4 checkout."""
+    out = tmp_path / "outside.mmd"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(COMPILER),
+            "render",
+            "--arch",
+            str(EXAMPLE_ARCH),
+            "--target",
+            "mermaid",
+            "--level",
+            "2",
+            "--out",
+            str(out),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(tmp_path),
+    )
+    assert result.returncode == 0, result.stderr
+    assert out.exists()

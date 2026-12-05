@@ -1,0 +1,56 @@
+# Troubleshooting
+
+## `D4-E007` cannot load schema
+
+The tool cannot find `schema/d4-arch.schema.json`.
+
+- Run commands from the project root.
+- Confirm the scaffold copied `schema/d4-arch.schema.json`.
+- Pass `--schema /path/to/d4-arch.schema.json` explicitly if needed.
+
+The compiler resolves the schema relative to the repository root and then the
+current working directory. The linter resolves it from its script location and
+the current working directory.
+
+## `D4-L021` stale artifact
+
+The artifact’s `model-sha256` no longer matches the sidecar. Re-run the compiler
+for that target/level/focus. Do not edit the header by hand.
+
+## `D4-L011` / `D4-L012` missing annotation
+
+An `active` container, component, or relationship has no annotation.
+
+- Code: add `@arch-id` / `@arch-rel`.
+- IaC: add `ArchID = "<ID>"` or `arch_id = "<ID>"` and run with `--iac`.
+- Tests: rename to `Test_REL_<SRC>_<TGT>_<NN>_<Behaviour>` and run with
+  `--tests`.
+
+`planned` and `deprecated` entities are exempt.
+
+## `D4-L013` / `D4-L014` ghost annotation
+
+An annotation points at an ID that is not in any sidecar. Fix the annotation or
+add the entity to the sidecar. `EXT-*` and `PER-*` are valid known IDs.
+
+## `D4-L001` duplicate ID
+
+IDs must be unique across every sidecar linted in one run. Rename the colliding
+relationship abbreviation or the node ID.
+
+## `D4-E005` / `D4-L006` focus/level mismatch
+
+- Level 3 requires `focus: <CNT-ID>`.
+- Levels 1 and 2 must not declare `focus`.
+- The focus must name a container in the same sidecar.
+
+## `D4-L030` boundary audit failure
+
+A cross-boundary `EXT-*` flow changed. Request security review and add the
+configured PR label (default `security-reviewed`), or update the flow if the
+change is intentional.
+
+## Diagram appears stale but hash matches
+
+mtime warnings are not authoritative. The content hash is. If the hash matches,
+the artifact is current; the warning is only a fallback signal.

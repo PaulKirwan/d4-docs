@@ -1,0 +1,63 @@
+# D4 Documentation
+
+D4 is a documentation-as-code method. The `.arch.yaml` sidecar is the source of
+truth; diagrams and tickets are deterministic compiled views.
+
+## Start here
+
+- [Getting started](getting-started.md) — use D4 in a new project
+- [Quick reference](quick-reference.md) — IDs, statuses, targets, annotations,
+  commands
+- [Troubleshooting](troubleshooting.md) — common diagnostics and fixes
+- [D4 v1.0 specification](specification.md) — the normative model and rules
+
+## Canonical contracts
+
+| Document | Purpose | Status |
+| :--- | :--- | :--- |
+| [D4 v1.0 specification](specification.md) | Model, IDs, status, zoom semantics, visual contract, enforcement | Normative |
+| [Compiler contract](compiler.md) | CLI, adapters, provenance, tickets | Normative for the compiler |
+| [Linter contract](linter.md) | CLI, checks, diagnostics, drift, boundary audit | Normative for the linter |
+| [Tooling reference](tooling.md) | Skill catalog, pins, licenses, audit dates | Advisory |
+
+The specification is normative. The compiler/linter contracts are normative for
+their tools. Templates are advisory; if a template conflicts with the spec, the
+spec wins.
+
+## Templates and starter
+
+- [Document templates](../templates/documents/README.md) — spec, plan, tasks,
+  evidence, decision, progress, PR, annotation, and review templates
+- [Project starter](../templates/project/README.md) — copied by `d4_init.py`
+- [Minimal example](../examples/minimal/README.md) — one container, one external
+- [Payment reference example](../examples/payment/system.arch.yaml) — full model
+- [Portable agent skill](../skills/d4/SKILL.md)
+
+## Project history
+
+Implementation history is kept separately and is not required to use D4:
+
+- [Implementation plan](internal/plan-v1.md)
+- [Tasks](internal/tasks-v1.md)
+- [Progress log](internal/progress-v1.md)
+- [Decision log](internal/decisions.md)
+- [Migration notes](internal/migration.md)
+
+## Agent entry points
+
+- [AGENTS.md](../AGENTS.md) — AGENTS.md-compatible harnesses
+- [CLAUDE.md](../CLAUDE.md) — Claude Code
+- [GEMINI.md](../GEMINI.md) — Gemini CLI / Antigravity
+- [GitHub Copilot](../.github/copilot-instructions.md)
+- [Cursor](../.cursor/rules/d4.mdc)
+- [Windsurf](../.windsurf/rules/d4.md)
+- [Cline](../.clinerules/d4.md)
+- [Roo Code](../.roo/rules/d4.md)
+- [Continue](../.continue/rules/d4.md)
+- [Junie](../.junie/guidelines.md)
+- [Aider](../CONVENTIONS.md)
+
+## Implementation status
+
+The v1.0 JSON Schema, compiler, linter, reference example, tests, and CI gate are
+implemented. Structurizr remains Planned — not implemented.

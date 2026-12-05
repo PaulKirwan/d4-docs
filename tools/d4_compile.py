@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """D4 Multi-Target Compiler (tools/d4_compile.py), v1.0.0.
 
-Implements docs/d4/d4-compiler.md and
-d4-specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
+Implements docs/compiler.md and
+specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
 into Mermaid, Draw.io, and PlantUML diagrams plus traceable tickets.
 
 Exit codes: 0 success, 2 validation/usage, 3 unsupported target/level/focus,
@@ -139,8 +139,8 @@ def load_and_validate(arch_path: str, schema_path: Optional[str]) -> Tuple[Dict[
     model = load_sidecar_file(arch_path)
     schema = schema_path or DEFAULT_SCHEMA
     if not os.path.isabs(schema):
-        # repo-root relative: schema/ is at the repository root
-        repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        # repo-root relative: tools/ is directly below the repository root.
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         candidate = os.path.join(repo_root, schema)
         if os.path.exists(candidate):
             schema = candidate
@@ -584,7 +584,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     + ", ".join(SUPPORTED_TARGETS))
         if args.target == "structurizr":
             diag.message = ("structurizr is Planned — not implemented in v1.0; "
-                            "see d4-specification.md §1.1")
+                            "see specification.md §1.1")
         msg = json.dumps({"status": "error", "diagnostics": [diag.to_dict()]}) \
             if args.json else f"[{diag.code}] {diag.message}"
         print(msg, file=sys.stderr)

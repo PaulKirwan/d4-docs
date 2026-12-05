@@ -1,0 +1,21 @@
+%% d4-generated: model-sha256=2d0cf4194aefa4737eaed861fd8734cf791946d6dd3b561331e6a1c67af35be9 sidecar-sha256=8edb7386dfa9cff65e4c594af6eb066ab65519efa0332a7bc9f117810db23451 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/1.0.0
+flowchart TD
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:2px,stroke-dasharray: 4 4,color:#334155
+  classDef container fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
+  classDef datastore fill:#E0E7FF,stroke:#4338CA,stroke-width:2px,color:#312E81
+  classDef queue fill:#FCE7F3,stroke:#BE185D,stroke-width:2px,color:#831843
+  classDef cache fill:#CCFBF1,stroke:#0F766E,stroke-width:2px,color:#134E4A
+  classDef component fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+  classDef external fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#1E293B
+  classDef personInternal fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
+  classDef personExternal fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#78350F
+  classDef deprecated fill:#F1F5F9,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 4 2,color:#64748B
+  subgraph SYS_DEMO["[SYS-DEMO] Minimal Demo"]
+    SYS_DEMO_CNT_API["<code>[SYS-DEMO.CNT-API]</code><br/><b>Demo API</b><br/><i>[Container: service; Python]</i>"]:::container
+  end
+  EXT_PAYMENTS["<code>[EXT-PAYMENTS]</code><br/><b>Payments Provider</b><br/><i>[External SaaS]</i>"]:::external
+  PER_OPERATOR["<code>[PER-OPERATOR]</code><br/><b>Operations Analyst</b><br/><i>[Person: internal_person]</i>"]:::personInternal
+  class SYS_DEMO sysBoundary
+  PER_OPERATOR -->|"[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)"| SYS_DEMO_CNT_API
+  SYS_DEMO_CNT_API -->|"[REL-API-PAYMENTS-01] 🔒 Send payment (HTTPS / JSON)"| EXT_PAYMENTS
+  linkStyle 1 stroke:#DC2626,stroke-width:2px,color:#DC2626

@@ -4,11 +4,11 @@ Thanks for contributing to Decomposable Diagram-Driven Documentation (D4).
 
 ## Before you start
 
-1. Read the [documentation index](docs/d4/README.md).
-2. Read the [D4 v1.0 specification](docs/d4/d4-specification.md).
-3. Read the [compiler contract](docs/d4/d4-compiler.md) and
-   [linter contract](docs/d4/d4-linter.md) if your change touches tooling.
-4. Use the [workflow templates](docs/d4/_templates/README.md) for new specs,
+1. Read the [documentation index](docs/README.md).
+2. Read the [D4 v1.0 specification](docs/specification.md).
+3. Read the [compiler contract](docs/compiler.md) and
+   [linter contract](docs/linter.md) if your change touches tooling.
+4. Use the [workflow templates](templates/documents/README.md) for new specs,
    plans, tasks, evidence, decisions, and pull requests.
 
 ## Ground rules
@@ -26,7 +26,7 @@ Thanks for contributing to Decomposable Diagram-Driven Documentation (D4).
 
 ```bash
 python3 -m pytest tests/ -q
-python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py
+python3 -m py_compile d4_linter.py tools/d4_compile.py tools/d4_model.py tools/d4_init.py
 ```
 
 Run the documented link checker from [AGENTS.md](AGENTS.md) if you changed

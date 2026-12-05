@@ -6,14 +6,14 @@ Documentation (D4). Read the canonical agent guide first:
 
 ## Required reading
 
-- [D4 documentation index](../docs/d4/README.md)
-- [D4 v1.0 specification](../docs/d4/d4-specification.md)
-- [Compiler contract](../docs/d4/d4-compiler.md)
-- [Linter contract](../docs/d4/d4-linter.md)
-- [Tooling reference](../docs/d4/d4-tooling-reference.md)
-- [Implementation plan](../docs/d4/plan-d4-v1.md)
-- [Tasks](../docs/d4/tasks-d4-v1.md)
-- [Templates](../docs/d4/_templates/README.md)
+- [D4 documentation index](../docs/README.md)
+- [D4 v1.0 specification](../docs/specification.md)
+- [Compiler contract](../docs/compiler.md)
+- [Linter contract](../docs/linter.md)
+- [Tooling reference](../docs/tooling.md)
+- [Implementation plan](../docs/internal/plan-v1.md)
+- [Tasks](../docs/internal/tasks-v1.md)
+- [Templates](../templates/documents/README.md)
 
 ## Key invariants
 

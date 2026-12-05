@@ -1,0 +1,62 @@
+schema_version: "1.0"
+
+system:
+  id: SYS-DEMO
+  name: "Minimal Demo"
+  description: "A minimal D4 example with one container and one external system."
+  owner: "team-demo"
+
+  render_targets:
+    - format: "mermaid"
+      output: "diagrams/L1.mmd"
+      zoom_level: 1
+    - format: "mermaid"
+      output: "diagrams/L2.mmd"
+      zoom_level: 2
+    - format: "mermaid"
+      output: "diagrams/L3-api.mmd"
+      zoom_level: 3
+      focus: "SYS-DEMO.CNT-API"
+
+  containers:
+    - id: SYS-DEMO.CNT-API
+      name: "Demo API"
+      type: "service"
+      tech_stack: ["Python"]
+      components:
+        - id: SYS-DEMO.CNT-API.CMP-ROUTER
+          name: "Payment Router"
+          description: "Sends payment requests to the external provider."
+          type: "module"
+          tech_stack: ["Python"]
+          code_refs: ["examples/minimal/src/router.py"]
+          status: "active"
+
+  externals:
+    - id: EXT-PAYMENTS
+      name: "Payments Provider"
+      type: "external_saas"
+      owner: "vendor-payments"
+
+  persons:
+    - id: PER-OPERATOR
+      name: "Operations Analyst"
+      type: "internal_person"
+
+  relationships:
+    - id: REL-API-PAYMENTS-01
+      source: SYS-DEMO.CNT-API.CMP-ROUTER
+      target: EXT-PAYMENTS
+      label: "Send payment"
+      protocol: "HTTPS / JSON"
+      sync: true
+      data_classification: "restricted: PII, Financial"
+      status: "active"
+
+    - id: REL-OPERATOR-API-01
+      source: PER-OPERATOR
+      target: SYS-DEMO.CNT-API
+      label: "Review payment exceptions"
+      protocol: "HTTPS"
+      sync: true
+      status: "active"
