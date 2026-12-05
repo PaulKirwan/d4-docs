@@ -72,7 +72,9 @@ REL_ID_RE = re.compile(r"\[(REL-[A-Za-z0-9\-]+(?:\s*,\s*REL-[A-Za-z0-9\-]+)*)\]"
 HEADER_RE = re.compile(
     r"d4-generated:\s*model-sha256=([0-9a-f]{64})\s+sidecar-sha256=([0-9a-f]{64})\s+"
     r"schema_version=([0-9.]+)\s+level=([123])\s+focus=(\S+)\s+"
-    r"target=(mermaid|drawio|plantuml|structurizr)\s+generator=d4-compiler/(\S+)")
+    r"target=(mermaid|drawio|plantuml|structurizr|markdown)\s+generator=d4-compiler/(\S+)")
+
+DOC_EXT = {".md", ".mdx", ".rst", ".txt", ".adoc", ".asciidoc"}
 
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz",
               ".tgz", ".whl", ".so", ".dylib", ".dll", ".exe", ".bin", ".class",
@@ -162,34 +164,49 @@ def read_text(path: str) -> Optional[str]:
         return None
 
 
-def scan_annotations(src_roots: List[str], iac_roots: List[str]) -> Set[str]:
-    """All node IDs annotated via @arch-id or IaC tags."""
-    found: Set[str] = set()
+def is_documentation(path: str) -> bool:
+    return os.path.splitext(path)[1].lower() in DOC_EXT
+
+
+def scan_annotations(src_roots: List[str], iac_roots: List[str]) -> Dict[str, str]:
+    """Node ID -> first source path annotated via @arch-id or IaC tags."""
+    found: Dict[str, str] = {}
+    iac_paths = set(walk_files(iac_roots))
     for path in walk_files(src_roots) + walk_files(iac_roots):
+        if is_documentation(path):
+            continue
         text = read_text(path)
         if text is None:
             continue
-        found.update(NODE_ANN_RE.findall(text))
-        if path in set(walk_files(iac_roots)):
-            found.update(IAC_NODE_RE.findall(text))
+        for eid in NODE_ANN_RE.findall(text):
+            found.setdefault(eid, path)
+        if path in iac_paths:
+            for eid in IAC_NODE_RE.findall(text):
+                found.setdefault(eid, path)
     return found
 
 
 def scan_rel_annotations(src_roots: List[str], test_roots: List[str],
-                        declared_rels: Set[str]) -> Set[str]:
-    """Relationship IDs annotated via @arch-rel or Test_REL_* names."""
-    found: Set[str] = set()
+                        declared_rels: Set[str]) -> Dict[str, str]:
+    """Relationship ID -> first source path annotated via @arch-rel or tests."""
+    found: Dict[str, str] = {}
     for path in walk_files(src_roots):
+        if is_documentation(path):
+            continue
         text = read_text(path)
         if text is None:
             continue
-        found.update(REL_ANN_RE.findall(text))
+        for rel_id in REL_ANN_RE.findall(text):
+            found.setdefault(rel_id, path)
     if test_roots:
-        blobs = [(p, read_text(p)) for p in walk_files(test_roots)]
+        blobs = [(p, read_text(p)) for p in walk_files(test_roots)
+                 if not is_documentation(p)]
         for rel_id in declared_rels:
             prefix = test_name_prefix(rel_id)
-            if any(text is not None and prefix in text for _, text in blobs):
-                found.add(rel_id)
+            for path, text in blobs:
+                if text is not None and prefix in text:
+                    found.setdefault(rel_id, path)
+                    break
     return found
 
 
@@ -387,7 +404,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             continue
         add(DIAG_CODES["lint_ghost_node"], "error",
             f"@arch-id {annotated_id!r} is not declared in any sidecar",
-            registry.get(annotated_id, ("",))[0], annotated_id)
+            annotated_nodes.get(annotated_id, registry.get(annotated_id, ("",))[0]),
+            annotated_id)
     for annotated_id in sorted(annotated_rels):
         if annotated_id not in declared_rels:
             add(DIAG_CODES["lint_ghost_rel"], "error",
@@ -683,6 +701,15 @@ def finish(diagnostics: List[Dict[str, Any]], sidecars: List[str], args,
                 marker = "✗" if d["severity"] == "error" else "⚠"
                 loc = f" [{d['id']}]" if d.get("id") else ""
                 print(f"  {marker} {d['code']}{loc}: {d['message']}")
+        other = [d for d in diagnostics
+                 if d.get("path", "") not in set(sidecars)]
+        if other:
+            print("--- other findings")
+            for d in other:
+                marker = "✗" if d["severity"] == "error" else "⚠"
+                loc = f" [{d['id']}]" if d.get("id") else ""
+                source = f" ({d['path']})" if d.get("path") else ""
+                print(f"  {marker} {d['code']}{loc}{source}: {d['message']}")
         print(f"summary: {len(errors)} error(s), {len(warnings)} warning(s)")
         print("✅ All D4 checks passed!" if passed
               else "❌ D4 validation failed.")

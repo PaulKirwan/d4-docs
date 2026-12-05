@@ -120,13 +120,13 @@ that owns filtering, adapter syntax, escaping, provenance, and tickets.
   referential checks; focus/level validation.
 - Level filters, endpoint promotion, edge aggregation, constituent-ID labels,
   deterministic sorting.
-- Mermaid, Draw.io, PlantUML adapters with the exact palette, anatomy, async,
-  cross-boundary, deprecated, and provenance rules.
+- Mermaid, Draw.io, PlantUML, Structurizr, and Markdown adapters with the exact
+  palette, anatomy, async, cross-boundary, deprecated, and provenance rules.
 - SHA-256 canonicalization for `model-sha256` and `sidecar-sha256`.
 - Ticket mode: planned/active with empty `plan_refs`; skip deprecated and
   already-tracked items.
-- `tests/test_compiler.py` plus golden fixtures for all four targets × all three
-  levels (twelve artifacts), hostile labels, and compile-twice determinism.
+- `tests/test_compiler.py` plus golden fixtures for all five targets × all three
+  levels (fifteen artifacts), hostile labels, and compile-twice determinism.
 
 **Verification:**
 
@@ -244,7 +244,7 @@ jsonschema.validate(model, schema)
 print("schema OK")
 PY
 
-# Determinism: all twelve goldens
+# Determinism: all fifteen goldens
 python3 -m pytest tests/test_compiler.py -q
 
 # Linter: positive example and all negative fixtures

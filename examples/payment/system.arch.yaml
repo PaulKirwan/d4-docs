@@ -49,6 +49,16 @@ system:
       output: "diagrams/architecture-L3-api.dsl"
       zoom_level: 3
       focus: "SYS-PAY.CNT-API"
+    - format: "markdown"
+      output: "diagrams/architecture-L1.md"
+      zoom_level: 1
+    - format: "markdown"
+      output: "diagrams/architecture-L2.md"
+      zoom_level: 2
+    - format: "markdown"
+      output: "diagrams/architecture-L3-api.md"
+      zoom_level: 3
+      focus: "SYS-PAY.CNT-API"
 
   containers:
     - id: SYS-PAY.CNT-API

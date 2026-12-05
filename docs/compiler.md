@@ -30,7 +30,7 @@ Structurizr is supported through Adapter D.
 # Render a diagram
 python3 tools/d4_compile.py render \
   --arch path/to/system.arch.yaml \
-  --target mermaid|drawio|plantuml|structurizr \
+  --target mermaid|drawio|plantuml|structurizr|markdown \
   --level 1|2|3 \
   [--focus SYS-...CNT-...] \
   --out path/to/artifact \
@@ -98,7 +98,7 @@ requirement and is checked by the CI determinism test.
 The compiler emits the exact header format from spec §4.6:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
 ```
 
 - `model-sha256`: canonicalized filtered model, as defined in spec §4.6.
@@ -370,7 +370,21 @@ relationship "deprecated" { color "#94A3B8" style dashed }
 
   The golden tests do not require the CLI.
 
-## 10. Ticket mode
+## 10. Adapter E — Markdown page
+
+**Target:** `markdown`
+**Artifact:** `.md`
+
+- Emit a provenance header as an HTML comment on the first line.
+- Add a Markdown title containing the expected node ID for the view: the system
+  ID for L1/L2 and the focus container ID for L3.
+- Embed the Mermaid adapter body in a fenced `mermaid` block.
+- Link to the sidecar and, when a Mermaid target exists for the same
+  level/focus, the raw `.mmd` file. Links are computed from the declared
+  Markdown output path so output is byte-identical when compiled elsewhere.
+- Mark the page as generated; it is never hand-edited.
+
+## 11. Ticket mode
 
 `tickets` emits deterministic Markdown:
 
@@ -396,7 +410,7 @@ Rules:
 - The ticket body must include the required annotation and test-name convention.
 - Ticket mode does not emit a provenance header; it is not a compiled diagram.
 
-## 11. Diagnostics
+## 12. Diagnostics
 
 Use stable codes and actionable messages:
 
@@ -414,18 +428,18 @@ Use stable codes and actionable messages:
 Diagnostics go to stderr. `--json` adds a structured object with `code`,
 `severity`, `message`, `path`, and `id` when available.
 
-## 12. Testing requirements
+## 13. Testing requirements
 
 - Unit tests for ID parsing, endpoint promotion, aggregation, escaping, sorting,
   and status modifiers.
-- Golden tests for **all four targets × all three levels** (twelve artifacts),
+- Golden tests for **all five targets × all three levels** (fifteen artifacts),
   using the reference example and focus `SYS-PAY.CNT-API`.
 - Hostile-label tests: quotes, brackets, HTML, newlines, emoji, backslashes.
 - Determinism: compile each golden twice and byte-compare.
 - Provenance: recompute hashes and verify headers.
 - Ticket-mode golden tests for planned/active/deprecated/`plan_refs` cases.
 
-## 13. Agent workflow
+## 14. Agent workflow
 
 1. Read the sidecar and confirm `schema_version` and requested level/focus.
 2. Run `render` with the exact target/level/focus.

@@ -158,7 +158,7 @@
       "required": ["format", "output", "zoom_level"],
       "additionalProperties": false,
       "properties": {
-        "format": { "enum": ["mermaid", "drawio", "plantuml", "structurizr"] },
+        "format": { "enum": ["mermaid", "drawio", "plantuml", "structurizr", "markdown"] },
         "output": {
           "type": "string",
           "description": "Repo-relative path, unique within the sidecar",

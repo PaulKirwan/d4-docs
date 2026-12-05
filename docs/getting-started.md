@@ -101,7 +101,18 @@ python3 tools/d4_compile.py render \
   --out docs/architecture/L2.mmd
 ```
 
-Repeat for Mermaid, Draw.io, PlantUML, and Structurizr as needed.
+Repeat for Mermaid, Draw.io, PlantUML, Structurizr, and Markdown pages as needed.
+For a page that renders in GitHub/GitLab and most docs sites, add a Markdown
+target:
+
+```yaml
+- format: "markdown"
+  output: "docs/architecture/L2.md"
+  zoom_level: 2
+```
+
+The generated page embeds the Mermaid view, carries the provenance header, and
+links to the sidecar and raw `.mmd` source.
 
 Each artifact gets a `model-sha256` provenance header. Commit the text artifact
 together with the sidecar change.

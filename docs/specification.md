@@ -36,6 +36,7 @@ planning tickets, and source code.
 | Draw.io / mxGraph | **Supported** | uncompressed `.drawio` XML |
 | PlantUML C4 | **Supported** | `.puml` |
 | Structurizr DSL | **Supported** | `.dsl` |
+| Markdown page | **Supported** | `.md` with embedded Mermaid |
 
 Structurizr is supported through the built-in Adapter D. The accepted
 `render_targets.format` value is `structurizr`.
@@ -206,7 +207,7 @@ declares:
 
 | Field | Required | Allowed values |
 | :--- | :--- | :--- |
-| `format` | yes | `mermaid`, `drawio`, `plantuml`, `structurizr` |
+| `format` | yes | `mermaid`, `drawio`, `plantuml`, `structurizr`, `markdown` |
 | `output` | yes | path relative to the sidecar's directory; unique within the sidecar |
 | `zoom_level` | yes | `1`, `2`, `3` |
 | `focus` | level 3 only | `CNT-*` ID in this sidecar |
@@ -687,7 +688,7 @@ Boundaries use `[SYS-ID] Name` and no stereotype/standards. Persons use
 Every generated artifact begins with a provenance header. Exact field order:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
 ```
 
 Header syntax by target:
@@ -697,6 +698,7 @@ Header syntax by target:
 | Mermaid | `%% d4-generated: ...` | first line |
 | PlantUML | `' d4-generated: ...` | first line |
 | Structurizr | `// d4-generated: ...` | first line |
+| Markdown | `<!-- d4-generated: ... -->` | first line |
 | Draw.io | `<!-- d4-generated: ... -->` | first child of `<mxfile>` |
 
 Hash input rules:
@@ -789,7 +791,7 @@ ID sets from §3 and checks the artifact in both directions:
 - every `REL-*` ID in the artifact is expected for that view.
 
 The linter reads labels, not aliases: node labels carry `[ID]`; edge labels carry
-every constituent `[REL-*]`. Mermaid, PlantUML, and Structurizr are parsed as text; Draw.io is
+every constituent `[REL-*]`. Mermaid, PlantUML, Structurizr, and Markdown are parsed as text; Draw.io is
 parsed as XML. Relationship IDs are aggregated into edge labels and are not
 invented as new IDs.
 
@@ -858,8 +860,8 @@ A v1.0 implementation conforms only when:
 
 - [ ] the spec and JSON Schema agree;
 - [ ] the reference example validates and compiles deterministically;
-- [ ] all four supported adapters emit the palette, anatomy, edges, and
-      provenance header;
+- [ ] all four diagram adapters plus the Markdown page target emit the palette,
+      anatomy, edges, and provenance header;
 - [ ] the linter implements §5.3–§5.7, including EXT/PER known IDs, global ID
       uniqueness, zoom-aware checks, content-hash drift, and boundary audit;
 - [ ] the positive example passes the full gate;
@@ -910,6 +912,7 @@ Adapter contract:
 | Draw.io | Uncompressed `<mxfile>` XML; no timestamp; stable cell IDs; parent/child boundaries; deterministic grid; exact palette/component/actor/queue/cache styles; `endArrow=block` sync, `dashed=1;endArrow=open;endFill=0` async; red cross-boundary; Draw.io 24.0+ |
 | PlantUML | C4 includes; `AddElementTag`/`AddRelTag` palette; `System_Boundary`, `Container_Boundary`, `Component`, `Container`, `System_Ext`, `Person`/`Person_Ext`; async/cross-boundary/deprecated tags; C4-PlantUML 2.10+ |
 | Structurizr | DSL workspace with `model`/`views`; C4 `softwareSystem`/`container`/`component`/`person`; L1 `systemContext`, L2 `container`, L3 `component`; D4 tags and styles; `//` provenance header; Structurizr CLI v2026.09.19+ |
+| Markdown | Human-readable page with a fenced Mermaid view, provenance header, sidecar link, and raw Mermaid link; HTML-comment provenance header |
 
 Ticket mode follows §5.2. It skips deprecated entities and entities with
 non-empty `plan_refs`.

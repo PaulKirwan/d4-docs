@@ -13,5 +13,5 @@ Key guardrails:
 
 - The `.arch.yaml` sidecar is the source of truth; never hand-edit generated
   diagrams or tickets.
-- v1.0 supports Mermaid, Draw.io, PlantUML, and Structurizr.
+- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, and Markdown pages.
 - Run the compiler and linter after model changes.

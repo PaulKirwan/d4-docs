@@ -19,7 +19,7 @@ Documentation (D4). Read the canonical agent guide first:
 
 - The `.arch.yaml` sidecar is the source of truth; never hand-edit generated
   `.mmd`, `.drawio`, or `.puml` artifacts.
-- v1.0 supports Mermaid, Draw.io, PlantUML, and Structurizr.
+- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, and Markdown pages.
 - The spec is normative; templates are advisory. The pre-v1.0 linter at the repo
   root is not v1.0-conformant.
 - Keep the index and all cross-document links current.

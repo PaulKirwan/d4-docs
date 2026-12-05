@@ -47,7 +47,7 @@ repository was reset for reuse.
 | Multi-sidecar linter | `--arch` glob, roots unclear | Global registry, shared roots, per-sidecar diagram checks |
 | Boundary audit | Config not defined | Explicit `--base-ref`/`--changed-files`, `--fail-on-boundary`, `--security-label` |
 | Reference example | YAML only | YAML plus annotated source, tests, and IaC fixtures |
-| Golden coverage | Subset | All four targets × all three levels |
+| Golden coverage | Subset | All five targets × all three levels |
 | Schema ordering | Field table/schema before new fields | Model decisions first; schema and field table last |
 
 ## 4. Implementation status
@@ -56,11 +56,11 @@ The executable toolchain landed on 2026-12-05 (plan Phases 1–4):
 
 - `schema/d4-arch.schema.json` — draft 2020-12, with `schema/CHANGELOG.md`.
 - `tools/d4_compile.py` (+ shared `tools/d4_model.py`) — deterministic
-  Mermaid/Draw.io/PlantUML adapters and ticket mode.
+  Mermaid/Draw.io/PlantUML/Structurizr/Markdown adapters and ticket mode.
 - `d4_linter.py` — global ID registry, zoom-aware diagram checks, content-hash
   drift, and boundary audit.
 - `examples/payment/` — reference sidecar, annotated src/tests/iac fixtures,
-  twelve goldens, and `tickets.md`.
+  fifteen goldens, and `tickets.md`.
 - `tests/` — schema, compiler, linter, goldens, and fixture coverage.
 - `.github/workflows/d4.yml` — the CI gate.
 

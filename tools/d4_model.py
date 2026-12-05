@@ -89,7 +89,7 @@ ID_PATTERNS = {
 
 SCHEMA_VERSION = "1.0"
 GENERATOR = "d4-compiler/1.0.0"
-SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr")
+SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown")
 
 # ----------------------------------------------------------------- YAML load
 

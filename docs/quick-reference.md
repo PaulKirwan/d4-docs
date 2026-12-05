@@ -34,6 +34,7 @@
 | Draw.io | `drawio` | uncompressed `.drawio` |
 | PlantUML C4 | `plantuml` | `.puml` |
 | Structurizr | `structurizr` | `.dsl` |
+| Markdown page | `markdown` | `.md` with embedded Mermaid |
 
 Structurizr is supported in v1.0.
 

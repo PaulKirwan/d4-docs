@@ -176,7 +176,7 @@
   - [x] `model-sha256` and `sidecar-sha256` use the shared canonicalization.
   - [x] Header field order and per-target syntax match spec §4.6.
   - [x] No timestamps or environment-dependent values.
-  - [x] Compile-twice byte comparison passes for all twelve goldens.
+  - [x] Compile-twice byte comparison passes for all fifteen goldens.
 
 ### T-2.7 — Ticket mode
 
@@ -285,7 +285,7 @@
 - **Status:** done
 - **Depends on:** T-2.6, T-4.1
 - **Acceptance:**
-  - [x] Nine goldens: Mermaid/Draw.io/PlantUML × L1/L2/L3.
+  - [x] Fifteen goldens: Mermaid/Draw.io/PlantUML/Structurizr/Markdown × L1/L2/L3.
   - [x] `tickets.md` golden.
   - [x] Exact-match tests pass.
   - [x] Headers contain both hashes and no timestamps.
@@ -363,7 +363,7 @@
 
 - [ ] All tasks `done` with acceptance criteria checked.
 - [ ] Schema, compiler, and linter agree on the model and hash contract.
-- [ ] All twelve goldens and every negative fixture pass/fail as intended.
+- [ ] All fifteen goldens and every negative fixture pass/fail as intended.
 - [ ] The positive reference example passes the full gate.
 - [ ] Catalog metadata and migration notes are complete.
 - [ ] No root document is presented as canonical.

@@ -330,3 +330,44 @@ def test_scaffold_placeholders_report_one_friendly_error(tmp_path):
     assert result.returncode == 1
     assert error_codes(result) == ["D4-L008"]
     assert "placeholder" in result.stdout.lower()
+
+
+def _empty_sidecar(tmp_path: Path) -> Path:
+    sidecar = tmp_path / "system.arch.yaml"
+    sidecar.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-TEST\n"
+        "  name: Test\n",
+        encoding="utf-8",
+    )
+    return sidecar
+
+
+def test_documentation_files_do_not_create_ghost_annotations(tmp_path):
+    sidecar = _empty_sidecar(tmp_path)
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "README.md").write_text(
+        "# Source\n\nExample: `@arch-id: SYS-GHOST.CNT-X`\n",
+        encoding="utf-8",
+    )
+    result = run_linter("--arch", str(sidecar), "--src", str(src),
+                        "--tests", str(src), "--iac", str(src), "--json")
+    payload = lint_json(result)
+    assert payload["status"] == "pass", payload["diagnostics"]
+
+
+def test_text_output_includes_pathless_ghost_diagnostics(tmp_path):
+    sidecar = _empty_sidecar(tmp_path)
+    src = tmp_path / "src"
+    src.mkdir()
+    ghost = src / "bad.py"
+    ghost.write_text("# @arch-id: SYS-GHOST.CNT-X\n", encoding="utf-8")
+
+    result = run_linter("--arch", str(sidecar), "--src", str(src),
+                        "--tests", str(src), "--iac", str(src))
+    assert result.returncode == 1
+    assert "D4-L013" in result.stdout
+    assert str(ghost) in result.stdout
+    assert "other findings" in result.stdout

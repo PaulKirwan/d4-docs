@@ -15,7 +15,7 @@
 - [x] T-1.1–T-1.4 — `schema/d4-arch.schema.json` (draft 2020-12),
       `schema/CHANGELOG.md`, reference sidecar `examples/payment/system.arch.yaml`
       with nine render targets, `tests/test_schema.py`.
-- [x] T-2.1–T-2.7 — `tools/d4_compile.py` (Mermaid/Draw.io/PlantUML adapters,
+- [x] T-2.1–T-2.7 — `tools/d4_compile.py` (Mermaid/Draw.io/PlantUML/Structurizr/Markdown adapters,
       provenance headers, ticket mode) with shared logic in
       `tools/d4_model.py`; determinism verified for all nine
       target×level combinations; `tests/test_compiler.py`.
@@ -25,7 +25,7 @@
       `tests/test_linter.py`.
 - [x] T-4.1 — `examples/payment/src|tests|iac` fixtures annotating every active
       entity; positive lint run is clean (exit 0).
-- [x] T-4.2 — twelve goldens under `examples/payment/diagrams/` plus
+- [x] T-4.2 — fifteen goldens under `examples/payment/diagrams/` plus
       `examples/payment/tickets.md`; exact-match golden tests pass.
 - [x] T-4.3 — eleven negative fixtures under `tests/fixtures/negative/`, each
       failing with exactly one intended diagnostic; stale-artifact,
@@ -58,6 +58,6 @@
 - Local full gate: `python3 -m pytest tests/ -q` → `64 passed`
   (schema, compiler, linter, goldens, negative fixtures, boundary audit).
 - Positive lint: exit 0 with D4-L010 advisories only.
-- Determinism: compile-twice byte-compare green for all twelve goldens.
+- Determinism: compile-twice byte-compare green for all fifteen goldens.
 
 ---

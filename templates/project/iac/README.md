@@ -4,8 +4,8 @@ Annotate active containers with:
 
 ```hcl
 tags = {
-  ArchID = "SYS-NAME.CNT-NAME"
+  ArchID = "<SYS-NAME.CNT-NAME>"
 }
 ```
 
-`arch_id = "..."` is also recognized.
+`arch_id = "<SYS-NAME.CNT-NAME>"` is also recognized.

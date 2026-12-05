@@ -60,4 +60,4 @@ Implementation history is kept separately and is not required to use D4:
 ## Implementation status
 
 The v1.0 JSON Schema, compiler, linter, reference example, tests, and CI gate are
-implemented, including the Structurizr adapter.
+implemented, including the Structurizr adapter and Markdown page target.

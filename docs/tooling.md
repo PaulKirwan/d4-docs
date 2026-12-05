@@ -130,7 +130,7 @@ Structurizr output is supported by the built-in adapter.
 
 | Field | Value |
 | :--- | :--- |
-| Role | Deterministic `.arch.yaml` → Mermaid/Draw.io/PlantUML/tickets |
+| Role | Deterministic `.arch.yaml` → Mermaid/Draw.io/PlantUML/Structurizr/Markdown/tickets |
 | Repository | this repository |
 | License | repository license |
 | Pin | repository release tag `v1.0.0` |

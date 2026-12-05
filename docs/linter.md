@@ -195,6 +195,7 @@ Artifact handling:
 | Mermaid | text | `[ID]` in node labels; `[REL-*]` in edge labels |
 | PlantUML | text | `[ID]` in C4 labels; `[REL-*]` in `Rel` labels |
 | Structurizr | text | `[ID]` in element names; `[REL-*]` in relationship descriptions |
+| Markdown | text | `[ID]` in title/Mermaid block; `[REL-*]` in Mermaid labels |
 | Draw.io | XML | cell values/labels; `[ID]` and `[REL-*]` |
 
 The linter MUST NOT rely on filename heuristics such as `L2` in the path or on the
@@ -220,7 +221,7 @@ artifact. The linter does not require a synthetic aggregate ID.
 The linter parses the header:
 
 ```text
-d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
 ```
 
 It recomputes `model-sha256` using the same canonicalization as the compiler

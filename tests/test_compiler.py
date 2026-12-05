@@ -15,8 +15,8 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 from conftest import COMPILER, EXAMPLE, EXAMPLE_ARCH, REPO_ROOT, run_compile  # noqa: E402
 
 GOLDENS = EXAMPLE / "diagrams"
-TARGETS = ("mermaid", "drawio", "plantuml", "structurizr")
-EXTENSIONS = {"mermaid": "mmd", "drawio": "drawio", "plantuml": "puml", "structurizr": "dsl"}
+TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown")
+EXTENSIONS = {"mermaid": "mmd", "drawio": "drawio", "plantuml": "puml", "structurizr": "dsl", "markdown": "md"}
 
 GOLDEN_MATRIX = [
     (target, level,
@@ -64,6 +64,9 @@ def test_provenance_header_fields(tmp_path, target, level):
     elif target == "structurizr":
         first = text.splitlines()[0]
         assert first.startswith("// d4-generated: ")
+    elif target == "markdown":
+        first = text.splitlines()[0]
+        assert first.startswith("<!-- d4-generated: ")
     else:  # drawio: header is the first child of <mxfile> (contract §7.1)
         lines = text.splitlines()
         assert lines[0].startswith("<mxfile ")

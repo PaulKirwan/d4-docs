@@ -17,7 +17,7 @@ the Aider convenience entry point.
 
 - The `.arch.yaml` sidecar is the source of truth; never hand-edit generated
   `.mmd`, `.drawio`, or `.puml` artifacts.
-- v1.0 supports Mermaid, Draw.io, PlantUML, and Structurizr.
+- v1.0 supports Mermaid, Draw.io, PlantUML, Structurizr, and Markdown pages.
 - The spec is normative; templates are advisory. The root pre-v1.0 linter is not
   v1.0-conformant.
 - Keep links and navigation current.

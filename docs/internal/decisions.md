@@ -597,3 +597,39 @@ The linter treats `.dsl` as text and checks it like Mermaid/PlantUML.
 - Negative: Structurizr DSL syntax becomes part of the v1.0 contract.
 - Follow-ups: validate goldens with the pinned Structurizr CLI when available;
   keep the adapter's tags/styles in sync with spec §4.1.
+
+---
+
+## DEC-D4-017 — Add a Markdown page render target
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** SPEC-D4-001 §1.1, §4.6, §9; compiler.md §10
+
+### Context
+
+The four diagram adapters emit text sources that Git forges do not render
+natively. Non-CLI reviewers need a human-readable artifact without adding an
+external docs site.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Keep text sources only | Minimal scope | Poor review UX |
+| 2 | Add a Markdown page target | Renders on GitHub/GitLab; embeds Mermaid; hash-checked | One more target to maintain |
+| 3 | Build a separate docs-site generator | More features | Scope creep and duplicate tooling |
+
+### Decision
+
+Add `markdown` as a first-class render target. It emits a `.md` page with an
+HTML-comment provenance header, a fenced Mermaid block, and links to the sidecar
+and raw Mermaid target. Links are computed from the declared output path so the
+artifact remains deterministic when compiled elsewhere.
+
+### Consequences
+
+- Positive: human-readable review artifact with the same drift protection.
+- Negative: Markdown pages are another generated artifact to commit.
+- Follow-ups: keep the embedded Mermaid body aligned with Adapter A.
