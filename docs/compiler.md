@@ -359,8 +359,16 @@ relationship "deprecated" { color "#94A3B8" style dashed }
 - Sort aliases, elements, and relationships deterministically.
 - Do not emit timestamps, absolute paths, or random view keys.
 - Use fixed view keys `L1`, `L2`, `L3`.
-- Validate with `structurizr validate -workspace <file>` when the CLI is
-  available; the golden tests do not require it.
+- Validate with `structurizr validate -w <file>` when the CLI is available. The
+  Docker image is a convenient zero-Java-install option:
+
+  ```bash
+  docker run --rm -v "$PWD:/workspace" -w /workspace \
+    structurizr/structurizr:2026.09.19 \
+    validate -w examples/payment/diagrams/architecture-L2.dsl
+  ```
+
+  The golden tests do not require the CLI.
 
 ## 10. Ticket mode
 
