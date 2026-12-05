@@ -1,0 +1,15 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG3
+  name: "Negative Fixture Three"
+  containers:
+    - id: SYS-NEG3.CNT-APP
+      name: "App"
+      type: "service"
+      plan_refs: ["T-1"]
+  relationships:
+    - id: REL-APP-DB-01
+      source: SYS-NEG3.CNT-APP
+      target: SYS-NEG3.CNT-DOES-NOT-EXIST
+      label: "Vanish"
+      plan_refs: ["T-1"]

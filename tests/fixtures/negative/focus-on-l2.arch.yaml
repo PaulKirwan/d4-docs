@@ -1,0 +1,14 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG9
+  name: "Negative Fixture Nine"
+  render_targets:
+    - format: "mermaid"
+      output: "out.mmd"
+      zoom_level: 2
+      focus: "SYS-NEG9.CNT-APP"
+  containers:
+    - id: SYS-NEG9.CNT-APP
+      name: "App"
+      type: "service"
+      plan_refs: ["T-1"]

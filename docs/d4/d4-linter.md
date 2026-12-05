@@ -1,0 +1,308 @@
+# D4 Traceability and Drift Linter Contract
+
+**Status:** Definitive — v1.0.0
+**Date:** 2026-12-05
+**Owner:** Architecture
+**Normative spec:** [d4-specification.md](d4-specification.md)
+**Implementation target:** `d4_linter.py`
+**Related:** [Documentation index](README.md) · [Compiler contract](d4-compiler.md) · [Tooling reference](d4-tooling-reference.md) · [Implementation plan](plan-d4-v1.md) · [Tasks](tasks-d4-v1.md) · [Decision log](decision-log.md)
+
+> **Implementation status:** implemented as of 2026-12-05 — the root-level
+> script implements this contract (plan-d4-v1.md Phase 3) and is covered by
+> `tests/test_linter.py` and the CI gate in `.github/workflows/d4.yml`.
+
+---
+
+## 1. Purpose
+
+The linter is the CI gate that proves the sidecar, diagrams, and code annotations
+agree. It validates the model, enforces the status matrix, checks diagram contents
+in both directions, verifies content-hash provenance, and audits cross-boundary
+changes.
+
+## 2. CLI contract
+
+```bash
+python3 d4_linter.py \
+  --arch path/to/system.arch.yaml \
+  [--arch path/to/other.arch.yaml ...] \
+  --src path/to/src [--src path/to/more-src ...] \
+  [--tests path/to/tests ...] \
+  [--iac path/to/iac ...] \
+  [--schema schema/d4-arch.schema.json] \
+  [--base-ref origin/main] \
+  [--changed-files changed.txt] \
+  [--fail-on-boundary] \
+  [--security-label security-reviewed] \
+  [--strict-tickets] \
+  [--strict-drift] \
+  [--json] \
+  [--config path/to/d4.config.yaml]  # reserved for v1.1; not required in v1.0
+```
+
+Rules:
+
+- `--arch` is repeatable and MAY be a glob. Each match is a separate sidecar.
+- `--src`, `--tests`, and `--iac` are repeatable. All configured roots are scanned
+  for all sidecars.
+- `--schema` defaults to `schema/d4-arch.schema.json` relative to the repository
+  root, not the current working directory.
+- `--base-ref` and `--changed-files` are for the boundary audit. They are mutually
+  exclusive; if neither is supplied, the boundary audit only reports declared
+  cross-boundary flows.
+- `--fail-on-boundary` makes a changed cross-boundary flow a failure.
+- `--security-label` names the PR label that satisfies the boundary gate.
+- Exit codes: `0` pass, `1` validation/lint failure, `2` usage/configuration
+  error.
+- `--json` emits a structured result with `status`, `sidecars`, `diagnostics`, and
+  `summary`.
+
+## 3. Multi-sidecar model
+
+All sidecars in one run share one **global ID registry**:
+
+- every `SYS`, `CNT`, `CMP`, `EXT`, `PER`, and `REL` ID MUST be unique across the
+  run;
+- a duplicate is `D4-L001` with both sidecar paths and the ID;
+- relationships are resolved **within their own sidecar**; cross-sidecar
+  relationships are out of scope for v1.0;
+- diagram checks are performed per sidecar and per `render_target`;
+- annotation checks use the union of the configured `--src`, `--tests`, and
+  `--iac` roots.
+
+This model deliberately avoids per-sidecar root mapping in v1.0. If a repository
+needs different roots per sidecar, run the linter once per sidecar with the
+appropriate `--src` and `--arch`; the CI wrapper may do this. A future
+`d4.config.yaml` (v1.1) can express per-sidecar roots.
+
+## 4. Validation order
+
+The linter runs in this order and stops before later checks when an earlier
+structural check fails:
+
+1. Load and canonicalize each sidecar.
+2. Validate against the JSON Schema.
+3. Build the global ID registry; check duplicates and reserved IDs.
+4. Validate referential integrity, same-sidecar endpoints, and self-edges.
+5. Validate status applicability and defaults.
+6. Scan annotations.
+7. Run orphan/ghost and status checks.
+8. Validate each declared diagram artifact.
+9. Verify provenance hashes.
+10. Run the boundary audit.
+
+This ordering guarantees actionable errors: an unresolved endpoint is reported
+before a diagram “missing ID” cascade.
+
+## 5. Schema and model checks
+
+| Check | Code | Failure |
+| :--- | :--- | :--- |
+| YAML parse / duplicate keys | `D4-L002` | error |
+| JSON Schema validation | `D4-L003` | error |
+| Unknown field / bad enum | `D4-L003` | error |
+| Duplicate ID across sidecars | `D4-L001` | error |
+| Unresolved `source`/`target` | `D4-L004` | error |
+| Self-edge | `D4-L004` | error |
+| `status` on `SYS`/`EXT`/`PER` | `D4-L005` | error |
+| L3 target without `focus` | `D4-L006` | error |
+| `focus` on L1/L2 target | `D4-L006` | error |
+| Structurizr target | `D4-L007` | error |
+
+All model errors are fatal. A warning does not make the run pass if it is
+configured as an error.
+
+> **Schema-first note:** the JSON Schema already rejects `status` on
+> `SYS`/`EXT`/`PER` (§2.4), L3 targets without `focus`, `focus` on L1/L2, and
+> non-v1.0 formats, so those violations normally surface as `D4-L003`.
+> `D4-L005`–`D4-L007` remain defined as defense-in-depth for tools that
+> skip schema validation.
+
+### 5a. Diagram and boundary diagnostic codes
+
+The contract tables above do not name codes for diagram-content and
+boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
+
+| Check | Code | Severity |
+| :--- | :--- | :--- |
+| Changed cross-boundary flow without security label | `D4-L030` | error (with `--fail-on-boundary`) |
+| Declared/changed cross-boundary flow reported for review | `D4-L031` | warning |
+| Boundary-audit input failure (bad `--base-ref` / `--changed-files`) | `D4-L032` | error |
+| Expected node missing from artifact | `D4-L040` | error |
+| Expected relationship missing from artifact | `D4-L041` | error |
+| Unexpected node in artifact for this view | `D4-L042` | error |
+| Unexpected relationship in artifact for this view | `D4-L043` | error |
+
+Escalation flags: `--strict-tickets` makes `D4-L010` fatal;
+`--strict-drift` makes `D4-L022` fatal.
+
+## 6. Status and annotation checks
+
+### 6.1 Status rules
+
+- `planned` and `deprecated` are exempt from orphan checks.
+- `active` `CNT`, `CMP`, and `REL` require annotations.
+- `SYS`, `EXT`, and `PER` never require annotations.
+- `deprecated` entities are still expected in every diagram view where their
+  endpoints are rendered; they are not silently omitted.
+- An `active` entity with empty `plan_refs` emits an advisory (`D4-L010`) but
+  does not fail the run unless configured `--strict-tickets`.
+
+### 6.2 Annotation formats
+
+| Format | Pattern | Roots |
+| :--- | :--- | :--- |
+| Canonical node | `@arch-id:\s*<ID>` | `--src`, `--tests`, `--iac` |
+| Canonical relationship | `@arch-rel:\s*<REL-ID>` | `--src`, `--tests`, `--iac` |
+| IaC tag | `ArchID\s*=\s*"<ID>"` or `arch_id\s*=\s*"<ID>"` | `--iac` |
+| Test name | `Test_REL_<SRC>_<TGT>_<NN>_...` | `--tests` |
+
+The test-name convention normalizes hyphens to underscores:
+`REL-API-STRIPE-01` → `Test_REL_API_STRIPE_01_...`.
+
+The scanner skips binaries, `.git`, `node_modules`, `vendor`, `dist`, `build`,
+and paths matched by `.gitignore`. It reads text as UTF-8 with replacement; an
+unreadable file is a warning, not a silent skip.
+
+### 6.3 Orphan and ghost checks
+
+| Finding | Code | Meaning |
+| :--- | :--- | :--- |
+| Orphan node | `D4-L011` | Active `CNT`/`CMP` has no `@arch-id`/IaC tag |
+| Orphan relationship | `D4-L012` | Active `REL` has no `@arch-rel`/test name |
+| Ghost node | `D4-L013` | Annotation ID is not declared in any sidecar |
+| Ghost relationship | `D4-L014` | `@arch-rel` ID is not declared in any sidecar |
+| Missing ticket ref | `D4-L010` | Active entity has empty `plan_refs` (advisory) |
+
+`EXT-*` and `PER-*` are **known IDs**. An `@arch-id: EXT-STRIPE` annotation is not
+a ghost. An `@arch-id` for a `SYS-*` root (no dot in the ID) is allowed but not
+required; any other undeclared `SYS-*`-prefixed annotation is a ghost.
+
+## 7. Diagram validation
+
+For each `render_target` in each sidecar, the linter derives the expected set from
+spec §3 and checks both directions:
+
+- expected node IDs are present;
+- expected constituent `REL-*` IDs are present;
+- no extra node IDs;
+- no extra `REL-*` IDs.
+
+Artifact handling:
+
+| Target | Parse | ID extraction |
+| :--- | :--- | :--- |
+| Mermaid | text | `[ID]` in node labels; `[REL-*]` in edge labels |
+| PlantUML | text | `[ID]` in C4 labels; `[REL-*]` in `Rel` labels |
+| Draw.io | XML | cell values/labels; `[ID]` and `[REL-*]` |
+
+The linter MUST NOT rely on filename heuristics such as `L2` in the path or on the
+number of diagram files. The declared `zoom_level` and `focus` are authoritative.
+A missing artifact is an error. An artifact with a missing or malformed provenance
+header is an error.
+
+### 7.1 Expected sets
+
+- L1: `SYS`, connected `EXT`/`PER`; constituent relationships between those
+  rendered endpoints.
+- L2: `SYS` boundary, all `CNT`, connected `EXT`/`PER`; relationships after
+  promoting `CMP` to `CNT` and dropping same-container edges.
+- L3: focus `CNT` boundary, its `CMP`, directly connected sibling `CNT`,
+  connected `EXT`/`PER`; relationships after promoting non-focus `CMP` endpoints
+  to their containers.
+
+An aggregated edge is valid when every constituent `REL-*` ID appears in the
+artifact. The linter does not require a synthetic aggregate ID.
+
+## 8. Drift verification
+
+The linter parses the header:
+
+```text
+d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml> generator=d4-compiler/<semver>
+```
+
+It recomputes `model-sha256` using the same canonicalization as the compiler
+(spec §4.6) and compares. Failure cases:
+
+- header missing or malformed → `D4-L020`;
+- `model-sha256` mismatch → `D4-L021` (stale artifact);
+- `sidecar-sha256` mismatch → `D4-L022` (warning; error if `--strict-drift`);
+- schema version mismatch → `D4-L023`;
+- mtime older than the sidecar → `D4-L024` (fallback warning only).
+
+Fresh clones, checkout order, and file restoration MUST NOT cause false failures.
+The content hash is the source of truth.
+
+## 9. Boundary audit
+
+A cross-boundary flow is a relationship with exactly one `EXT-*` endpoint and one
+`CNT-*`/`CMP-*` endpoint.
+
+- Without a diff input, the linter lists declared cross-boundary `REL-*` IDs and
+  exits successfully unless `--fail-on-boundary` is set.
+- With `--base-ref` or `--changed-files`, it reports only relationships whose
+  sidecar entry changed in the diff. With `--base-ref`, git runs in the sidecar's
+  directory and a relationship counts as changed when its ID appears in a changed
+  hunk of its sidecar; with `--changed-files` (paths only), every declared
+  cross-boundary flow of a changed sidecar is reported.
+- With `--fail-on-boundary`, a changed cross-boundary flow fails unless
+  `--security-label` is present in the CI metadata, supplied via the
+  `D4_PR_LABELS` (or `PR_LABELS`) environment variable as a comma-separated
+  label list.
+- Data classification and resilience are reported for review; they do not
+  automatically approve a flow.
+
+## 10. Output and CI
+
+Human output is grouped by sidecar and check. `--json` output is stable and
+machine-parseable:
+
+```json
+{
+  "status": "fail",
+  "sidecars": ["examples/payment/system.arch.yaml"],
+  "summary": {"errors": 2, "warnings": 1},
+  "diagnostics": [
+    {"code": "D4-L011", "severity": "error", "id": "SYS-PAY.CNT-LEDGER", "path": "examples/payment/system.arch.yaml", "message": "..."}
+  ]
+}
+```
+
+CI must run the linter on:
+
+1. the positive reference example;
+2. every negative fixture, asserting the intended diagnostic code and exactly one
+   primary failure;
+3. a clean tree and a deliberately stale artifact;
+4. a cross-boundary change with and without the security label.
+
+## 11. Test requirements
+
+- Orphan, ghost, missing relationship annotation.
+- `EXT-*` and `PER-*` annotations are not ghosts.
+- Planned/deprecated exemptions; active requirements.
+- Duplicate IDs across two sidecars.
+- Unresolved endpoint and self-edge.
+- Each zoom level, including aggregated edge IDs and ghost relationships.
+- `focus` required for L3; rejected for L1/L2.
+- Missing/malformed/stale provenance header.
+- Fresh-clone mtime does not false-fail.
+- Boundary audit with base ref, changed files, and security label.
+- Hostile labels in diagrams.
+
+## 12. Relationship to the pre-v1.0 script
+
+The root script currently:
+
+- hardcodes `system.arch.yaml` and `src/`;
+- honors only `planned` in expected sets;
+- never registers `externals` or `persons`;
+- checks diagram IDs only when the filename contains `L2` or only one diagram
+  exists;
+- checks nodes but not relationships;
+- uses mtime for drift;
+- scans only `@arch-id`/`@arch-rel`.
+
+Those behaviors are defects under this contract. The implementation plan replaces
+them; the pre-v1.0 script MUST NOT be used as the normative reference.

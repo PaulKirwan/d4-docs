@@ -1,0 +1,9 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG5
+  name: "Negative Fixture Five"
+  containers:
+    - id: SYS-NEG5.CNT-APP
+      name: "App"
+      type: "microservice"
+      plan_refs: ["T-1"]

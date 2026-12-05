@@ -1,0 +1,8 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG7
+  name: "Negative Fixture Seven"
+  render_targets:
+    - format: "mermaid"
+      output: "out.mmd"
+      zoom_level: 3

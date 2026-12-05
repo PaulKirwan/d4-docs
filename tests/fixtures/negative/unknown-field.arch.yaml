@@ -1,0 +1,10 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG6
+  name: "Negative Fixture Six"
+  containers:
+    - id: SYS-NEG6.CNT-APP
+      name: "App"
+      type: "service"
+      foo: "bar"
+      plan_refs: ["T-1"]

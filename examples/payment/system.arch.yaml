@@ -1,0 +1,138 @@
+schema_version: "1.0"
+system:
+  id: SYS-PAY
+  name: "Payment Processing Platform"
+  description: "Handles merchant settlements, ledger accounting, and gateway routing."
+  owner: "team-payments"
+  standards:
+    - "PCI-DSS v4.0"
+    - "ISO-20022"
+
+  render_targets:
+    - format: "mermaid"
+      output: "diagrams/architecture-L1.mmd"
+      zoom_level: 1
+    - format: "mermaid"
+      output: "diagrams/architecture-L2.mmd"
+      zoom_level: 2
+    - format: "mermaid"
+      output: "diagrams/architecture-L3-api.mmd"
+      zoom_level: 3
+      focus: "SYS-PAY.CNT-API"
+    - format: "drawio"
+      output: "diagrams/architecture-L1.drawio"
+      zoom_level: 1
+    - format: "drawio"
+      output: "diagrams/architecture-L2.drawio"
+      zoom_level: 2
+    - format: "drawio"
+      output: "diagrams/architecture-L3-api.drawio"
+      zoom_level: 3
+      focus: "SYS-PAY.CNT-API"
+    - format: "plantuml"
+      output: "diagrams/architecture-L1.puml"
+      zoom_level: 1
+    - format: "plantuml"
+      output: "diagrams/architecture-L2.puml"
+      zoom_level: 2
+    - format: "plantuml"
+      output: "diagrams/architecture-L3-api.puml"
+      zoom_level: 3
+      focus: "SYS-PAY.CNT-API"
+
+  containers:
+    - id: SYS-PAY.CNT-API
+      name: "Payment Gateway API"
+      type: "service"
+      tech_stack: ["Go", "gRPC", "REST"]
+      owner: "team-checkout"
+      standards: ["PCI-DSS v4.0"]
+      components:
+        - id: SYS-PAY.CNT-API.CMP-ROUTER
+          name: "Smart Payment Router"
+          description: "Selects the optimal PSP based on currency and fee tier."
+          type: "service"
+          tech_stack: ["Go"]
+          standards: ["PCI-DSS v4.0"]
+          code_refs: ["src/router/engine.go"]
+          plan_refs: ["PROJ-1042"]
+        - id: SYS-PAY.CNT-API.CMP-WEBHOOK
+          name: "Webhook Receiver"
+          description: "Receives asynchronous PSP callbacks."
+          type: "service"
+          tech_stack: ["Go"]
+          status: "planned"
+        - id: SYS-PAY.CNT-API.CMP-LEGACY
+          name: "Legacy PSP Adapter"
+          description: "Retained for historical settlement replay."
+          type: "module"
+          tech_stack: ["Go"]
+          status: "deprecated"
+
+    - id: SYS-PAY.CNT-LEDGER
+      name: "Double-Entry Ledger"
+      type: "database"
+      tech_stack: ["PostgreSQL 16"]
+      standards: ["ACID", "SOC2"]
+
+    - id: SYS-PAY.CNT-EVENTS
+      name: "Payment Event Bus"
+      type: "queue"
+      tech_stack: ["Kafka"]
+
+    - id: SYS-PAY.CNT-CACHE
+      name: "Payment Cache"
+      type: "cache"
+      tech_stack: ["Redis"]
+
+  externals:
+    - id: EXT-STRIPE
+      name: "Stripe Payment Gateway"
+      type: "external_saas"
+      sla: "99.99%"
+      standards: ["PCI-DSS Level 1"]
+
+  persons:
+    - id: PER-OPERATOR
+      name: "Merchant Operations Staff"
+      type: "external_person"
+
+  relationships:
+    - id: REL-API-LEDGER-01
+      source: SYS-PAY.CNT-API.CMP-ROUTER
+      target: SYS-PAY.CNT-LEDGER
+      label: "Record pending authorization"
+      protocol: "SQL / TLS 1.3"
+      sync: true
+      data_classification: "restricted: PII, Financial"
+
+    - id: REL-API-STRIPE-01
+      source: SYS-PAY.CNT-API.CMP-ROUTER
+      target: EXT-STRIPE
+      label: "Execute charge"
+      protocol: "HTTPS / JSON"
+      sync: true
+      data_classification: "restricted: PII, Financial"
+      resilience: "Circuit Breaker + Exponential Backoff"
+
+    - id: REL-API-EVENTS-01
+      source: SYS-PAY.CNT-API.CMP-ROUTER
+      target: SYS-PAY.CNT-EVENTS
+      label: "Publish payment authorized"
+      protocol: "Kafka"
+      sync: false
+      data_classification: "restricted: PII"
+
+    - id: REL-API-CACHE-01
+      source: SYS-PAY.CNT-API
+      target: SYS-PAY.CNT-CACHE
+      label: "Read idempotency key"
+      protocol: "Redis / TLS"
+      sync: true
+
+    - id: REL-OPERATOR-API-01
+      source: PER-OPERATOR
+      target: SYS-PAY.CNT-API
+      label: "Review payment exceptions"
+      protocol: "HTTPS"
+      sync: true

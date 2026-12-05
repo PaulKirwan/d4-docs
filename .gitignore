@@ -1,0 +1,7 @@
+.obsidian/
+*.png
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.svg
+.venv/

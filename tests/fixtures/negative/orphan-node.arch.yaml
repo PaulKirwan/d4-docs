@@ -1,0 +1,8 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG
+  name: "Negative Fixture"
+  containers:
+    - id: SYS-NEG.CNT-LONELY
+      name: "Lonely Service"
+      type: "service"

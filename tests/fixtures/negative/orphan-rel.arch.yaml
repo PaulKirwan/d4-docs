@@ -1,0 +1,19 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG2
+  name: "Negative Fixture Two"
+  containers:
+    - id: SYS-NEG2.CNT-APP
+      name: "App"
+      type: "service"
+      plan_refs: ["T-1"]
+    - id: SYS-NEG2.CNT-DB
+      name: "Database"
+      type: "database"
+      plan_refs: ["T-1"]
+  relationships:
+    - id: REL-APP-DB-01
+      source: SYS-NEG2.CNT-APP
+      target: SYS-NEG2.CNT-DB
+      label: "Write rows"
+      plan_refs: ["T-1"]

@@ -1,0 +1,15 @@
+schema_version: "1.0"
+system:
+  id: SYS-NEG4
+  name: "Negative Fixture Four"
+  containers:
+    - id: SYS-NEG4.CNT-APP
+      name: "App"
+      type: "service"
+      plan_refs: ["T-1"]
+  relationships:
+    - id: REL-APP-APP-01
+      source: SYS-NEG4.CNT-APP
+      target: SYS-NEG4.CNT-APP
+      label: "Self-edge"
+      plan_refs: ["T-1"]

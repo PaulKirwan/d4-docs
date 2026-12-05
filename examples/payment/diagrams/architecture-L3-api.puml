@@ -1,0 +1,34 @@
+' d4-generated: model-sha256=58e244d20d8b718101ec010535c7763eb3bb35b4e62163831fc9c1625aa4cf2a sidecar-sha256=d069a2c4c1c6fe3366c7fc1ec8ef2355ff2ed58207e4bfeeaea447710582e97d schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=plantuml generator=d4-compiler/1.0.0
+@startuml
+!include <C4/C4_Component>
+
+AddElementTag("d4_container", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
+AddElementTag("d4_db", $bgColor="#E0E7FF", $borderColor="#4338CA", $fontColor="#312E81", $shape=Cylinder())
+AddElementTag("d4_queue", $bgColor="#FCE7F3", $borderColor="#BE185D", $fontColor="#831843", $shape=Queue())
+AddElementTag("d4_cache", $bgColor="#CCFBF1", $borderColor="#0F766E", $fontColor="#134E4A", $shape=Cylinder())
+AddElementTag("d4_component", $bgColor="#F0F9FF", $borderColor="#0284C7", $fontColor="#0C4A6E")
+AddElementTag("d4_ext", $bgColor="#F1F5F9", $borderColor="#475569", $fontColor="#1E293B")
+AddElementTag("d4_person_internal", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
+AddElementTag("d4_person_external", $bgColor="#FEF3C7", $borderColor="#B45309", $fontColor="#78350F")
+AddElementTag("d4_deprecated", $bgColor="#F1F5F9", $borderColor="#94A3B8", $fontColor="#64748B", $borderStyle=DashedLine())
+AddRelTag("async", $lineStyle=DashedLine())
+AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626")
+AddRelTag("deprecated", $lineColor="#94A3B8", $textColor="#64748B", $lineStyle=DashedLine())
+
+Container_Boundary(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API] Payment Gateway API") {
+  Component(SYS_PAY_CNT_API_CMP_LEGACY, "[SYS-PAY.CNT-API.CMP-LEGACY] Legacy PSP Adapter (deprecated)", "module; Go", $tags="d4_deprecated")
+  Component(SYS_PAY_CNT_API_CMP_ROUTER, "[SYS-PAY.CNT-API.CMP-ROUTER] Smart Payment Router", "service; Go", "Standards: PCI-DSS v4.0", $tags="d4_component")
+  Component(SYS_PAY_CNT_API_CMP_WEBHOOK, "[SYS-PAY.CNT-API.CMP-WEBHOOK] Webhook Receiver (planned)", "service; Go", $tags="d4_component")
+}
+System_Ext(EXT_STRIPE, "[EXT-STRIPE] Stripe Payment Gateway", "external_saas", $tags="d4_ext")
+Person_Ext(PER_OPERATOR, "[PER-OPERATOR] Merchant Operations Staff", $tags="d4_person_external")
+Container(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API] Payment Gateway API", "service; Go, gRPC, REST", "Standards: PCI-DSS v4.0", $tags="d4_container")
+Container(SYS_PAY_CNT_CACHE, "[SYS-PAY.CNT-CACHE] Payment Cache", "cache; Redis", $tags="d4_cache")
+Container(SYS_PAY_CNT_EVENTS, "[SYS-PAY.CNT-EVENTS] Payment Event Bus", "queue; Kafka", $tags="d4_queue")
+Container(SYS_PAY_CNT_LEDGER, "[SYS-PAY.CNT-LEDGER] Double-Entry Ledger", "database; PostgreSQL 16", "Standards: ACID, SOC2", $tags="d4_db")
+
+Rel(PER_OPERATOR, SYS_PAY_CNT_API, "[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)", "HTTPS")
+Rel(SYS_PAY_CNT_API, SYS_PAY_CNT_CACHE, "[REL-API-CACHE-01] Read idempotency key (Redis / TLS)", "Redis / TLS")
+Rel(SYS_PAY_CNT_API_CMP_ROUTER, EXT_STRIPE, "[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)", "HTTPS / JSON", $tags="cross_boundary")
+Rel(SYS_PAY_CNT_API_CMP_ROUTER, SYS_PAY_CNT_EVENTS, "[REL-API-EVENTS-01] Publish payment authorized (Kafka)", "Kafka", $tags="async")
+Rel(SYS_PAY_CNT_API_CMP_ROUTER, SYS_PAY_CNT_LEDGER, "[REL-API-LEDGER-01] Record pending authorization (SQL / TLS 1.3)", "SQL / TLS 1.3")

@@ -1,0 +1,18 @@
+%% d4-generated: model-sha256=463d70665401a5780b6312b4314164c9c8f9712417f8b103ff6731a912e4adf6 sidecar-sha256=d069a2c4c1c6fe3366c7fc1ec8ef2355ff2ed58207e4bfeeaea447710582e97d schema_version=1.0 level=1 focus=- target=mermaid generator=d4-compiler/1.0.0
+flowchart TD
+  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:2px,stroke-dasharray: 4 4,color:#334155
+  classDef container fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
+  classDef datastore fill:#E0E7FF,stroke:#4338CA,stroke-width:2px,color:#312E81
+  classDef queue fill:#FCE7F3,stroke:#BE185D,stroke-width:2px,color:#831843
+  classDef cache fill:#CCFBF1,stroke:#0F766E,stroke-width:2px,color:#134E4A
+  classDef component fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+  classDef external fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#1E293B
+  classDef personInternal fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
+  classDef personExternal fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#78350F
+  classDef deprecated fill:#F1F5F9,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 4 2,color:#64748B
+  SYS_PAY["[SYS-PAY] Payment Processing Platform"]:::sysBoundary
+  EXT_STRIPE["<code>[EXT-STRIPE]</code><br/><b>Stripe Payment Gateway</b><br/><i>[External SaaS]</i><br/>🏷️ Standards: PCI-DSS Level 1"]:::external
+  PER_OPERATOR["<code>[PER-OPERATOR]</code><br/><b>Merchant Operations Staff</b><br/><i>[Person: external_person]</i>"]:::personExternal
+  PER_OPERATOR -->|"[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)"| SYS_PAY
+  SYS_PAY -->|"[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
+  linkStyle 1 stroke:#DC2626,stroke-width:2px,color:#DC2626
