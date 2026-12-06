@@ -9,6 +9,7 @@ truth; diagrams and tickets are deterministic compiled views.
 - [Quick reference](quick-reference.md) — IDs, statuses, targets, annotations,
   commands
 - [Troubleshooting](troubleshooting.md) — common diagnostics and fixes
+- [Upgrading an existing project](upgrading.md) — tooling-only refresh via `--update`
 - [D4 v1.0 specification](specification.md) — the normative model and rules
 
 ## Canonical contracts

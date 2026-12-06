@@ -186,6 +186,9 @@ python3 d4_linter.py \
   --iac iac
 ```
 
+`--src` and `--iac` are repeatable. Add one per source/IaC root; for example,
+`--src apps --iac compose --iac deploy`.
+
 The scaffolded project vendors `d4_linter.py`, so no package install is required.
 
 Common diagnostics:
@@ -208,7 +211,12 @@ into the target project’s harness location:
 The scaffold includes the skill in `.agents/skills/d4/` and references it from
 the generated `AGENTS.md`.
 
-## 9. Keep the project honest
+## 9. Upgrading later
+
+Use the [upgrade guide](upgrading.md) and `tools/d4_init.py --update <target>`
+to refresh vendored tooling without touching project-owned files.
+
+## 10. Keep the project honest
 
 - Edit `system.arch.yaml`, then recompile.
 - Do not hand-edit generated `.mmd`, `.drawio`, or `.puml` files.

@@ -64,6 +64,7 @@ python3 scripts/compile-all.py --arch system.arch.yaml
 python3 tools/d4_compile.py render --arch system.arch.yaml --target mermaid --level 2 --out docs/architecture/L2.mmd
 python3 tools/d4_compile.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
 python3 d4_linter.py --arch system.arch.yaml --src src --tests tests --iac iac
+# --src and --iac are repeatable; add one per source/IaC root.
 ```
 
 These commands run from a scaffolded project; `d4_init.py` vendors the tools and schema.

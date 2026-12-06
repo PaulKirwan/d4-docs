@@ -701,3 +701,57 @@ when no description exists.
   fail the gate; integration tasks are actionable.
 - Negative: planned/deprecated floating components now produce warnings.
 - Follow-ups: none.
+
+---
+
+## DEC-D4-020 — Manifest-driven project upgrades
+
+- **Date:** 2026-12-06
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** `templates/d4-manifest.yaml`, `tools/d4_init.py`, `docs/upgrading.md`
+
+### Context
+
+Existing projects had no safe upgrade path. Refreshing the D4 checkout by hand
+could overwrite project-owned `README.md`, `AGENTS.md`, `system.arch.yaml`, or
+the project CI workflow with D4 repository files.
+
+### Decision
+
+Add `templates/d4-manifest.yaml` with three categories: tooling, scaffold-once,
+and repo-internal. `tools/d4_init.py --update <target>` refreshes only tooling,
+prints the manifest version, and reports the scaffold-once paths left untouched.
+
+### Consequences
+
+- Positive: tooling can be refreshed without clobbering project files.
+- Negative: the manifest must be updated when a new tooling path is added.
+- Follow-ups: keep `docs/upgrading.md` and the manifest in sync.
+
+---
+
+## DEC-D4-021 — Stable generated ticket IDs
+
+- **Date:** 2026-12-06
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** `tools/d4_model.py`, `docs/compiler.md` §12
+
+### Context
+
+Generated tickets used only the entity ID, so there was no ticket identifier to
+write into `plan_refs` and no stable local handle across regeneration.
+
+### Decision
+
+Every generated ticket gets `D4-T-<8 uppercase hex>` derived from the entity ID.
+The ID appears in the heading, a `**Ticket ID:**` line, and the final acceptance
+criterion telling teams to replace it with the tracker ID in `plan_refs`.
+
+### Consequences
+
+- Positive: stable local ticket IDs, diff-stable regeneration, clear tracker
+  handoff.
+- Negative: IDs are hashes rather than sequential human numbers.
+- Follow-ups: optional tracker-pattern validation remains future work.

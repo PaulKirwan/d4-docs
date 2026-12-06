@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -392,3 +393,13 @@ def test_markdown_page_has_human_readable_sections(tmp_path):
     assert "## Relationships" in text
     assert "## Boundary crossings" in text
     assert "Payment Gateway API" in text
+
+
+def test_ticket_ids_are_stable_and_unique():
+    first = run_compile("tickets", "--arch", str(EXAMPLE_ARCH), "--out", "-")
+    second = run_compile("tickets", "--arch", str(EXAMPLE_ARCH), "--out", "-")
+    assert first.returncode == 0 and second.returncode == 0
+    assert first.stdout == second.stdout
+    ids = re.findall(r"^## (D4-T-[0-9A-F]{8})", first.stdout, re.MULTILINE)
+    assert ids
+    assert len(ids) == len(set(ids))

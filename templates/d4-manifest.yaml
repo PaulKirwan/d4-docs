@@ -1,0 +1,36 @@
+# D4 project upgrade manifest.
+#
+# tooling: safe to refresh with `tools/d4_init.py --update <target>`.
+# scaffold_once: project-owned after init; never overwritten by --update.
+# repo_internal: D4 repository content; never copied into a project.
+version: "1.0.0"
+
+tooling:
+  - d4_linter.py
+  - tools/d4_compile.py
+  - tools/d4_model.py
+  - schema/d4-arch.schema.json
+  - schema/CHANGELOG.md
+  - scripts/compile-all.py
+  - scripts/check-doc-links.py
+  - scripts/check-determinism.py
+  - scripts/check-structurizr.sh
+  - skills/d4
+  - .agents/skills/d4
+  - .opencode/skills/d4
+  - .claude/skills/d4
+
+scaffold_once:
+  - system.arch.yaml
+  - AGENTS.md
+  - README.md
+  - docs/
+  - .github/workflows/d4.yml
+  - src/
+  - tests/
+  - iac/
+  - templates/documents/
+
+repo_internal:
+  - examples/
+  - docs/internal/

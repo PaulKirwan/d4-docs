@@ -412,7 +412,8 @@ relationship "deprecated" { color "#94A3B8" style dashed }
 `tickets` emits deterministic Markdown:
 
 ```markdown
-## [CNT-ID] Implement <name>
+## D4-T-XXXXXXXX — [CNT-ID] Implement <name>
+**Ticket ID:** `D4-T-XXXXXXXX`
 **Type:** Epic
 **Status:** planned
 **Traceability:** `CNT-ID`
@@ -422,6 +423,7 @@ relationship "deprecated" { color "#94A3B8" style dashed }
 - [ ] Implement the behaviour described above.
 - [ ] Add `@arch-id: CNT-ID` to the implementation.
 - [ ] Add a contract/integration test referencing the ID.
+- [ ] Replace `D4-T-XXXXXXXX` with the tracker ticket ID in `plan_refs` when filed.
 ```
 
 Rules:
@@ -429,6 +431,8 @@ Rules:
 - Include `planned` and `active` entities whose `plan_refs` is empty.
 - Skip `deprecated`; skip any entity with non-empty `plan_refs`.
 - Sort by type (`CNT`, `CMP`, `REL`) then ID.
+- Each ticket gets a stable `D4-T-<8 hex>` ID derived from its entity ID, so
+  regeneration is diff-stable.
 - Relationships use `label`, not `name`.
 - A relationship ticket without an explicit `description` synthesizes one from
   `label`, `source`, `target`, `protocol`, `sync`, `data_classification`, and

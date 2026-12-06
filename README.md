@@ -36,11 +36,14 @@ Then:
    `plan_refs`.
 
 Read [Getting Started](docs/getting-started.md) for the full walkthrough.
+For an existing project, use the [upgrade guide](docs/upgrading.md) and
+`tools/d4_init.py --update <target>` to refresh only vendored tooling.
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
 - [Getting started](docs/getting-started.md)
+- [Upgrading an existing project](docs/upgrading.md)
 - [Quick reference](docs/quick-reference.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [D4 v1.0 specification](docs/specification.md)

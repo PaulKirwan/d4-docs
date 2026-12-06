@@ -24,5 +24,8 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation**.
 ```bash
 python3 scripts/compile-all.py --arch system.arch.yaml
 python3 tools/d4_compile.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
+
+# Add one --src/--iac per source and IaC root.
+# Example: --src src --src apps --iac iac --iac compose
 python3 d4_linter.py --arch system.arch.yaml --src src --tests tests --iac iac
 ```

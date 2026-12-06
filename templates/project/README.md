@@ -12,3 +12,5 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation**.
 2. Compile the diagrams: `python3 scripts/compile-all.py --arch system.arch.yaml`.
 3. Add `@arch-id` / `@arch-rel` annotations to code and tests.
 4. Run `python3 d4_linter.py --arch system.arch.yaml --src src --tests tests --iac iac`.
+   Add one `--src` / `--iac` per source and infrastructure root (for example
+   `--src apps --iac compose`).

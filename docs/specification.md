@@ -744,6 +744,10 @@ The compiler’s `tickets` mode emits Markdown work items from the sidecar:
 | `CMP-*` | Story | `[<CMP-ID>] Implement <name>` |
 | `REL-*` | Integration Task | `[<REL-ID>] Implement <label>` |
 
+Each generated ticket also carries a stable local ID
+`D4-T-<8 uppercase hex>` derived from the entity ID. Teams may use it in
+`plan_refs` until the real tracker ID is filed.
+
 Rules:
 
 - Include `planned` and `active` entities whose `plan_refs` is empty.

@@ -34,6 +34,7 @@ def test_init_scaffolds_a_working_project(tmp_path: Path) -> None:
         "scripts/compile-all.py",
         "scripts/check-doc-links.py",
         "scripts/check-determinism.py",
+        "scripts/check-structurizr.sh",
         ".agents/skills/d4/SKILL.md",
         ".opencode/skills/d4/SKILL.md",
         ".claude/skills/d4/SKILL.md",
@@ -66,3 +67,21 @@ def test_init_preserves_existing_files_without_force(tmp_path: Path) -> None:
     result = run_init("--target", str(target), "--force")
     assert result.returncode == 0
     assert marker.read_text(encoding="utf-8") != "do-not-overwrite\n"
+
+
+def test_update_refreshes_tooling_but_not_project_files(tmp_path: Path) -> None:
+    target = tmp_path / "project"
+    assert run_init("--target", str(target)).returncode == 0
+
+    tool = target / "tools" / "d4_compile.py"
+    sidecar = target / "system.arch.yaml"
+    agents = target / "AGENTS.md"
+    tool.write_text("stale tooling\n", encoding="utf-8")
+    sidecar.write_text("project sidecar\n", encoding="utf-8")
+    agents.write_text("project instructions\n", encoding="utf-8")
+
+    result = run_init("--update", str(target))
+    assert result.returncode == 0, result.stderr
+    assert tool.read_text(encoding="utf-8") != "stale tooling\n"
+    assert sidecar.read_text(encoding="utf-8") == "project sidecar\n"
+    assert agents.read_text(encoding="utf-8") == "project instructions\n"

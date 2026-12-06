@@ -19,9 +19,11 @@ and linter are implemented and covered by `tests/` and
    - [Tasks](docs/internal/tasks-v1.md)
    - [Decision log](docs/internal/decisions.md)
    - [Migration notes](docs/internal/migration.md)
-5. When creating a spec, plan, tasks, evidence, decision, progress log, or PR,
+5. For existing projects, use the [upgrade guide](docs/upgrading.md) and
+   `tools/d4_init.py --update <target>`; never copy repo-internal files.
+6. When creating a spec, plan, tasks, evidence, decision, progress log, or PR,
    start from the [template index](templates/documents/README.md).
-6. For applying D4 to a new project, load the [portable D4 skill](skills/d4/SKILL.md)
+7. For applying D4 to a new project, load the [portable D4 skill](skills/d4/SKILL.md)
    and the [project starter](templates/project/README.md).
 
 ## 2. Non-negotiable invariants
