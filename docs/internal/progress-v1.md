@@ -8,8 +8,16 @@
 
 ## 2026-12-12 — Phase 6 planning and audit intake (agent)
 
-**Status after session:** on-track (Phase 6 started; T-6.1 complete, T-6.2 and
-T-6.5 drafts complete; T-6.3, T-6.4, T-6.6–T-6.8 open)
+**Status after session:** v1.0.0 released. Phases 0–5 complete; Phase 6 has only
+T-6.8 decision acceptance open.
+
+### Released
+
+- Annotated tag `v1.0.0` pushed.
+- GitHub Release:
+  <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.0.0>.
+- Tag-triggered CI passed:
+  <https://github.com/PaulKirwan/d4-docs/actions/runs/48990960251>.
 
 ### Completed
 
@@ -43,7 +51,6 @@ T-6.5 drafts complete; T-6.3, T-6.4, T-6.6–T-6.8 open)
 
 ### In progress
 
-- T-6.7 — create and publish the `v1.0.0` tag after the final gate.
 - T-6.8 — accept the v1.1 decisions and create `tasks-v1.1.md`.
 
 ### Blocked / Decisions Needed

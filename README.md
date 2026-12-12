@@ -2,6 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**Current release:** [v1.0.0](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.0.0)
+
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
 `.arch.yaml` sidecar is the source of truth; Mermaid, Draw.io, PlantUML,

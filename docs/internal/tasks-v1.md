@@ -18,9 +18,9 @@
 | 2 — Compiler | 7 | 7 |
 | 3 — Linter | 7 | 7 |
 | 4 — Fixtures and CI | 5 | 5 |
-| 5 — Catalog and rollout | 3 | 2 |
-| 6 — v1.0.0 release hardening | 8 | 6 |
-| **Total** | **38** | **35** |
+| 5 — Catalog and rollout | 3 | 3 |
+| 6 — v1.0.0 release hardening | 8 | 7 |
+| **Total** | **38** | **37** |
 
 ---
 
@@ -351,13 +351,15 @@
 
 ### T-5.3 — Pilot and v1.0 tag
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.1, T-5.2
 - **Acceptance:**
-  - [ ] One real repository completes sidecar → compile → lint → tickets.
-  - [ ] Feedback and follow-ups recorded.
-  - [ ] `v1.0.0` tag and changelog entry exist.
-  - [ ] v1.1 backlog opened.
+  - [x] One real repository completes sidecar → compile → lint → tickets
+        ([data-platform pilot](pilot-data-platform.md)).
+  - [x] Feedback and follow-ups recorded in DEC-D4-022 and
+        [`plan-v1.1.md`](plan-v1.1.md).
+  - [x] `v1.0.0` tag and changelog entry exist.
+  - [x] v1.1 backlog opened as the [`plan-v1.1.md`](plan-v1.1.md) draft.
 
 ---
 
@@ -454,14 +456,16 @@
 
 ### T-6.7 — Tag and publish `v1.0.0`
 
-- **Status:** todo
+- **Status:** done
 - **Traceability:** none
 - **Depends on:** T-6.6
 - **Acceptance:**
-  - [ ] Annotated tag `v1.0.0` exists.
-  - [ ] GitHub Release published with notes from `CHANGELOG.md`.
-  - [ ] A fresh clone at the tag passes the gate.
-  - [ ] The tag and release URL are recorded in the progress log.
+  - [x] Annotated tag `v1.0.0` exists.
+  - [x] GitHub Release published with notes from `CHANGELOG.md`:
+        <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.0.0>.
+  - [x] The tag-triggered CI run passed:
+        <https://github.com/PaulKirwan/d4-docs/actions/runs/48990960251>.
+  - [x] The tag and release URL are recorded in the progress log.
 
 ### T-6.8 — v1.1 scope and plan
 
