@@ -22,7 +22,7 @@ python3 tools/d4_init.py --target /path/to/your-project
 
 The command copies:
 
-- `system.arch.yaml` starter and `docs/architecture/` scaffold;
+- `system.arch.yaml` starter, `d4.config.yaml`, and `docs/architecture/` scaffold;
 - the D4 compiler, linter, and JSON Schema;
 - the CI workflow;
 - the D4 agent skill and default harness wrappers (use `--all-harnesses` for
@@ -34,7 +34,7 @@ Then:
 1. Replace the `{{placeholders}}` in `system.arch.yaml`.
 2. Compile diagrams with `tools/d4_compile.py`.
 3. Add `@arch-id` / `@arch-rel` annotations to code and tests.
-4. Run `d4_linter.py` before merging.
+4. Run `d4_linter.py --config d4.config.yaml` before merging.
 5. Create tickets from `d4_compile.py tickets` and write the IDs into
    `plan_refs`.
 

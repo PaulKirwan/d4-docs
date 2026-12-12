@@ -1,7 +1,7 @@
 # Plan: D4 v1.1 — Configuration, Multi-Repository Modelling, and Friction Reduction
 
 **Plan ID:** PLAN-D4-002
-**Status:** draft — decisions open
+**Status:** in-progress — Phase 1 (configuration), other decisions open
 **Author:** Architecture
 **Date:** 2026-12-12
 **Parent:** [`plan-v1.md`](plan-v1.md) · [v1.0.0 hardening](plan-v1.0-hardening.md)
@@ -81,6 +81,9 @@ false missing-annotation errors. The pilot demonstrates the cost.
 - Decide whether this is schema `1.1` (backward compatible) or a compiler/linter
   convention outside the sidecar schema.
 
+**Status:** implemented on `main` after v1.0.0; see DEC-D4-026 and
+`tests/test_config.py`.
+
 **Verification:** pilot project runs without repeating roots; existing payment
 example and all goldens still pass; negative fixture for an invalid config.
 
@@ -149,7 +152,7 @@ command.
 
 | ID | Decision | Options | Impact |
 | :--- | :--- | :--- | :--- |
-| D1 | `d4.config.yaml` shape and precedence | per-sidecar roots vs project roots vs both | schema/compiler/linter |
+| D1 | `d4.config.yaml` shape and precedence | **accepted** — top-level plus per-sidecar roots, CLI override, auto-discovery (DEC-D4-026) | tool-level; schema unchanged |
 | D2 | Cross-sidecar model | registry vs references vs federation | likely schema major |
 | D3 | Cross-sidecar ID grammar | system-namespaced `REL-*` vs qualified reference | migration |
 | D4 | Discovery scope | preflight only vs source/API discovery spike vs full | cost/risk |

@@ -1,0 +1,13 @@
+# D4 project configuration.
+#
+# Default roots for the linter. Add one entry per source, test, or IaC root.
+# Paths are resolved relative to this file. Explicit CLI --src/--tests/--iac
+# flags override the corresponding list.
+config_version: "1.0"
+
+src:
+  - src
+tests:
+  - tests
+iac:
+  - iac

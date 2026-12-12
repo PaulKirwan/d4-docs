@@ -12,6 +12,7 @@ tooling:
   - d4_linter.py
   - tools/d4_compile.py
   - tools/d4_model.py
+  - tools/d4_config.py
   - schema/d4-arch.schema.json
   - schema/CHANGELOG.md
   - scripts/compile-all.py
@@ -56,6 +57,7 @@ harnesses:
 
 scaffold_once:
   - system.arch.yaml
+  - d4.config.yaml
   - AGENTS.md
   - README.md
   - docs/

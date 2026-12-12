@@ -951,3 +951,52 @@ evidence exist. Release notes describe only what the audit proves.
 - Positive: strategic direction is recorded without overclaiming v1.0.
 - Negative: the v1.0.0 release will not carry the full repositioning.
 - Follow-ups: T-6.8 positioning decision; v1.1 README and skill updates.
+
+---
+
+## DEC-D4-026 — v1.1 root configuration
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-002, Phase 1; `docs/linter.md` §3.1
+
+### Context
+
+The data-platform pilot produced 62 false `D4-L011` errors when the linter was
+invoked with only `--src src --iac iac`; the code also lived in `apps/` and
+`compose/`. Repeating every root on every invocation is error-prone, and the
+failure mode looks like missing annotations rather than a missing root. The v1.0
+linter contract reserved `--config` for v1.1.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Keep CLI-only roots | No new format | Repeats the pilot failure; poor CI ergonomics |
+| 2 | Config file with explicit `--config` only | Predictable; no magic | Users must remember the flag |
+| 3 | Config file plus auto-discovery next to the sidecar | Fixes the common case; CLI override remains | Ambiguity when multiple configs exist |
+
+### Decision
+
+Choose option 3.
+
+- Add `d4.config.yaml` with `config_version: "1.0"`, top-level `src`, `tests`,
+  and `iac` lists, and optional per-sidecar overrides.
+- Paths resolve relative to the config file.
+- Precedence: explicit CLI roots > sidecar entry > top-level roots.
+- Auto-discover the file next to the sidecar; multiple distinct files are a
+  configuration error and require `--config`.
+- `--no-config` disables auto-discovery.
+- The sidecar schema remains v1.0. The config is a tool-level convenience and
+  does not carry model semantics.
+
+### Consequences
+
+- Positive: the pilot's root omission is fixed without changing the model; CI
+  commands become stable.
+- Negative: one more file format and precedence rule; users can still create
+  inconsistent root lists.
+- Follow-ups: keep `linter.md` §3.1, the project starter, and
+  `tests/test_config.py` in sync; consider per-sidecar isolation in the
+  cross-sidecar phase.

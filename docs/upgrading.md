@@ -9,7 +9,7 @@ that split is [`templates/d4-manifest.yaml`](../templates/d4-manifest.yaml).
 | :--- | :--- | :--- |
 | **Tooling** | `d4_linter.py`, `tools/d4_compile.py`, `schema/`, `scripts/`, `skills/d4` | Safe to refresh from D4 |
 | **Harness wrappers** | `.agents/skills/d4`, `.agents/rules/d4.md`, `.cursor/rules/d4.mdc`; optional Windsurf, Cline, Roo, Continue, Junie, Amazon Q, and Kilo Code rules | Safe to refresh; optional rules require `--all-harnesses` |
-| **Scaffold-once** | `system.arch.yaml`, `AGENTS.md`, `README.md`, `docs/`, `.github/workflows/d4.yml`, `src/`, `tests/`, `iac/`, `templates/documents/` | Never overwritten by `--update` |
+| **Scaffold-once** | `system.arch.yaml`, `d4.config.yaml`, `AGENTS.md`, `README.md`, `docs/`, `.github/workflows/d4.yml`, `src/`, `tests/`, `iac/`, `templates/documents/` | Never overwritten by `--update` |
 | **Repo-internal** | `examples/`, `docs/internal/`, the D4 repo’s own tests/workflows | Never copied into a project |
 
 The harness mappings live in the manifest. Reference copies are kept under
@@ -39,6 +39,22 @@ Add `--all-harnesses` to install or refresh the optional long-tail rules
 (Windsurf, Cline, Roo Code, Continue, Junie, Amazon Q, Kilo Code). Add
 `--no-skill` to skip the skill directories.
 
+## Root configuration
+
+Existing projects can add a `d4.config.yaml` beside the sidecar to stop repeating
+roots:
+
+```yaml
+config_version: "1.0"
+src: [src, apps]
+tests: [tests]
+iac: [iac, compose]
+```
+
+The linter auto-discovers the file next to the sidecar, or accepts
+`--config path/to/d4.config.yaml`. CLI roots override the config. See
+[the linter contract](linter.md#31-v11-configuration).
+
 ## Recommended workflow
 
 ```bash
@@ -46,7 +62,7 @@ cd /path/to/project
 git status --short          # start clean
 python3 /path/to/d4-docs/tools/d4_init.py --update .
 python3 scripts/compile-all.py --arch system.arch.yaml
-python3 d4_linter.py --arch system.arch.yaml --src src --tests tests --iac iac
+python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml
 git diff                    # review tooling + regenerated artifacts
 ```
 

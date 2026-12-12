@@ -59,21 +59,26 @@ An `active` container, component, or relationship has no annotation.
 `planned` and `deprecated` entities are exempt.
 
 **Many `D4-L011` errors at once?** Check the linter roots before editing
-annotations. `--src` and `--iac` are repeatable, and an omitted root makes every
-active entity implemented there look unannotated. For a project whose code lives
-in `apps/` and whose compose files live in `compose/`:
+annotations. An omitted root makes every active entity implemented there look
+unannotated. Put the roots in `d4.config.yaml`:
+
+```yaml
+config_version: "1.0"
+src: [src, apps]
+tests: [tests]
+iac: [iac, compose]
+```
 
 ```bash
 python3 d4_linter.py \
   --arch system.arch.yaml \
-  --src src --src apps \
-  --tests tests \
-  --iac iac --iac compose
+  --config d4.config.yaml
 ```
 
-The data-platform pilot produced 62 false `D4-L011` errors when only `src/` and
-`iac/` were passed; the same model passed with 0 errors once `apps/` and
-`compose/` were included.
+`--src` and `--iac` remain repeatable and override the corresponding config
+list. The data-platform pilot produced 62 false `D4-L011` errors when only
+`src/` and `iac/` were passed; the same model passed with 0 errors once `apps/`
+and `compose/` were included.
 
 ## `D4-L013` / `D4-L014` ghost annotation
 

@@ -6,6 +6,43 @@
 
 ---
 
+## 2026-12-12 — v1.1 Phase 1: root configuration (agent)
+
+**Status after session:** in-progress (Phase 1 implemented; v1.1 decisions D2–D7
+open)
+
+### Completed
+
+- [x] DEC-D4-026 — accepted `d4.config.yaml` with top-level and per-sidecar
+      roots, CLI override, auto-discovery, and `--no-config`.
+- [x] `tools/d4_config.py` — config loading, validation, path resolution,
+      discovery, and root precedence.
+- [x] `d4_linter.py` — `--config`/`--no-config`, automatic discovery, and
+      CLI-over-config root resolution.
+- [x] `templates/project/d4.config.yaml` and `d4_init.py` scaffold/manifest
+      integration.
+- [x] `tests/test_config.py` — loading, precedence, discovery, duplicate and
+      invalid configs, linter integration, and CLI override.
+- [x] Documentation — linter contract §3.1, getting-started, troubleshooting,
+      quick reference, upgrading, project starter, and spec §7 pointer.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_config.py -q` → `11 passed`.
+- data-platform at commit `fa363a9`, using the new linter and a temporary
+  config → `0 errors`, 62 warnings (6 boundary + 56 fresh-clone mtime
+  advisories). Explicit `--config` and auto-discovery both passed.
+- The data-platform main working tree has unrelated in-progress edits; validation
+  used an isolated `git worktree` at the recorded pilot commit.
+
+### Next Session
+
+1. Decide D2/D3 (cross-sidecar model and ID grammar).
+2. Decide D4 (discovery scope).
+3. Create `tasks-v1.1.md` once the remaining decisions are accepted.
+
+---
+
 ## 2026-12-12 — Phase 6 planning and audit intake (agent)
 
 **Status after session:** v1.0.0 released. Phases 0–5 complete; Phase 6 has only

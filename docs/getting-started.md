@@ -178,18 +178,29 @@ Only `active` entities need annotations.
 
 ## 7. Run the gate
 
+The scaffold creates `d4.config.yaml` with the default roots:
+
+```yaml
+config_version: "1.0"
+src: [src]
+tests: [tests]
+iac: [iac]
+```
+
+Run the linter with the config:
+
 ```bash
 python3 d4_linter.py \
   --arch system.arch.yaml \
-  --src src \
-  --tests tests \
-  --iac iac
+  --config d4.config.yaml
 ```
 
-`--src` and `--iac` are repeatable. Add one per source/IaC root; for example,
-`--src apps --iac compose --iac deploy`. If a root is omitted, every active
-entity implemented there looks unannotated and the linter reports a burst of
-`D4-L011`/`D4-L012` errors. Check the roots before editing annotations.
+The linter also auto-discovers `d4.config.yaml` next to the sidecar. `--src`,
+`--tests`, and `--iac` remain available and override the corresponding config
+list. Add one entry per source/IaC root; for example, `src: [src, apps]` and
+`iac: [iac, compose]`. If a root is omitted, every active entity implemented
+there looks unannotated and the linter reports a burst of `D4-L011`/`D4-L012`
+errors. Check the roots before editing annotations.
 
 The scaffolded project vendors `d4_linter.py`, so no package install is required.
 

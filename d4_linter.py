@@ -63,6 +63,12 @@ from d4_model import (  # noqa: E402
     validate_model,
     validate_schema,
 )
+from d4_config import (  # noqa: E402
+    ConfigError,
+    discover_config,
+    load_config,
+    resolve_roots,
+)
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
 
@@ -310,7 +316,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--strict-drift", action="store_true",
                         help="fail on sidecar-sha256 mismatch as well")
     parser.add_argument("--config", default=None,
-                        help="reserved for v1.1 (d4.config.yaml); ignored in v1.0")
+                        help="path to d4.config.yaml for default roots")
+    parser.add_argument("--no-config", action="store_true",
+                        help="ignore an auto-discovered d4.config.yaml")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -333,6 +341,28 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not arch_paths:
         print("error: --arch matched no sidecar files", file=sys.stderr)
         return 2
+
+    if args.config and args.no_config:
+        print("error: --config and --no-config are mutually exclusive",
+              file=sys.stderr)
+        return 2
+    config_path = args.config
+    if config_path is None and not args.no_config:
+        try:
+            config_path = discover_config(arch_paths)
+        except ConfigError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+    try:
+        config = load_config(config_path) if config_path else None
+    except ConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if config is not None:
+        args.src = resolve_roots(args.src, config, "src", arch_paths)
+        args.tests = resolve_roots(args.tests, config, "tests", arch_paths)
+        args.iac = resolve_roots(args.iac, config, "iac", arch_paths)
+
     sidecars, load_diags = load_sidecars(arch_paths)
     diagnostics.extend(load_diags)
     if load_diags:

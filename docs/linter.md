@@ -36,15 +36,20 @@ python3 d4_linter.py \
   [--security-label security-reviewed] \
   [--strict-tickets] \
   [--strict-drift] \
-  [--json] \
-  [--config path/to/d4.config.yaml]  # reserved for v1.1; not required in v1.0
+  [--config path/to/d4.config.yaml] \
+  [--no-config] \
+  [--json]
 ```
 
 Rules:
 
 - `--arch` is repeatable and MAY be a glob. Each match is a separate sidecar.
 - `--src`, `--tests`, and `--iac` are repeatable. All configured roots are scanned
-  for all sidecars.
+  for all sidecars. Explicit CLI roots override the corresponding
+  `d4.config.yaml` list.
+- `--config` loads default roots from a D4 config file. If it is omitted, the
+  linter looks for `d4.config.yaml` next to the sidecar(s); multiple distinct
+  files are a configuration error. `--no-config` disables auto-discovery.
 - `--schema` defaults to `schema/d4-arch.schema.json` relative to the repository
   root, not the current working directory.
 - `--base-ref` and `--changed-files` are for the boundary audit. They are mutually
@@ -70,10 +75,44 @@ All sidecars in one run share one **global ID registry**:
 - annotation checks use the union of the configured `--src`, `--tests`, and
   `--iac` roots.
 
-This model deliberately avoids per-sidecar root mapping in v1.0. If a repository
-needs different roots per sidecar, run the linter once per sidecar with the
-appropriate `--src` and `--arch`; the CI wrapper may do this. A future
-`d4.config.yaml` (v1.1) can express per-sidecar roots.
+v1.0 requires one root set per run. The v1.1 `d4.config.yaml` support adds
+per-sidecar root entries; the linter still scans the union of all configured
+roots, so annotations remain globally visible. If a repository needs strict
+per-sidecar isolation, run the linter once per sidecar with the appropriate
+`--src` and `--arch`.
+
+### 3.1 v1.1 configuration
+
+`d4.config.yaml` supplies default roots. It contains paths and defaults only; it
+does not carry model semantics.
+
+```yaml
+config_version: "1.0"
+
+src: [src, apps]
+tests: [tests]
+iac: [iac, compose]
+
+sidecars:
+  - path: system.arch.yaml
+    src: [src, apps]
+```
+
+Rules:
+
+- Paths are resolved relative to the config file's directory.
+- Precedence: explicit CLI roots > sidecar entry > top-level roots.
+- A sidecar entry may override `src`, `tests`, or `iac` independently; omitted
+  categories fall back to the top-level lists.
+- `config_version` is required. A different major version is a configuration
+  error.
+- Unknown keys are configuration errors.
+- With no `--config`, the linter discovers `d4.config.yaml` next to the sidecar.
+  If multiple distinct config files are discovered, the run fails and asks for
+  `--config`.
+
+The sidecar schema remains v1.0; the config file is a tool-level convenience and
+does not change the model.
 
 ## 4. Validation order
 
@@ -303,6 +342,8 @@ CI must run the linter on:
 - Fresh-clone mtime does not false-fail.
 - Boundary audit with base ref, changed files, and security label.
 - Hostile labels in diagrams.
+- `d4.config.yaml` loading, auto-discovery, precedence, and invalid-config
+  diagnostics (v1.1).
 
 ## 12. Relationship to the pre-v1.0 script
 
