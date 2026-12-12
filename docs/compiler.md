@@ -198,6 +198,10 @@ flowchart TD
 - Boundary cell ID: `b-<sanitized-node-id>`.
 - Node cell ID: `n-<sanitized-node-id>`.
 - Edge cell ID: `e-<sorted-constituent-rel-ids-joined>`.
+- Every edge `source`/`target` MUST reference an existing cell. At L3, an edge
+  endpoint that is the focus container references `b-<focus>`; other endpoints
+  reference `n-<id>`. At L2, a system endpoint (not normally rendered) would
+  reference `b-<sys>`; L1 uses `n-<sys>` because there is no boundary cell.
 - Aliases are sanitized as in §6.2; collisions get deterministic suffixes.
 - Parent/child:
   - L1: `SYS` node parent `1`.

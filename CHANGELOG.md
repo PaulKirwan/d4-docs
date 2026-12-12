@@ -4,6 +4,25 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-12-12
+
+**Status:** patch release.
+
+### Fixed
+
+- Draw.io L3 edges that touch the focus container now reference the focus
+  boundary cell (`b-…`) instead of a nonexistent node cell (`n-…`). This removes
+  dangling edge endpoints in the compiled L3 `.drawio` artifact.
+- The linter now validates Draw.io cell structure in addition to labels:
+  duplicate cell IDs (`D4-L052`), missing parent references (`D4-L051`), and
+  edge `source`/`target` references that do not resolve (`D4-L050`).
+
+### Tests
+
+- Added `tests/test_drawio_structure.py` covering valid output, dangling
+  endpoints, missing parents, and duplicate cell IDs.
+- Regenerated `examples/payment/diagrams/architecture-L3-api.drawio`.
+
 ## [1.0.0] — 2026-12-12
 
 **Status:** released. Tag `v1.0.0`.

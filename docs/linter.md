@@ -137,6 +137,9 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Architecture index omits a declared target | `D4-L045` | error |
 | Container/component has no incident relationships | `D4-L046` | warning |
 | Node ID appears more than once in a non-Markdown artifact | `D4-L047` | error |
+| Draw.io edge endpoint references a missing cell | `D4-L050` | error |
+| Draw.io cell has a missing parent | `D4-L051` | error |
+| Duplicate Draw.io cell ID | `D4-L052` | error |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -207,7 +210,7 @@ Artifact handling:
 | Structurizr | text | `[ID]` in element names; `[REL-*]` in relationship descriptions |
 | Markdown | text | `[ID]` in title/Mermaid block; `[REL-*]` in Mermaid labels |
 | Architecture index | text | `[SYS-ID]` in title/embedded L1; links checked for existence/completeness |
-| Draw.io | XML | cell values/labels; `[ID]` and `[REL-*]` |
+| Draw.io | XML | cell values/labels; `[ID]` and `[REL-*]`; cell ID uniqueness, parent references, and edge `source`/`target` references |
 
 The linter MUST NOT rely on filename heuristics such as `L2` in the path or on the
 number of diagram files. The declared `zoom_level` and `focus` are authoritative.
