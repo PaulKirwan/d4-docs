@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-12 — v1.1 presentation requirements added to the plan (agent)
+
+**Status after session:** plan updated; decisions D8–D10 open
+
+### Completed
+
+- [x] Added Phase 5 to [`plan-v1.1.md`](plan-v1.1.md): diagram themes,
+      configurable documentation root, and Zensical publishing guidance.
+- [x] Added decisions D8 (theme model), D9 (documentation root), and D10
+      (Zensical support).
+- [x] Added Phase 5 tasks T-5.1–T-5.8 and Phase 6 release tasks to
+      [`tasks-v1.1.md`](tasks-v1.1.md).
+- [x] Recorded the data-platform Zensical setup as the reference evidence:
+      `zensical.toml`, `docs_dir = "docs"`, Mermaid custom fences, link
+      validation, and the pinned `zensical/zensical:0.1.6` image.
+
+### Next Session
+
+1. Decide D8: theme file shape, themeable tokens, and semantic invariants.
+2. Decide D9: default `docs/` vs `.d4-docs/`, and whether `docs_dir` rebases
+   render outputs or only controls the scaffold/publishing helper.
+3. Decide D10: guidance/template vs generated nav/site adapter.
+4. Implement the theme layer after D8.
+
+---
+
 ## 2026-12-12 — Draw.io structural fix from drawio-skill review (agent)
 
 **Status after session:** patch ready for v1.0.1

@@ -1,7 +1,7 @@
 # Plan: D4 v1.1 — Configuration, Multi-Repository Modelling, and Friction Reduction
 
 **Plan ID:** PLAN-D4-002
-**Status:** in-progress — Phase 1 (configuration), other decisions open
+**Status:** in-progress — Phases 1 and 2a implemented; presentation and release planning open
 **Author:** Architecture
 **Date:** 2026-12-12
 **Parent:** [`plan-v1.md`](plan-v1.md) · [v1.0.0 hardening](plan-v1.0-hardening.md)
@@ -55,6 +55,12 @@ That single finding outranks the review wish lists:
 - Interoperability: model export/import with Structurizr/LikeC4 where feasible.
 - Relationship contracts for OpenAPI/AsyncAPI-style interfaces, if the model
   decision is accepted.
+- A diagram theme system: a built-in default theme plus project/in-house theme
+  overrides that preserve the semantic visual contract.
+- A configurable documentation root (default `docs/`, with `.d4-docs/` as the
+  isolation option) for generated pages and the published site.
+- Zensical publishing guidance and a project template: `zensical.toml`, Mermaid
+  fences, link validation, navigation generation, and a pinned build image.
 - Positioning and README/skill messaging for the architecture-assurance framing.
 
 ### Out of scope
@@ -140,7 +146,44 @@ relationships do not carry machine-verifiable interface contracts.
 **Verification:** round-trip a reference model without losing traceability IDs;
 contract references validate; deterministic output remains stable.
 
-### Phase 5 — Positioning and release (Low)
+### Phase 5 — Presentation, docs folder, and Zensical publishing (Medium)
+
+**Problem:** D4's visual contract is fixed, so teams cannot match an in-house
+style. Generated pages assume `docs/`, and there is no documented publishing
+path. The data-platform pilot already builds a Zensical site from D4-generated
+pages, which proves the workflow but leaves it undocumented and unautomated.
+
+**Changes:**
+
+- Add a theme layer with a built-in `default` theme (the current spec §4.1
+  palette and anatomy) and a project theme file, for example `d4.theme.yaml`.
+  `d4.config.yaml` references the theme with `theme: ./themes/acme.yaml`.
+- Define which tokens are themeable: palette, typography, spacing, node size,
+  border/edge styles, and optional shapes. Preserve semantic invariants:
+  cross-boundary alert styling, async dashes, planned/deprecated suffixes, ID
+  badges, and the four-part anatomy.
+- Add `tools/d4_theme.py`, apply the resolved theme consistently across Mermaid,
+  Draw.io, PlantUML, Structurizr, and Markdown, and add `theme-name` /
+  `theme-sha256` to provenance. The linter recomputes the theme hash.
+- Add `docs_dir` to `d4.config.yaml` (default `docs/`; `.d4-docs/` for projects
+  that want generated docs isolated from hand-written docs). Define whether it
+  rebases render outputs or only controls the scaffold/publishing helper; keep
+  v1.0 projects working without changes.
+- Add `docs/publishing.md` and `templates/publishing/zensical.toml` for
+  Zensical: `docs_dir`, `nav`, Mermaid custom fences, `invalid_links` /
+  `invalid_link_anchors`, pinned `zensical/zensical:0.1.6` build image, and a
+  CI job example.
+- Add a navigation helper that derives the Zensical `nav` entries from the
+  sidecar render targets, or documents the manual equivalent.
+- Add a custom-theme fixture that changes colors and fonts but keeps every
+  semantic check green.
+
+**Verification:** the default theme reproduces existing goldens; the custom
+theme changes appearance without breaking status/cross-boundary checks; a
+Zensical build validates generated pages and links; `docs_dir` migration is
+opt-in and documented.
+
+### Phase 6 — Positioning and release (Low)
 
 - Apply the architecture-assurance framing to README, release notes, and the
   portable skill.
@@ -148,9 +191,9 @@ contract references validate; deterministic output remains stable.
 
 ## 5. Work breakdown
 
-Tasks will be created in `tasks-v1.1.md` after the decisions in §6 are accepted.
-Each task must name its schema impact, compiler/linter impact, and verification
-command.
+Executed via [`tasks-v1.1.md`](tasks-v1.1.md). Each task names its schema,
+compiler/linter, or docs impact and its verification command. Phase 3 and Phase 4
+tasks will be added after their decisions are accepted.
 
 ## 6. Decisions required before implementation
 
@@ -163,6 +206,9 @@ command.
 | D5 | Interop direction | export only vs import/export vs bidirectional | contract surface |
 | D6 | Contract fields | OpenAPI/AsyncAPI references in the sidecar vs external links only | schema |
 | D7 | Positioning | apply the architecture-assurance framing in v1.1 messaging | docs/skill |
+| D8 | Theme model | separate `d4.theme.yaml` referenced by config vs inline theme block; which tokens are themeable vs normative | compiler/linter/spec/goldens |
+| D9 | Documentation root | default `docs/` vs `.d4-docs/`; scaffold-time setting vs render-output base; migration | initializer/compiler/config |
+| D10 | Zensical support | guidance + template only vs generated nav/site adapter; pinned image version | docs/CI/template |
 
 ## 7. Gate and sequencing
 
@@ -172,7 +218,9 @@ command.
   candidate and write migration notes first.
 - Phase 3 can run in parallel with Phase 1 once D4 is accepted.
 - Phase 4 starts after Phase 2 if the model changes affect the mapping.
-- Phase 5 runs after the implementation phases pass their gates.
+- Phase 5 can start after D8–D10 are accepted; the theme and docs-folder work
+  depends on the Phase 1 config loader.
+- Phase 6 runs after the implementation phases pass their gates.
 
 ## 8. Risks
 
@@ -182,6 +230,9 @@ command.
 | Cross-sidecar IDs create migration churn | H | H | Write the migration and compatibility note before implementation; consider a compatibility mode |
 | Discovery produces false architectural claims | H | H | Treat discovery as evidence for review, not authority; keep human approval |
 | Interop round-trip loses traceability | M | M | Use the reference example as a round-trip fixture; assert ID preservation |
+| A custom theme hides cross-boundary, async, or lifecycle semantics | M | H | Define semantic invariants; linter checks required contrast/modifiers; default theme goldens |
+| `docs_dir` migration breaks existing links or render paths | M | H | Default to `docs/`; make `.d4-docs/` opt-in; migration guide and link check |
+| Zensical version or config drift | M | M | Pin `zensical/zensical:0.1.6`; build in CI; keep the template versioned with D4 |
 | v1.1 scope delays adoption feedback | M | M | Ship Phase 1 first; keep each phase independently useful |
 | Positioning outruns the evidence | M | M | Apply messaging after the v1.1 evidence, not before |
 

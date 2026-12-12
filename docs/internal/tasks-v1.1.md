@@ -13,7 +13,12 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
-| **Total** | **16** | **9** |
+| 5 — Presentation and publishing | 8 | 0 |
+| 6 — Positioning and release | 2 | 0 |
+| **Total (listed)** | **26** | **9** |
+
+Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
+accepted.
 
 ---
 
@@ -186,6 +191,121 @@
   - [ ] Add Draw.io, PlantUML, or Markdown only if the Mermaid system map proves
         useful.
   - [ ] Each added format has deterministic goldens.
+
+---
+
+## Phase 5 — Presentation and publishing
+
+### T-5.1 — Theme token model and default theme
+
+- **Status:** todo
+- **Depends on:** DEC-D4-026
+- **Acceptance:**
+  - [ ] Default theme tokens reproduce the current spec §4.1 palette, anatomy,
+        edge styles, and status modifiers.
+  - [ ] Themeable tokens are separated from semantic invariants.
+  - [ ] Unknown theme tokens fail validation.
+  - [ ] A theme reference is valid against a JSON Schema or documented schema.
+
+### T-5.2 — Theme loader and config integration
+
+- **Status:** todo
+- **Depends on:** T-5.1
+- **Acceptance:**
+  - [ ] `tools/d4_theme.py` loads `d4.theme.yaml`, applies `extends: default`,
+        and resolves overrides deterministically.
+  - [ ] `d4.config.yaml` supports `theme: ./themes/acme.yaml`.
+  - [ ] CLI `--theme` can override the config for one run.
+  - [ ] Missing/invalid theme files exit with an actionable error.
+
+### T-5.3 — Apply themes to every adapter
+
+- **Status:** todo
+- **Depends on:** T-5.2
+- **Acceptance:**
+  - [ ] Mermaid, Draw.io, PlantUML, Structurizr, and Markdown consume the
+        resolved theme.
+  - [ ] Unsupported tokens degrade explicitly, not silently.
+  - [ ] The default theme leaves existing goldens byte-identical.
+  - [ ] A custom theme changes colors/fonts without changing IDs or topology.
+
+### T-5.4 — Theme provenance and linter drift
+
+- **Status:** todo
+- **Depends on:** T-5.2
+- **Acceptance:**
+  - [ ] Provenance includes `theme-name` and `theme-sha256`.
+  - [ ] The linter recomputes the theme hash and reports a stale artifact when
+        the theme changes.
+  - [ ] Semantic invariant checks cover cross-boundary, async, planned, and
+        deprecated styling.
+
+### T-5.5 — Theme tests and fixture
+
+- **Status:** todo
+- **Depends on:** T-5.3, T-5.4
+- **Acceptance:**
+  - [ ] A custom-theme fixture exercises every visual class.
+  - [ ] Goldens cover at least Mermaid, Draw.io, and PlantUML custom themes.
+  - [ ] A broken theme (low contrast or missing invariant) fails with a clear
+        diagnostic.
+
+### T-5.6 — Configurable documentation root
+
+- **Status:** todo
+- **Depends on:** T-5.2
+- **Acceptance:**
+  - [ ] `d4.config.yaml` supports `docs_dir` (default `docs/`).
+  - [ ] `d4_init.py` can scaffold into `.d4-docs/` without breaking existing
+        projects.
+  - [ ] Render-target output resolution and generated links are documented and
+        tested.
+  - [ ] Migration from `docs/` to `.d4-docs/` is opt-in.
+
+### T-5.7 — Zensical publishing guide and template
+
+- **Status:** todo
+- **Depends on:** T-5.6
+- **Acceptance:**
+  - [ ] `docs/publishing.md` documents a minimal `zensical.toml` with
+        `docs_dir`, `nav`, Mermaid fences, and link validation.
+  - [ ] `templates/publishing/zensical.toml` is versioned and pinned to
+        `zensical/zensical:0.1.6`.
+  - [ ] The guide covers local build, CI build, and static-site publishing.
+  - [ ] Generated Markdown pages and the architecture index build without
+        link errors.
+
+### T-5.8 — Navigation helper and CI docs build
+
+- **Status:** todo
+- **Depends on:** T-5.7
+- **Acceptance:**
+  - [ ] A helper derives or validates the Zensical `nav` entries from the
+        sidecar render targets.
+  - [ ] CI builds the docs site and fails on broken links.
+  - [ ] The build is reproducible with the pinned image.
+
+---
+
+## Phase 6 — Positioning and release
+
+### T-6.1 — Apply architecture-assurance messaging
+
+- **Status:** todo
+- **Depends on:** Phase 5
+- **Acceptance:**
+  - [ ] README, release notes, and the portable skill use the agreed framing
+        without overclaiming v1.1 evidence.
+  - [ ] The v1.0 documentation-first explanation remains available.
+
+### T-6.2 — Release `v1.1.0`
+
+- **Status:** todo
+- **Depends on:** all v1.1 phases
+- **Acceptance:**
+  - [ ] Changelog, version strings, and schema/registry/theme versions agree.
+  - [ ] `./scripts/check.sh` and the docs-site build pass.
+  - [ ] Tag and GitHub Release published; fresh clone passes the gate.
 
 ---
 
