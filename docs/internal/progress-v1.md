@@ -6,6 +6,33 @@
 
 ---
 
+## 2026-12-12 — v1.2 Phase 1: system-scoped identity and annotations (agent)
+
+**Status after session:** Phase 1 complete; Phase 2 next
+
+### Completed
+
+- [x] EXT/PER identity is `(system.id, ID)` in the linter registry.
+- [x] Qualified annotations (`SYS-ID/EXT-ID`, `SYS-ID/REL-ID`) are accepted.
+- [x] Short annotations resolve through the sidecar root mapping; ambiguous
+      shared-root annotations fail with `D4-L054`.
+- [x] Test names resolve through each sidecar's test root.
+- [x] Doctor accepts qualified annotations.
+- [x] Two-system fixture and upgrading guidance added.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_v12_identity.py -q` → `4 passed`.
+- Single-system linter fixtures remain green.
+
+### Next Session
+
+1. T-2.1: system-map command and Mermaid output.
+2. T-2.3: `--system-map` linter validation.
+3. T-2.4: cross-system boundary audit.
+
+---
+
 ## 2026-12-12 — v1.2 plan and first decisions (agent)
 
 **Status after session:** v1.2 plan/tasks drafted; Phase 1 decisions accepted

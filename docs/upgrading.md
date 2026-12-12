@@ -63,6 +63,20 @@ The linter auto-discovers the file next to the sidecar, or accepts
 [the linter contract](linter.md#31-v11-configuration) and
 [diagram themes](theming.md).
 
+## Multi-system annotations (v1.2)
+
+When linting more than one system, `EXT-*` and `PER-*` IDs are scoped to their
+system. The same external name can appear in both systems.
+
+- Map each sidecar's roots in `d4.config.yaml` so short annotations resolve in
+  the right system.
+- If roots are shared, qualify ambiguous annotations:
+  `@arch-id: SYS-PAY/EXT-STRIPE`, `@arch-rel: SYS-PAY/REL-API-LEDGER-01`.
+- Test names resolve through the mapped `--tests` root.
+- An ambiguous short annotation is `D4-L054`; add the system prefix.
+
+Single-system projects need no changes.
+
 ## Recommended workflow
 
 ```bash

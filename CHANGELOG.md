@@ -4,6 +4,19 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Qualified annotations (`SYS-ID/EXT-ID`, `SYS-ID/REL-ID`) and `D4-L054` for
+  ambiguous short annotations.
+- Per-sidecar root-to-system mapping for annotations and test names.
+
+### Changed
+
+- `EXT-*`/`PER-*` identity is `(system.id, ID)`; the same external or person
+  name may appear in different systems.
+
 ## [1.1.0] — 2026-12-12
 
 **Status:** released. Tag `v1.1.0`.

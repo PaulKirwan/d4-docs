@@ -1,7 +1,7 @@
 # Plan: D4 v1.2 — Multi-Repository Visualization and Interop
 
 **Plan ID:** PLAN-D4-003
-**Status:** draft — Phase 1 decisions accepted, implementation not started
+**Status:** in-progress — Phase 1 implemented; Phase 2 next
 **Author:** Architecture
 **Date:** 2026-12-12
 **Parent:** [`plan-v1.1.md`](plan-v1.1.md) · [v1.1.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.1.0)
@@ -66,6 +66,9 @@ ambiguous; roots are not associated with sidecars.
   doctor.
 - Add a two-system fixture with shared `EXT-*` names and qualified/unqualified
   annotations.
+
+**Status:** implemented. `tests/test_v12_identity.py` covers shared EXT/REL IDs,
+qualified annotations, ambiguity, and per-sidecar test roots.
 
 **Verification:** v1.0/v1.1 single-system models remain valid; multi-system
 fixtures resolve; ambiguity fails; no schema bump.

@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-003 (v1.2)
 
-**Status:** draft
+**Status:** in-progress
 **Last updated:** 2026-12-12
 **Plan:** [`plan-v1.2.md`](plan-v1.2.md)
 **Decisions:** DEC-D4-033, DEC-D4-034, DEC-D4-035
@@ -10,11 +10,11 @@
 
 | Phase | Tasks | Done |
 | :--- | ---: | ---: |
-| 1 — System-scoped entities and annotations | 4 | 0 |
+| 1 — System-scoped entities and annotations | 4 | 4 |
 | 2 — System map and cross-system audit | 5 | 0 |
 | 3 — Interop and contracts | 0 | 0 |
 | 4 — Release v1.2 | 2 | 0 |
-| **Total (listed)** | **11** | **0** |
+| **Total (listed)** | **11** | **4** |
 
 Phase 3 tasks will be added after D5/D6 are accepted.
 
@@ -24,46 +24,46 @@ Phase 3 tasks will be added after D5/D6 are accepted.
 
 ### T-1.1 — EXT/PER system identity
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** DEC-D4-033
 - **Acceptance:**
-  - [ ] Node identity for EXT/PER is `(system.id, ID)`.
-  - [ ] Duplicate EXT/PER within one system still fails.
-  - [ ] Cross-system reuse of the same EXT/PER ID passes.
-  - [ ] Single-system models and diagrams are unchanged.
-  - [ ] Registry and linter tests cover both cases.
+  - [x] Node identity for EXT/PER is `(system.id, ID)`.
+  - [x] Duplicate EXT/PER within one system still fails.
+  - [x] Cross-system reuse of the same EXT/PER ID passes.
+  - [x] Single-system models and diagrams are unchanged.
+  - [x] Registry and linter tests cover both cases.
 
 ### T-1.2 — Qualified annotations and ambiguity
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-1.1, DEC-D4-034
 - **Acceptance:**
-  - [ ] `@arch-id: SYS-ID/ID` and `@arch-rel: SYS-ID/REL-ID` are accepted.
-  - [ ] Short annotations remain valid when exactly one system owns the ID.
-  - [ ] Ambiguous short annotations fail with `D4-L054`.
-  - [ ] IaC tags accept the qualified form.
-  - [ ] Scanner/ghost/orphan tests cover both forms.
+  - [x] `@arch-id: SYS-ID/ID` and `@arch-rel: SYS-ID/REL-ID` are accepted.
+  - [x] Short annotations remain valid when exactly one system owns the ID.
+  - [x] Ambiguous short annotations fail with `D4-L054`.
+  - [x] IaC tags accept the qualified form.
+  - [x] Scanner/ghost/orphan tests cover both forms.
 
 ### T-1.3 — Root-to-sidecar mapping
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-1.2
 - **Acceptance:**
-  - [ ] `d4.config.yaml` sidecar `src`/`tests`/`iac` roots are scanned per
+  - [x] `d4.config.yaml` sidecar `src`/`tests`/`iac` roots are scanned per
         system.
-  - [ ] Test names resolve through the mapped test root.
-  - [ ] Shared roots fall back to registry ownership and report ambiguity.
-  - [ ] CLI roots override config roots for all sidecars.
+  - [x] Test names resolve through the mapped test root.
+  - [x] Shared roots fall back to registry ownership and report ambiguity.
+  - [x] CLI roots override config roots for all sidecars.
 
 ### T-1.4 — Multi-system fixture and migration notes
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-1.2, T-1.3
 - **Acceptance:**
-  - [ ] A two-system fixture shares at least one EXT/PER name.
-  - [ ] Qualified and short annotations are both covered.
-  - [ ] Single-system v1.0/v1.1 fixtures still pass.
-  - [ ] Upgrade guidance explains when qualification is required.
+  - [x] A two-system fixture shares at least one EXT/PER name.
+  - [x] Qualified and short annotations are both covered.
+  - [x] Single-system v1.0/v1.1 fixtures still pass.
+  - [x] Upgrade guidance explains when qualification is required.
 
 ---
 

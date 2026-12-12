@@ -156,8 +156,9 @@ Rules:
   qualified as `SYS-ID/REL-ID`.
 - A cross-system target is a fully qualified `SYS-*.CNT-*` or `SYS-*.CNT-*.CMP-*`
   node in another registered system. It resolves in that system's sidecar.
-- `EXT-*` and `PER-*` remain local/external names and are not registry lookups in
-  v1.1 Phase 2a.
+- `EXT-*` and `PER-*` identity is `(system.id, ID)` in registry runs (v1.2).
+  The same short external or person name MAY appear in different systems; within
+  one system it remains unique. They are not cross-system relationship targets.
 - Existing per-sidecar diagrams do not include cross-system edges; those belong
   to the registry-level system map.
 
@@ -229,6 +230,7 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Draw.io cell has a missing parent | `D4-L051` | error |
 | Duplicate Draw.io cell ID | `D4-L052` | error |
 | Artifact theme provenance missing or mismatched | `D4-L053` | error |
+| Short annotation is ambiguous across systems | `D4-L054` | error |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -254,13 +256,19 @@ Escalation flags: `--strict-tickets` makes `D4-L010` fatal;
 
 | Format | Pattern | Roots |
 | :--- | :--- | :--- |
-| Canonical node | `@arch-id:\s*<ID>` | `--src`, `--tests`, `--iac` |
-| Canonical relationship | `@arch-rel:\s*<REL-ID>` | `--src`, `--tests`, `--iac` |
-| IaC tag | `ArchID\s*=\s*"<ID>"` or `arch_id\s*=\s*"<ID>"` | `--iac` |
+| Canonical node | `@arch-id:\s*(SYS-ID/)?<ID>` | `--src`, `--tests`, `--iac` |
+| Canonical relationship | `@arch-rel:\s*(SYS-ID/)?<REL-ID>` | `--src`, `--tests`, `--iac` |
+| IaC tag | `ArchID\s*=\s*"(SYS-ID/)?<ID>"` or `arch_id\s*=\s*"(SYS-ID/)?<ID>"` | `--iac` |
 | Test name | `Test_REL_<SRC>_<TGT>_<NN>_...` | `--tests` |
 
 The test-name convention normalizes hyphens to underscores:
 `REL-API-STRIPE-01` → `Test_REL_API_STRIPE_01_...`.
+
+Qualified annotations (`SYS-PAY/EXT-STRIPE`, `SYS-PAY/REL-API-LEDGER-01`)
+resolve in the named system. Short annotations resolve in the sidecar mapped to
+the source/test/IaC root; if the root is shared and the ID exists in multiple
+systems, the linter reports `D4-L054` and asks for the qualified form.
+Test names resolve through the `--tests` root of the mapped sidecar.
 
 The scanner skips binaries, `.git`, `node_modules`, `vendor`, `dist`, `build`,
 and paths matched by `.gitignore`. It reads text as UTF-8 with replacement; an
@@ -276,9 +284,11 @@ unreadable file is a warning, not a silent skip.
 | Ghost relationship | `D4-L014` | `@arch-rel` ID is not declared in any sidecar |
 | Missing ticket ref | `D4-L010` | Active entity has empty `plan_refs` (advisory) |
 
-`EXT-*` and `PER-*` are **known IDs**. An `@arch-id: EXT-STRIPE` annotation is not
-a ghost. An `@arch-id` for a `SYS-*` root (no dot in the ID) is allowed but not
-required; any other undeclared `SYS-*`-prefixed annotation is a ghost.
+A short `EXT-*` or `PER-*` annotation keeps the v1.0 known-ID rule when the
+local model does not declare it. A qualified `SYS-ID/EXT-*` or `SYS-ID/PER-*`
+MUST resolve in that system. An `@arch-id` for a `SYS-*` root (no dot in the ID)
+is allowed but not required; any other undeclared `SYS-*`-prefixed annotation is
+a ghost.
 
 ## 7. Diagram validation
 
@@ -405,6 +415,8 @@ CI must run the linter on:
   rejection (v1.1).
 - Theme selection from config/CLI, invalid theme diagnostics, and theme drift
   (v1.1).
+- System-scoped EXT/PER identity, qualified annotations, ambiguous short
+  annotations (`D4-L054`), and per-sidecar root mapping (v1.2).
 
 ## 12. Relationship to the pre-v1.0 script
 

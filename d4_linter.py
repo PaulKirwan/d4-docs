@@ -19,6 +19,8 @@ and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 - D4-L050 Draw.io edge endpoint references a missing cell (error)
 - D4-L051 Draw.io cell has a missing parent (error)
 - D4-L052 duplicate Draw.io cell ID (error)
+- D4-L053 artifact theme provenance missing or mismatched (error)
+- D4-L054 short annotation is ambiguous across systems (error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
@@ -92,9 +94,9 @@ DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", "__pycache__"}
 
-NODE_ANN_RE = re.compile(r"@arch-id:\s*([A-Za-z0-9.\-]+)")
-REL_ANN_RE = re.compile(r"@arch-rel:\s*([A-Za-z0-9\-]+)")
-IAC_NODE_RE = re.compile(r"\b(?:ArchID|arch_id)\s*=\s*\"([A-Za-z0-9.\-]+)\"")
+NODE_ANN_RE = re.compile(r"@arch-id:\s*([A-Za-z0-9.\-/]+)")
+REL_ANN_RE = re.compile(r"@arch-rel:\s*([A-Za-z0-9\-/]+)")
+IAC_NODE_RE = re.compile(r"\b(?:ArchID|arch_id)\s*=\s*\"([A-Za-z0-9.\-/]+)\"")
 
 NODE_ID_RE = re.compile(r"\[((?:SYS|EXT|PER)-[A-Za-z0-9.\-]+)\]")
 REL_ID_RE = re.compile(r"\[(REL-[A-Za-z0-9\-]+(?:\s*,\s*REL-[A-Za-z0-9\-]+)*)\]")
@@ -252,6 +254,51 @@ def test_name_prefix(rel_id: str) -> str:
     return "Test_" + rel_id.replace("-", "_")
 
 
+def scan_test_names(test_roots: List[str],
+                    declared_rels: Set[str]) -> Dict[str, str]:
+    """Relationship ID -> test path from Test_REL_* names."""
+    found: Dict[str, str] = {}
+    if not test_roots:
+        return found
+    blobs = [(p, read_text(p)) for p in walk_files(test_roots)
+             if not is_documentation(p)]
+    for rel_id in declared_rels:
+        prefix = test_name_prefix(rel_id)
+        for path, text in blobs:
+            if text is not None and prefix in text:
+                found.setdefault(rel_id, path)
+                break
+    return found
+
+
+def split_qualified(value: str) -> Tuple[Optional[str], str]:
+    """Split `SYS-ID/ID` into (SYS-ID, ID); short IDs have system None."""
+    if "/" in value:
+        system, local = value.split("/", 1)
+        if system.startswith("SYS-") and local:
+            return system, local
+    return None, value
+
+
+def owner_for_path(path: str,
+                   root_owner: Dict[str, Set[str]]) -> Optional[str]:
+    """Return the unique system owning the longest matching root, if any."""
+    normalized = os.path.normpath(os.path.abspath(path))
+    matches: List[Tuple[int, Set[str]]] = []
+    for root, systems in root_owner.items():
+        norm_root = os.path.normpath(os.path.abspath(root))
+        if normalized == norm_root or normalized.startswith(norm_root + os.sep):
+            matches.append((len(norm_root), systems))
+    if not matches:
+        return None
+    longest = max(length for length, _ in matches)
+    systems: Set[str] = set()
+    for length, owners in matches:
+        if length == longest:
+            systems.update(owners)
+    return next(iter(systems)) if len(systems) == 1 else None
+
+
 # --------------------------------------------------------- diagram parsing
 
 
@@ -383,6 +430,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ConfigError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    cli_src = list(args.src)
+    cli_tests = list(args.tests)
+    cli_iac = list(args.iac)
     if config is not None:
         args.src = resolve_roots(args.src, config, "src", arch_paths)
         args.tests = resolve_roots(args.tests, config, "tests", arch_paths)
@@ -488,7 +538,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     for path, model in sidecars:
         system_id = model.get("system", {}).get("id", "")
         for eid, kind in collect_ids(model):
-            key = f"{system_id}/{eid}" if kind == "REL" else eid
+            key = (f"{system_id}/{eid}"
+                   if kind in ("REL", "EXT", "PER") else eid)
             if key in id_registry and id_registry[key][0] != path:
                 add(DIAG_CODES["lint_dup"], "error",
                     f"{kind} id {key!r} is declared in both "
@@ -529,18 +580,42 @@ def main(argv: Optional[List[str]] = None) -> int:
     if any(d["severity"] == "error" for d in diagnostics):
         return fatal_exit()
 
-    # 7. scan annotations
+    # 7. annotations and per-system resolution
     declared_nodes: Set[str] = set()
+    declared_nodes_by_system: Dict[str, Set[str]] = {}
     declared_rels: Set[str] = set()
+    declared_rels_by_system: Dict[str, Set[str]] = {}
+    node_owners: Dict[str, Set[str]] = {}
     rel_owners: Dict[str, Set[str]] = {}
-    for _, model in sidecars:
+    path_to_system: Dict[str, str] = {}
+    sidecar_roots: Dict[str, Dict[str, List[str]]] = {}
+    root_owner: Dict[str, Set[str]] = {}
+
+    for path, model in sidecars:
         system_id = model.get("system", {}).get("id", "")
-        for eid, kind in collect_ids(model):
-            if kind != "REL":
-                declared_nodes.add(eid)
-        for rel in model.get("system", {}).get("relationships", []) or []:
-            declared_rels.add(rel["id"])
-            rel_owners.setdefault(rel["id"], set()).add(system_id)
+        path_to_system[path] = system_id
+        nodes = {eid for eid, kind in collect_ids(model) if kind != "REL"}
+        rels = {rel["id"]
+                for rel in model.get("system", {}).get("relationships", []) or []}
+        declared_nodes.update(nodes)
+        declared_nodes_by_system[system_id] = nodes
+        declared_rels.update(rels)
+        declared_rels_by_system[system_id] = rels
+        for eid in nodes:
+            node_owners.setdefault(eid, set()).add(system_id)
+        for rel_id in rels:
+            rel_owners.setdefault(rel_id, set()).add(system_id)
+        roots = {
+            "src": cli_src or (config.roots_for(path, "src") if config else []),
+            "tests": cli_tests or (config.roots_for(path, "tests") if config else []),
+            "iac": cli_iac or (config.roots_for(path, "iac") if config else []),
+        }
+        sidecar_roots[path] = roots
+        for category in ("src", "iac"):
+            for root in roots[category]:
+                key = os.path.normpath(os.path.abspath(root))
+                root_owner.setdefault(key, set()).add(system_id)
+
     for rel_id, owners in sorted(rel_owners.items()):
         if len(owners) > 1:
             add("D4-L049", "warning",
@@ -548,40 +623,111 @@ def main(argv: Optional[List[str]] = None) -> int:
                 f"({', '.join(sorted(owners))}); use a qualified annotation",
                 "", rel_id)
 
-    annotated_nodes = scan_annotations(args.src, args.iac)
-    annotated_rels = scan_rel_annotations(args.src, args.tests, declared_rels)
+    all_src = list(dict.fromkeys(
+        root for roots in sidecar_roots.values() for root in roots["src"]
+    ))
+    all_iac = list(dict.fromkeys(
+        root for roots in sidecar_roots.values() for root in roots["iac"]
+    ))
+    raw_nodes = scan_annotations(all_src, all_iac)
+    raw_rels = scan_rel_annotations(all_src, [], declared_rels)
+
+    annotated_nodes: Dict[str, Set[str]] = {
+        system_id: set() for system_id in declared_nodes_by_system
+    }
+    annotated_rels: Dict[str, Set[str]] = {
+        system_id: set() for system_id in declared_rels_by_system
+    }
+
+    for raw, source in sorted(raw_nodes.items()):
+        system, local = split_qualified(raw)
+        if system is not None:
+            if system not in declared_nodes_by_system:
+                add(DIAG_CODES["lint_ghost_node"], "error",
+                    f"@arch-id {raw!r} references unknown system {system!r}",
+                    source, raw)
+            elif local not in declared_nodes_by_system[system]:
+                add(DIAG_CODES["lint_ghost_node"], "error",
+                    f"@arch-id {raw!r} is not declared in {system}",
+                    source, raw)
+            else:
+                annotated_nodes[system].add(local)
+            continue
+        preferred = owner_for_path(source, root_owner)
+        owners = node_owners.get(raw, set())
+        if preferred and raw in declared_nodes_by_system.get(preferred, set()):
+            annotated_nodes[preferred].add(raw)
+        elif not owners:
+            # Keep the v1.0 rule for short EXT/PER annotations: they are known
+            # IDs even when the local model does not declare them.
+            if raw.startswith(("EXT-", "PER-")):
+                continue
+            if raw.startswith("SYS-") and "." not in raw:
+                continue
+            add(DIAG_CODES["lint_ghost_node"], "error",
+                f"@arch-id {raw!r} is not declared in any sidecar",
+                source, raw)
+        elif len(owners) == 1:
+            annotated_nodes[next(iter(owners))].add(raw)
+        else:
+            add("D4-L054", "error",
+                f"annotation {raw!r} is ambiguous across systems "
+                f"{', '.join(sorted(owners))}; use SYS-ID/{raw}",
+                source, raw)
+            for owner in owners:
+                annotated_nodes[owner].add(raw)
+
+    for raw, source in sorted(raw_rels.items()):
+        system, local = split_qualified(raw)
+        if system is not None:
+            if local not in declared_rels_by_system.get(system, set()):
+                add(DIAG_CODES["lint_ghost_rel"], "error",
+                    f"@arch-rel {raw!r} is not declared in {system}", source, raw)
+            else:
+                annotated_rels[system].add(local)
+            continue
+        preferred = owner_for_path(source, root_owner)
+        owners = rel_owners.get(raw, set())
+        if preferred and raw in declared_rels_by_system.get(preferred, set()):
+            annotated_rels[preferred].add(raw)
+        elif not owners:
+            add(DIAG_CODES["lint_ghost_rel"], "error",
+                f"@arch-rel {raw!r} is not declared in any sidecar", source, raw)
+        elif len(owners) == 1:
+            annotated_rels[next(iter(owners))].add(raw)
+        else:
+            add("D4-L054", "error",
+                f"annotation {raw!r} is ambiguous across systems "
+                f"{', '.join(sorted(owners))}; use SYS-ID/{raw}",
+                source, raw)
+            for owner in owners:
+                annotated_rels[owner].add(raw)
+
+    # Test names belong to the sidecar whose test root contains them.
+    for path, _model in sidecars:
+        system_id = path_to_system[path]
+        found = scan_test_names(
+            sidecar_roots[path]["tests"], declared_rels_by_system[system_id]
+        )
+        for rel_id in found:
+            annotated_rels[system_id].add(rel_id)
 
     # 8. orphan/ghost and status checks
     for path, model in sidecars:
+        system_id = path_to_system[path]
         sys_model = model.get("system", {})
         for cnt in sys_model.get("containers", []) or []:
-            orphan_check(cnt, path, annotated_nodes, annotated_rels, add,
-                         args, test_roots=args.tests)
+            orphan_check(cnt, path, annotated_nodes[system_id],
+                         annotated_rels[system_id], add, args,
+                         test_roots=sidecar_roots[path]["tests"])
             for cmp_ in cnt.get("components", []) or []:
-                orphan_check(cmp_, path, annotated_nodes, annotated_rels, add,
-                             args, test_roots=args.tests)
+                orphan_check(cmp_, path, annotated_nodes[system_id],
+                             annotated_rels[system_id], add, args,
+                             test_roots=sidecar_roots[path]["tests"])
         for rel in sys_model.get("relationships", []) or []:
-            orphan_check(rel, path, annotated_nodes, annotated_rels, add,
-                         args, test_roots=args.tests)
-
-    for annotated_id in sorted(annotated_nodes):
-        if annotated_id in declared_nodes:
-            continue
-        # EXT-*/PER-* are known IDs; a SYS-* root is allowed but not required.
-        # Any other SYS-prefixed id (containers/components) is a ghost.
-        if annotated_id.startswith(("EXT-", "PER-")):
-            continue
-        if annotated_id.startswith("SYS-") and "." not in annotated_id:
-            continue
-        add(DIAG_CODES["lint_ghost_node"], "error",
-            f"@arch-id {annotated_id!r} is not declared in any sidecar",
-            annotated_nodes.get(annotated_id, id_registry.get(annotated_id, ("",))[0]),
-            annotated_id)
-    for annotated_id in sorted(annotated_rels):
-        if annotated_id not in declared_rels:
-            add(DIAG_CODES["lint_ghost_rel"], "error",
-                f"@arch-rel {annotated_id!r} is not declared in any sidecar", "",
-                annotated_id)
+            orphan_check(rel, path, annotated_nodes[system_id],
+                         annotated_rels[system_id], add, args,
+                         test_roots=sidecar_roots[path]["tests"])
 
     # 9-10. diagram validation + provenance drift per declared render target
     for path, model in sidecars:
