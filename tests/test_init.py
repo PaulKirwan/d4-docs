@@ -36,6 +36,8 @@ def test_init_scaffolds_a_working_project(tmp_path: Path) -> None:
         "scripts/check-determinism.py",
         "scripts/check-structurizr.sh",
         ".agents/skills/d4/SKILL.md",
+        ".agents/rules/d4.md",
+        ".cursor/rules/d4.mdc",
         ".opencode/skills/d4/SKILL.md",
         ".claude/skills/d4/SKILL.md",
         "templates/documents/README.md",
@@ -43,6 +45,8 @@ def test_init_scaffolds_a_working_project(tmp_path: Path) -> None:
         ".github/workflows/d4.yml",
     ]:
         assert (target / relative).exists(), relative
+
+    assert not (target / ".windsurf" / "rules" / "d4.md").exists()
 
     help_result = subprocess.run(
         [sys.executable, "tools/d4_compile.py", "--help"],
@@ -69,6 +73,33 @@ def test_init_preserves_existing_files_without_force(tmp_path: Path) -> None:
     assert marker.read_text(encoding="utf-8") != "do-not-overwrite\n"
 
 
+def test_all_harnesses_installs_optional_rules(tmp_path: Path) -> None:
+    target = tmp_path / "project"
+    result = run_init("--target", str(target), "--all-harnesses")
+    assert result.returncode == 0, result.stderr
+
+    for relative in [
+        ".windsurf/rules/d4.md",
+        ".clinerules/d4.md",
+        ".roo/rules/d4.md",
+        ".continue/rules/d4.md",
+        ".junie/guidelines.md",
+        ".amazonq/rules/d4.md",
+        ".kilocode/rules/d4.md",
+    ]:
+        assert (target / relative).exists(), relative
+
+
+def test_no_skill_skips_skill_wrappers(tmp_path: Path) -> None:
+    target = tmp_path / "project"
+    result = run_init("--target", str(target), "--no-skill")
+    assert result.returncode == 0, result.stderr
+
+    assert not (target / "skills" / "d4" / "SKILL.md").exists()
+    assert not (target / ".agents" / "skills" / "d4" / "SKILL.md").exists()
+    assert (target / ".agents" / "rules" / "d4.md").exists()
+
+
 def test_update_refreshes_tooling_but_not_project_files(tmp_path: Path) -> None:
     target = tmp_path / "project"
     assert run_init("--target", str(target)).returncode == 0
@@ -76,12 +107,15 @@ def test_update_refreshes_tooling_but_not_project_files(tmp_path: Path) -> None:
     tool = target / "tools" / "d4_compile.py"
     sidecar = target / "system.arch.yaml"
     agents = target / "AGENTS.md"
+    harness = target / ".agents" / "rules" / "d4.md"
     tool.write_text("stale tooling\n", encoding="utf-8")
     sidecar.write_text("project sidecar\n", encoding="utf-8")
     agents.write_text("project instructions\n", encoding="utf-8")
+    harness.write_text("stale harness\n", encoding="utf-8")
 
     result = run_init("--update", str(target))
     assert result.returncode == 0, result.stderr
     assert tool.read_text(encoding="utf-8") != "stale tooling\n"
     assert sidecar.read_text(encoding="utf-8") == "project sidecar\n"
     assert agents.read_text(encoding="utf-8") == "project instructions\n"
+    assert harness.read_text(encoding="utf-8") != "stale harness\n"

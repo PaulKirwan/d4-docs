@@ -41,9 +41,14 @@ spec wins.
 Implementation history is kept separately and is not required to use D4:
 
 - [Implementation plan](internal/plan-v1.md)
+- [v1.0.0 release-hardening plan](internal/plan-v1.0-hardening.md)
+- [v1.1 plan draft](internal/plan-v1.1.md)
 - [Tasks](internal/tasks-v1.md)
 - [Progress log](internal/progress-v1.md)
 - [Decision log](internal/decisions.md)
+- [Conformance audit](internal/audit-v1.md)
+- [Data-platform pilot evidence](internal/pilot-data-platform.md)
+- [Review inputs (2026-12-12)](internal/2026-12-12/README.md)
 - [Migration notes](internal/migration.md)
 
 ## Agent entry points
@@ -53,12 +58,9 @@ Implementation history is kept separately and is not required to use D4:
 - [GEMINI.md](../GEMINI.md) — Gemini CLI / Antigravity
 - [GitHub Copilot](../.github/copilot-instructions.md)
 - [Cursor](../.cursor/rules/d4.mdc)
-- [Windsurf](../.windsurf/rules/d4.md)
-- [Cline](../.clinerules/d4.md)
-- [Roo Code](../.roo/rules/d4.md)
-- [Continue](../.continue/rules/d4.md)
-- [Junie](../.junie/guidelines.md)
 - [Aider](../CONVENTIONS.md)
+- [Long-tail harness reference copies](../integrations/agent-harnesses/README.md)
+  (Windsurf, Cline, Roo, Continue, Junie, Amazon Q, Kilo Code)
 
 ## Implementation status
 

@@ -1,0 +1,97 @@
+# Changelog
+
+All notable changes to D4 are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-12-12
+
+**Status:** released. Tag `v1.0.0`.
+
+The release gate is defined in
+[`docs/internal/plan-v1.0-hardening.md`](docs/internal/plan-v1.0-hardening.md).
+
+The first stable release of Decomposable Diagram-Driven Documentation (D4). A
+YAML `.arch.yaml` sidecar is the source of truth; diagrams, architecture
+indexes, Markdown pages, and planning tickets are deterministic compiled views.
+
+### Included
+
+- **D4 v1.0 specification** — the normative model, ID taxonomy, lifecycle,
+  zoom levels, visual contract, traceability rules, and enforcement matrix.
+- **JSON Schema** — `schema/d4-arch.schema.json`, draft 2020-12, with schema
+  version policy in [`schema/CHANGELOG.md`](schema/CHANGELOG.md).
+- **Reference compiler** — `tools/d4_compile.py` with Mermaid, Draw.io,
+  PlantUML C4, Structurizr DSL, Markdown page, and architecture-index targets;
+  deterministic provenance headers and ticket mode.
+- **Linter** — `d4_linter.py` with schema validation, global ID registry,
+  status/annotation enforcement, zoom-aware diagram checks, content-hash drift,
+  and boundary audit.
+- **Project initializer** — `tools/d4_init.py` with `--update`,
+  `--all-harnesses`, and `--no-skill`.
+- **Templates** — spec, plan, tasks, evidence, decision, progress, PR, and
+  review templates, plus the project starter.
+- **Agent support** — portable skill at
+  [`skills/d4/SKILL.md`](skills/d4/SKILL.md), root entry points for AGENTS.md,
+  Claude Code, Gemini, Copilot, Cursor, and Aider, and optional harness rules
+  under [`integrations/agent-harnesses/`](integrations/agent-harnesses/README.md).
+- **Reference example** — `examples/payment/` with annotated source, tests, IaC,
+  goldens, tickets, and negative fixtures.
+- **CI gate** — `.github/workflows/d4.yml` and deterministic scripts.
+
+### Supported render targets
+
+| Format | Status | Artifact |
+| :--- | :--- | :--- |
+| Mermaid | Supported | `.mmd` |
+| Draw.io / mxGraph | Supported | uncompressed `.drawio` |
+| PlantUML C4 | Supported | `.puml` |
+| Structurizr DSL | Supported | `.dsl` |
+| Markdown page | Supported | `.md` + embedded Mermaid |
+| Architecture index | Supported | `.md` landing page |
+
+### Getting started
+
+```bash
+python3 tools/d4_init.py --target /path/to/your-project
+```
+
+Then follow the [Getting Started guide](docs/getting-started.md). For an existing
+project, use the [upgrade guide](docs/upgrading.md) and
+`python3 tools/d4_init.py --update /path/to/project`.
+
+### Notable design decisions
+
+- Hierarchical IDs: `SYS-*` → `CNT-*` → `CMP-*`; relationships use
+  container-level abbreviations.
+- Explicit lifecycle: `planned`, `active`, `deprecated`.
+- Cross-sidecar relationships are out of scope in v1.0.
+- Traceability spans the sidecar, source annotations, test names, IaC tags, and
+  generated tickets.
+- Generated artifacts carry `model-sha256` and `sidecar-sha256`; `model-sha256`
+  is the drift authority.
+
+### Upgrade and migration
+
+This is the first stable release. Projects using pre-v1.0 drafts should start
+from the current starter or align their sidecars with the v1.0 schema, then
+recompile and update annotations. See [Upgrading](docs/upgrading.md) and the
+[migration notes](docs/internal/migration.md).
+
+### Known limitations
+
+- Cross-sidecar and cross-repository relationships are not supported; per-sidecar
+  root configuration (`d4.config.yaml`) is deferred to v1.1.
+- Draw.io and PlantUML artifacts are text-golden tested; visual validation is
+  manual. Structurizr DSL is validated with the pinned CLI in the gate.
+- The large-model check uses a synthetic 1,000-component/1,000-relationship
+  fixture; it is not a production benchmark.
+- The pilot evidence covers one real repository
+  ([data-platform](docs/internal/pilot-data-platform.md)); broader adoption
+  evidence is still pending.
+- The conformance audit is a desk and execution audit, not an independent
+  external audit. See [the audit](docs/internal/audit-v1.md).
+
+### Breaking changes
+
+None (first stable release).

@@ -16,7 +16,11 @@ and linter are implemented and covered by `tests/` and
    - [Tooling reference](docs/tooling.md)
 4. Delivery context:
    - [Implementation plan](docs/internal/plan-v1.md)
+   - [v1.0.0 release-hardening plan](docs/internal/plan-v1.0-hardening.md)
+   - [v1.1 plan draft](docs/internal/plan-v1.1.md)
    - [Tasks](docs/internal/tasks-v1.md)
+   - [Conformance audit](docs/internal/audit-v1.md)
+   - [Pilot evidence](docs/internal/pilot-data-platform.md)
    - [Decision log](docs/internal/decisions.md)
    - [Migration notes](docs/internal/migration.md)
 5. For existing projects, use the [upgrade guide](docs/upgrading.md) and
@@ -109,8 +113,8 @@ Individual scripts are documented in [scripts/README.md](scripts/README.md).
 | `CLAUDE.md` | Claude Code entry point |
 | `GEMINI.md` | Gemini CLI / Antigravity entry point |
 | `.github/copilot-instructions.md` | GitHub Copilot repo-wide instructions |
-| `.cursor/rules/`, `.windsurf/rules/`, `.clinerules/`, `.roo/rules/`, `.continue/rules/` | Harness-specific rules |
-| `.agents/rules/` | Antigravity modular rules |
+| `.cursor/rules/` | Cursor project rule |
+| `integrations/agent-harnesses/` | Reference copies of long-tail harness rules installed by `d4_init.py` |
 | `CONVENTIONS.md` | Aider conventions |
 
 ## 6. Definition of done

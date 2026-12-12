@@ -877,6 +877,11 @@ A v1.0 implementation conforms only when:
 - [ ] Structurizr is consistently marked Supported and has a golden fixture;
 - [ ] the catalog entries carry license, pin, and audit metadata.
 
+The current requirement → implementation → test mapping and the remaining
+release gaps are recorded in the
+[v1.0 conformance audit](internal/audit-v1.md). That audit is advisory evidence;
+the normative requirements remain the sections above.
+
 ---
 
 ## 9. Tool Contracts

@@ -23,7 +23,8 @@ The command copies:
 - `system.arch.yaml` starter and `docs/architecture/` scaffold;
 - the D4 compiler, linter, and JSON Schema;
 - the CI workflow;
-- the D4 agent skill;
+- the D4 agent skill and default harness wrappers (use `--all-harnesses` for
+  Windsurf, Cline, Roo, Continue, Junie, Amazon Q, and Kilo Code);
 - the document templates.
 
 Then:
@@ -37,7 +38,8 @@ Then:
 
 Read [Getting Started](docs/getting-started.md) for the full walkthrough.
 For an existing project, use the [upgrade guide](docs/upgrading.md) and
-`tools/d4_init.py --update <target>` to refresh only vendored tooling.
+`tools/d4_init.py --update <target>` to refresh vendored tooling and the default
+harness wrappers.
 
 ## Documentation
 
@@ -50,6 +52,7 @@ For an existing project, use the [upgrade guide](docs/upgrading.md) and
 - [Compiler contract](docs/compiler.md)
 - [Linter contract](docs/linter.md)
 - [Tooling reference](docs/tooling.md)
+- [Changelog](CHANGELOG.md)
 - [Document templates](templates/documents/README.md)
 - [Project starter](templates/project/README.md)
 - [Minimal example](examples/minimal/README.md)
@@ -70,15 +73,20 @@ Harness entry points:
 - [.github/copilot-instructions.md](.github/copilot-instructions.md) — GitHub Copilot
   ([path-specific instructions](.github/instructions/d4.instructions.md))
 - [.cursor/rules/d4.mdc](.cursor/rules/d4.mdc) — Cursor
-- [.windsurf/rules/d4.md](.windsurf/rules/d4.md) — Windsurf
-- [.clinerules/d4.md](.clinerules/d4.md) — Cline
-- [.roo/rules/d4.md](.roo/rules/d4.md) — Roo Code
-- [.continue/rules/d4.md](.continue/rules/d4.md) — Continue
-- [.junie/guidelines.md](.junie/guidelines.md) — JetBrains Junie
-- [.agents/rules/d4.md](.agents/rules/d4.md) — Antigravity modular rule
 - [CONVENTIONS.md](CONVENTIONS.md) — Aider (plus [.aider.conf.yml](.aider.conf.yml))
-- [.amazonq/rules/d4.md](.amazonq/rules/d4.md) — Amazon Q Developer
-- [.kilocode/rules/d4.md](.kilocode/rules/d4.md) — Kilo Code
+
+Long-tail harness rules are reference copies under
+[`integrations/agent-harnesses/`](integrations/agent-harnesses/README.md) and are
+installed into target projects by `d4_init.py`:
+
+- [Windsurf](integrations/agent-harnesses/windsurf/rules/d4.md)
+- [Cline](integrations/agent-harnesses/clinerules/d4.md)
+- [Roo Code](integrations/agent-harnesses/roo/rules/d4.md)
+- [Continue](integrations/agent-harnesses/continue/rules/d4.md)
+- [JetBrains Junie](integrations/agent-harnesses/junie/guidelines.md)
+- [Antigravity modular rule](integrations/agent-harnesses/agents/rules/d4.md)
+- [Amazon Q Developer](integrations/agent-harnesses/amazonq/rules/d4.md)
+- [Kilo Code](integrations/agent-harnesses/kilocode/rules/d4.md)
 
 Project-level skill installs:
 
@@ -95,6 +103,7 @@ Project-level skill installs:
 | `templates/documents/` | Spec, plan, tasks, evidence, decision, PR templates |
 | `templates/project/` | New-project starter copied by `d4_init.py` |
 | `skills/d4/` | Portable D4 agent skill and references |
+| `integrations/agent-harnesses/` | Reference copies of long-tail harness rules |
 | `schema/` | JSON Schema and schema changelog |
 | `tools/` | Compiler, shared model logic, and project initializer |
 | `d4_linter.py` | CI gate / traceability and drift linter |
@@ -112,14 +121,19 @@ python3 -m pip install "pyyaml>=6.0.1,<7" "jsonschema>=4.19,<5" "pytest>=8,<10"
 
 The deterministic scripts are documented in
 [`scripts/README.md`](scripts/README.md): link checking, compile-all,
-determinism, the full gate, and optional Structurizr CLI validation.
+determinism, the full gate, and Structurizr CLI validation.
 
 ## Project history
 
 - [Implementation plan](docs/internal/plan-v1.md)
+- [v1.0.0 release-hardening plan](docs/internal/plan-v1.0-hardening.md)
+- [v1.1 plan draft](docs/internal/plan-v1.1.md)
 - [Tasks](docs/internal/tasks-v1.md)
 - [Progress log](docs/internal/progress-v1.md)
 - [Decision log](docs/internal/decisions.md)
+- [Conformance audit](docs/internal/audit-v1.md)
+- [Data-platform pilot evidence](docs/internal/pilot-data-platform.md)
+- [Review inputs (2026-12-12)](docs/internal/2026-12-12/README.md)
 - [Migration notes](docs/internal/migration.md)
 
 ## License

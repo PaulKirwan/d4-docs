@@ -187,7 +187,9 @@ python3 d4_linter.py \
 ```
 
 `--src` and `--iac` are repeatable. Add one per source/IaC root; for example,
-`--src apps --iac compose --iac deploy`.
+`--src apps --iac compose --iac deploy`. If a root is omitted, every active
+entity implemented there looks unannotated and the linter reports a burst of
+`D4-L011`/`D4-L012` errors. Check the roots before editing annotations.
 
 The scaffolded project vendors `d4_linter.py`, so no package install is required.
 
@@ -201,15 +203,16 @@ Common diagnostics:
 
 ## 8. Add the agent skill
 
-The portable skill lives at [skills/d4/SKILL.md](../skills/d4/SKILL.md). Copy it
-into the target project’s harness location:
+The portable skill lives at [skills/d4/SKILL.md](../skills/d4/SKILL.md). The
+scaffold installs it into the harness locations the major tools expect:
 
 - OpenCode: `.opencode/skills/d4/SKILL.md`
 - Claude Code: `.claude/skills/d4/SKILL.md`
 - Antigravity / AGENTS-compatible: `.agents/skills/d4/SKILL.md`
 
-The scaffold includes the skill in `.agents/skills/d4/` and references it from
-the generated `AGENTS.md`.
+The generated `AGENTS.md` references the installed skill. Use
+`tools/d4_init.py --all-harnesses` to add the optional Windsurf, Cline, Roo,
+Continue, Junie, Amazon Q, and Kilo Code rules.
 
 ## 9. Upgrading later
 

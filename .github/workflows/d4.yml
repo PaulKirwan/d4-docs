@@ -3,7 +3,9 @@ name: d4
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,8 +28,6 @@ jobs:
         run: pip install "pyyaml>=6.0.1,<7" "jsonschema>=4.19,<5" "pytest>=8,<10"
 
       - name: Full deterministic gate
-        env:
-          D4_SKIP_STRUCTURIZR: "1"
         run: ./scripts/check.sh
 
       - name: Lint the positive reference example against the PR diff

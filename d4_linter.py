@@ -42,6 +42,7 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+VERSION = "1.0.0"
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
 
@@ -284,7 +285,7 @@ def extract_ids(text: str) -> Tuple[Set[str], Set[str]]:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="d4_linter.py",
-        description="D4 Traceability & Drift Linter v1.0.0 (CI gate)")
+        description=f"D4 Traceability & Drift Linter v{VERSION} (CI gate)")
     parser.add_argument("--arch", action="append", required=True,
                         help="sidecar path or glob (repeatable)")
     parser.add_argument("--src", action="append", default=[],
@@ -779,7 +780,7 @@ def finish(diagnostics: List[Dict[str, Any]], sidecars: List[str], args,
             "diagnostics": diagnostics,
         }, ensure_ascii=False))
     else:
-        print("=== D4 Traceability & Drift Linter (v1.0.0) ===")
+        print(f"=== D4 Traceability & Drift Linter (v{VERSION}) ===")
         for path in sidecars:
             relevant = [d for d in diagnostics if d.get("path", "") == path]
             print(f"--- {path}")

@@ -1,6 +1,9 @@
 # D4 project upgrade manifest.
 #
 # tooling: safe to refresh with `tools/d4_init.py --update <target>`.
+# harnesses: agent wrappers installed from reference copies; `default: true`
+#            entries install during scaffold and refresh with --update;
+#            optional entries require --all-harnesses.
 # scaffold_once: project-owned after init; never overwritten by --update.
 # repo_internal: D4 repository content; never copied into a project.
 version: "1.0.0"
@@ -16,9 +19,40 @@ tooling:
   - scripts/check-determinism.py
   - scripts/check-structurizr.sh
   - skills/d4
-  - .agents/skills/d4
   - .opencode/skills/d4
   - .claude/skills/d4
+
+harnesses:
+  - source: integrations/agent-harnesses/agents/skills/d4
+    destination: .agents/skills/d4
+    default: true
+  - source: integrations/agent-harnesses/agents/rules/d4.md
+    destination: .agents/rules/d4.md
+    default: true
+  - source: .cursor/rules/d4.mdc
+    destination: .cursor/rules/d4.mdc
+    default: true
+  - source: integrations/agent-harnesses/windsurf/rules/d4.md
+    destination: .windsurf/rules/d4.md
+    default: false
+  - source: integrations/agent-harnesses/clinerules/d4.md
+    destination: .clinerules/d4.md
+    default: false
+  - source: integrations/agent-harnesses/roo/rules/d4.md
+    destination: .roo/rules/d4.md
+    default: false
+  - source: integrations/agent-harnesses/continue/rules/d4.md
+    destination: .continue/rules/d4.md
+    default: false
+  - source: integrations/agent-harnesses/junie/guidelines.md
+    destination: .junie/guidelines.md
+    default: false
+  - source: integrations/agent-harnesses/amazonq/rules/d4.md
+    destination: .amazonq/rules/d4.md
+    default: false
+  - source: integrations/agent-harnesses/kilocode/rules/d4.md
+    destination: .kilocode/rules/d4.md
+    default: false
 
 scaffold_once:
   - system.arch.yaml

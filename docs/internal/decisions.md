@@ -755,3 +755,199 @@ criterion telling teams to replace it with the tracker ID in `plan_refs`.
   handoff.
 - Negative: IDs are hashes rather than sequential human numbers.
 - Follow-ups: optional tracker-pattern validation remains future work.
+
+---
+
+## DEC-D4-022 — Review dispositions and v1.1 priorities
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-001-P6; `docs/internal/2026-12-12/`
+
+### Context
+
+Four review inputs arrived after the v1.0 implementation: a critical evaluation,
+an independent critical review, a repository-structure proposal, and a
+versioning/release proposal. They disagree on direction. The critical evaluation
+warns that D4 is over-engineered and recommends a pilot; the independent review
+recommends expanding into discovery, cross-repository modelling, contracts, and
+tracker integrations. Acting on both at once would expand scope before the
+current implementation is proven.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Adopt every recommendation now | Covers all reviewer concerns | Unbounded scope; no release |
+| 2 | Ignore the reviews until after v1.0.0 | Protects scope | Loses useful evidence and risks repeating known problems |
+| 3 | Triage: prove v1.0.0 first, then prioritize v1.1 from pilot evidence | Bounded release; evidence-driven roadmap | Requires disciplined deferral |
+
+### Decision
+
+Choose option 3.
+
+- **Accept now:** conformance audit, real-world pilot, repository-layout cleanup,
+  SemVer/tagged releases, and release notes that do not overclaim maturity.
+- **Defer to v1.1:** cross-sidecar and multi-repository modelling,
+  `d4.config.yaml`, automated discovery/reconciliation, Structurizr/LikeC4
+  exchange, API/data contracts, tracker adapters, and enterprise registry.
+- **Reject as stated:** the recommendation to treat D4 only as an experiment;
+  the project is shipping a tagged release with evidence. Also reject any
+  simplification that changes the v1.0 model or ID grammar before the pilot
+  evidence is assessed.
+- **Record as stale:** the review claims that the README says the linter is not
+  v1.0-conformant and that the schema/compiler contracts are still evolving.
+  Both are outdated at the 2026-12-12 commit.
+
+The data-platform pilot (`/home/paul/repos/data-platform`, commit `fa363a9`) is
+accepted as the v1.0.0 pilot. It supports 21 containers, 51 components, 135
+relationships, 56 render targets, 52 tickets, and 155 `plan_refs`; compile-all
+reports every artifact fresh and the correct lint invocation reports 0 errors
+and 6 boundary warnings. Invoking the linter with only `--src src --iac iac`
+produces 62 false missing-annotation errors because the project also uses
+`apps/` and `compose/`. That is the leading v1.1 configuration priority.
+
+### Consequences
+
+- Positive: bounded release scope, real pilot evidence, and a defensible v1.1
+  ordering.
+- Negative: reviewers who expected immediate feature expansion must wait for
+  v1.1.
+- Follow-ups: T-6.2/T-6.3 audit; T-6.5 pilot report; T-6.8 v1.1 plan.
+
+---
+
+## DEC-D4-023 — Repository layout and harness distribution
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-001-P6 T-6.4; `templates/d4-manifest.yaml`
+
+### Context
+
+The repository root contains twelve agent-harness entry points. Most are
+duplicated wrappers or long-tail rules that make the root noisy. The proposed
+layout moves the long tail under `integrations/agent-harnesses/` while keeping
+the main entry points discoverable and making `d4_init.py` responsible for
+copying harness files into target projects.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Leave the root as-is | No migration work | Root clutter persists |
+| 2 | Delete the long-tail wrappers | Cleanest root | Loses reference copies and target installs |
+| 3 | Move to `integrations/agent-harnesses/` and install via the manifest | Clean root; preserves support | Manifest and initializer need path mapping |
+
+### Decision
+
+Choose option 3.
+
+Keep at root: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONVENTIONS.md`,
+`.aider.conf.yml`, `.claude/`, `.cursor/`, `.github/`, `.opencode/`, and
+`skills/d4/`.
+
+Move under `integrations/agent-harnesses/`: `.agents/`, `.windsurf/`,
+`.clinerules/`, `.roo/`, `.continue/`, `.junie/`, `.amazonq/`, and
+`.kilocode/`.
+
+`.opencode/` remains at root because OpenCode is the primary development
+harness for this repository; moving it would remove skill auto-discovery from
+the D4 repository itself.
+
+`templates/d4-manifest.yaml` gains source → destination mappings so the
+initializer can copy an integration source to the harness path a target project
+expects. `d4_init.py` supports the mapping, `--no-skill`, and an optional
+`--all-harnesses` flag.
+
+### Consequences
+
+- Positive: clean root, preserved reference copies, and installable harness
+  support.
+- Negative: one more manifest concept and initializer path to test.
+- Follow-ups: T-6.4; update README, docs index, and moved-wrapper links.
+
+---
+
+## DEC-D4-024 — Release and versioning process
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-001-P6 T-6.6/T-6.7; `docs/upgrading.md`
+
+### Context
+
+The repository has no tags or releases, and version strings are scattered
+across the compiler, linter, spec, schema, and manifest. Consumers need a
+stable, version-pinned way to obtain D4 and run `d4_init.py` without tracking
+`main`.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | No tags; consume `main` | Zero process | No reproducibility or upgrade contract |
+| 2 | Long-lived version branches | Supports parallel majors | Branch maintenance overhead |
+| 3 | Tags on `main` plus GitHub Releases, SemVer | Reproducible; simple; standard | Requires release discipline |
+
+### Decision
+
+Choose option 3.
+
+- Use SemVer: major for breaking schema/ID/compiler/linter changes, minor for
+  backward-compatible features, patch for fixes and documentation.
+- Keep the schema `schema_version` aligned with the release major.minor.
+- Tag `v1.0.0` only after the audit and pilot gates pass.
+- Add a root `CHANGELOG.md`; the GitHub Release body mirrors its version
+  section.
+- Run CI on tags.
+- Document that consumers should check out or download a tagged release and run
+  `tools/d4_init.py`, not live on `main`.
+
+### Consequences
+
+- Positive: reproducible releases and a clear upgrade path.
+- Negative: release notes and version checks become release chores.
+- Follow-ups: T-6.6 version-consistency test; T-6.7 tag and release.
+
+---
+
+## DEC-D4-025 — Positioning: architecture assurance framing
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-001-P6 T-6.8; README and release messaging
+
+### Context
+
+The independent review recommends repositioning D4 from a diagram-driven
+documentation system to an architecture assurance framework for AI-assisted
+engineering. The name and v1.0 model remain diagram-driven, and the release has
+not yet produced the evidence needed for stronger assurance claims.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Keep the documentation-first framing | Honest for v1.0 | Undersells the traceability and governance work |
+| 2 | Reposition immediately in README and release notes | Stronger message | Overclaims beyond the audited evidence |
+| 3 | Adopt as a secondary framing now; apply in v1.1 messaging | Honest; sets direction | Requires messaging discipline in the meantime |
+
+### Decision
+
+Choose option 3.
+
+Keep the D4 name and the documentation-first explanation for v1.0.0. Record
+“architecture governance and traceability” as the strategic framing and apply
+it to README, release, and skill messaging in v1.1, after the audit and pilot
+evidence exist. Release notes describe only what the audit proves.
+
+### Consequences
+
+- Positive: strategic direction is recorded without overclaiming v1.0.
+- Negative: the v1.0.0 release will not carry the full repositioning.
+- Follow-ups: T-6.8 positioning decision; v1.1 README and skill updates.

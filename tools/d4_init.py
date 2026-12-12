@@ -56,6 +56,19 @@ def load_manifest() -> dict[str, Any]:
     return data
 
 
+def copy_entry(src: Path, dst: Path, force: bool,
+               label: str) -> tuple[int, int, bool]:
+    """Copy a file or tree. Returns (copied, skipped, changed)."""
+    if src.is_dir():
+        c, s = copy_tree(src, dst, force)
+        return c, s, c > 0
+    if src.is_file():
+        ok, skip = copy_file(src, dst, force)
+        return int(ok), int(skip), ok
+    print(f"WARN missing path: {label}", file=sys.stderr)
+    return 0, 0, False
+
+
 def copy_tooling(target: Path, force: bool, no_skill: bool,
                  verbose: bool = False) -> tuple[int, int]:
     manifest = load_manifest()
@@ -63,23 +76,43 @@ def copy_tooling(target: Path, force: bool, no_skill: bool,
     for relative in manifest.get("tooling", []) or []:
         if no_skill and str(relative).startswith(SKILL_PREFIXES):
             continue
-        src = REPO_ROOT / relative
-        dst = target / relative
-        if src.is_dir():
-            c, s = copy_tree(src, dst, force)
-            copied += c
-            skipped += s
-            changed = c > 0
-        elif src.is_file():
-            ok, skip = copy_file(src, dst, force)
-            copied += int(ok)
-            skipped += int(skip)
-            changed = ok
-        else:
-            print(f"WARN missing tooling path: {relative}", file=sys.stderr)
-            continue
+        c, s, changed = copy_entry(
+            REPO_ROOT / str(relative), target / str(relative), force, str(relative)
+        )
+        copied += c
+        skipped += s
         if verbose:
             print(("UPDATED " if changed else "KEPT    ") + str(relative))
+    return copied, skipped
+
+
+def copy_harnesses(target: Path, force: bool, no_skill: bool,
+                   all_harnesses: bool, verbose: bool = False) -> tuple[int, int]:
+    manifest = load_manifest()
+    copied = skipped = 0
+    for entry in manifest.get("harnesses", []) or []:
+        if not isinstance(entry, dict):
+            print(f"WARN invalid harness entry: {entry!r}", file=sys.stderr)
+            continue
+        source = entry.get("source")
+        destination = entry.get("destination")
+        if not source or not destination:
+            print(f"WARN harness entry needs source and destination: {entry!r}",
+                  file=sys.stderr)
+            continue
+        if not all_harnesses and not entry.get("default", False):
+            continue
+        if no_skill and str(destination).startswith(SKILL_PREFIXES):
+            continue
+        c, s, changed = copy_entry(
+            REPO_ROOT / str(source), target / str(destination), force,
+            str(source),
+        )
+        copied += c
+        skipped += s
+        if verbose:
+            print(("UPDATED " if changed else "KEPT    ") +
+                  f"{destination} <- {source}")
     return copied, skipped
 
 
@@ -114,6 +147,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="do not install or update the D4 agent skill",
     )
+    parser.add_argument(
+        "--all-harnesses",
+        action="store_true",
+        help="also install the optional long-tail agent-harness rules",
+    )
     args = parser.parse_args(argv)
 
     target_value = args.target or args.target_pos or "."
@@ -137,6 +175,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  manifest version: {manifest.get('version', 'unknown')}")
         copied, skipped = copy_tooling(target, force=True,
                                        no_skill=args.no_skill, verbose=True)
+        h_copied, h_skipped = copy_harnesses(
+            target, force=True, no_skill=args.no_skill,
+            all_harnesses=args.all_harnesses, verbose=True,
+        )
+        copied += h_copied
+        skipped += h_skipped
         print(f"  files updated: {copied}")
         if skipped:
             print(f"  files already current: {skipped}")
@@ -165,6 +209,14 @@ def main(argv: list[str] | None = None) -> int:
 
     # Vendored tooling and skill from the manifest.
     c, s = copy_tooling(target, force=args.force, no_skill=args.no_skill)
+    copied += c
+    skipped += s
+
+    # Default harness wrappers; optional long-tail rules with --all-harnesses.
+    c, s = copy_harnesses(
+        target, force=args.force, no_skill=args.no_skill,
+        all_harnesses=args.all_harnesses,
+    )
     copied += c
     skipped += s
 

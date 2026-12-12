@@ -28,9 +28,28 @@ Thanks for contributing to Decomposable Diagram-Driven Documentation (D4).
 ```
 
 This runs syntax checks, local link checks, the test suite, committed-artifact
-freshness, compiler determinism, the positive linter example, and optional
-Structurizr CLI validation. Individual scripts are documented in
+freshness, compiler determinism, the positive linter example, and Structurizr
+CLI validation when Docker is available. Individual scripts are documented in
 [`scripts/README.md`](scripts/README.md).
+
+## Releases
+
+D4 uses tags on `main` and GitHub Releases. The release gate is defined in
+[`docs/internal/plan-v1.0-hardening.md`](docs/internal/plan-v1.0-hardening.md).
+
+1. Ensure the working tree is clean and `tests/test_versions.py` passes.
+2. Run `./scripts/check.sh` with Docker available; do not skip Structurizr.
+3. Update [`CHANGELOG.md`](CHANGELOG.md) with the version, date, and any
+   limitations or migration notes.
+4. Create an annotated tag and push it:
+   `git tag -a v1.0.0 -m "D4 v1.0.0" && git push origin v1.0.0`.
+5. Create the GitHub Release from the tag; use the matching changelog section as
+   the body.
+6. Verify a fresh clone at the tag passes the gate.
+7. Record the tag and release URL in
+   [`docs/internal/progress-v1.md`](docs/internal/progress-v1.md).
+
+The CI workflow runs on `v*` tags, so a failed tag build blocks the release.
 
 ## Pull requests
 

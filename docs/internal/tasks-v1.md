@@ -1,8 +1,8 @@
 # Tasks: PLAN-D4-001
 
 **Status:** in-progress
-**Last updated:** 2026-12-05
-**Plan:** [`plan-v1.md`](plan-v1.md)
+**Last updated:** 2026-12-12
+**Plan:** [`plan-v1.md`](plan-v1.md) · [Phase 6 sub-plan](plan-v1.0-hardening.md)
 **Spec:** [`specification.md`](../specification.md)
 **Related:** [Documentation index](../README.md) · [Compiler contract](../compiler.md) · [Linter contract](../linter.md) · [Decision log](decisions.md)
 
@@ -19,7 +19,8 @@
 | 3 — Linter | 7 | 7 |
 | 4 — Fixtures and CI | 5 | 4 |
 | 5 — Catalog and rollout | 3 | 2 |
-| **Total** | **30** | **28** |
+| 6 — v1.0.0 release hardening | 8 | 6 |
+| **Total** | **38** | **34** |
 
 ---
 
@@ -356,6 +357,121 @@
   - [ ] Feedback and follow-ups recorded.
   - [ ] `v1.0.0` tag and changelog entry exist.
   - [ ] v1.1 backlog opened.
+
+---
+
+## Phase 6 — v1.0.0 release hardening
+
+### T-6.1 — Review intake and decision triage
+
+- **Status:** done
+- **Traceability:** none
+- **Depends on:** none
+- **Acceptance:**
+  - [x] The four review documents in `docs/internal/2026-12-12/` are indexed and
+        marked non-normative.
+  - [x] DEC-D4-022–025 record the disposition of every recommendation.
+  - [x] Stale review claims are recorded as stale rather than repeated.
+  - [x] `docs/README.md` links the review index and hardening plan.
+
+### T-6.2 — Conformance matrix and audit
+
+- **Status:** done
+- **Traceability:** none
+- **Depends on:** T-6.1
+- **Acceptance:**
+  - [x] `docs/internal/audit-v1.md` maps spec §§2–9, compiler §§2–14, linter
+        §§2–11, schema, scripts, and CI to implementation and tests.
+  - [x] Every row has a status (`covered`, `partial`, or `gap`) and evidence.
+  - [x] Gaps are ranked P0/P1/P2 and mapped to T-6.3 or v1.1.
+  - [x] Audit commands run against the working tree and results are recorded
+        (`107 passed`; full `check.sh` passed with Structurizr CLI validation).
+
+### T-6.3 — Close v1.0 conformance gaps
+
+- **Status:** done
+- **Traceability:** none
+- **Depends on:** T-6.2
+- **Acceptance:**
+  - [x] Version strings agree across compiler, linter, spec, schema, and
+        manifest, enforced by `tests/test_versions.py`.
+  - [x] `tests/test_large_model.py` proves deterministic compile and lint
+        behaviour on 100 containers / 1,000 components / 1,000 relationships.
+  - [x] Adversarial cases cover duplicate keys, hostile labels, unicode, and
+        malformed artifact headers.
+  - [x] Repeatable `--src` / `--iac` roots are documented with the
+        missing-annotation failure mode.
+  - [x] Each gap has a failing-then-passing test or a documented deferral in
+        `audit-v1.md`.
+  - [x] `./scripts/check.sh` passes.
+
+### T-6.4 — Repository layout restructure
+
+- **Status:** done
+- **Traceability:** none
+- **Depends on:** T-6.1
+- **Acceptance:**
+  - [x] `integrations/agent-harnesses/` contains the moved harness folders and
+        a README explaining their role.
+  - [x] Root keeps `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONVENTIONS.md`,
+        `.aider.conf.yml`, `.claude/`, `.cursor/`, `.github/`, `.opencode/`, and
+        `skills/d4/`.
+  - [x] `templates/d4-manifest.yaml` supports source → destination mapping.
+  - [x] `tools/d4_init.py` installs, updates, and skips harness copies
+        correctly (`--all-harnesses`, `--no-skill`).
+  - [x] All moved wrapper links resolve; wrappers use project-root paths.
+  - [x] Scaffold, `--update`, `--no-skill`, and link checks pass.
+
+### T-6.5 — Data-platform pilot evidence
+
+- **Status:** done
+- **Traceability:** none
+- **Depends on:** T-6.3, T-6.4
+- **Acceptance:**
+  - [x] `docs/internal/pilot-data-platform.md` records the commit, model
+        metrics, commands, and summarized output.
+  - [x] The friction log distinguishes tool defects from invocation or
+        documentation gaps.
+  - [x] Compile and lint results are reproducible.
+  - [x] A go/no-go recommendation for `v1.0.0` is recorded.
+  - [x] Findings feed DEC-D4-022 and the v1.1 plan.
+
+### T-6.6 — Release preparation
+
+- **Status:** done
+- **Traceability:** none
+- **Depends on:** T-6.5
+- **Acceptance:**
+  - [x] Root `CHANGELOG.md` contains an accurate `v1.0.0` release-candidate
+        section.
+  - [x] A release checklist is documented in `CONTRIBUTING.md`.
+  - [x] CI runs on `v*` tags and manual dispatch.
+  - [x] The Structurizr validation gap is closed; the CI skip was removed.
+  - [x] Version-consistency test passes.
+  - [x] A full `./scripts/check.sh` run passes, including Structurizr CLI
+        validation.
+
+### T-6.7 — Tag and publish `v1.0.0`
+
+- **Status:** todo
+- **Traceability:** none
+- **Depends on:** T-6.6
+- **Acceptance:**
+  - [ ] Annotated tag `v1.0.0` exists.
+  - [ ] GitHub Release published with notes from `CHANGELOG.md`.
+  - [ ] A fresh clone at the tag passes the gate.
+  - [ ] The tag and release URL are recorded in the progress log.
+
+### T-6.8 — v1.1 scope and plan
+
+- **Status:** in-progress
+- **Traceability:** none
+- **Depends on:** T-6.5
+- **Acceptance:**
+  - [x] `docs/internal/plan-v1.1.md` has scoped phases, tasks, and non-goals.
+  - [ ] Decisions cover cross-sidecar modelling, `d4.config.yaml`,
+        annotation/discovery, interop/contracts, and positioning.
+  - [x] No v1.1 implementation is merged before `v1.0.0` is released.
 
 ---
 

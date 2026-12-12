@@ -1,7 +1,7 @@
 # Plan: D4 v1.0 — Definitive Documentation and Executable Toolchain
 
 **Plan ID:** PLAN-D4-001
-**Status:** Implemented — rollout open
+**Status:** Implemented — Phase 6 release hardening in progress
 **Author:** Architecture
 **Date:** 2026-12-05
 **Spec:** SPEC-D4-001 ([`specification.md`](../specification.md))
@@ -223,6 +223,28 @@ methodology needs a pilot before v1.0 is tagged.
 - Catalog adoption gate checked for every entry.
 - Pilot report accepted by the owning team.
 - `v1.0.0` tag and changelog entry exist.
+
+### Phase 6 — v1.0.0 release hardening (High)
+
+**Problem:** The v1.0 contracts are implemented, but release readiness is not
+yet proven. The repository has no tag, the review inputs have not been triaged,
+the harness-folder layout is cluttered, and the real-world pilot evidence lives
+outside this repository. Tagging without a conformance audit and recorded pilot
+would overstate maturity.
+
+**Changes:** See the detailed sub-plan,
+[`plan-v1.0-hardening.md`](plan-v1.0-hardening.md). It covers review intake and
+decisions, a requirement→code→test conformance matrix, gap closure, the
+`integrations/agent-harnesses/` restructure, data-platform pilot evidence,
+release preparation, the `v1.0.0` tag, and v1.1 framing.
+
+**Verification:**
+
+- [`audit-v1.md`](audit-v1.md) has no open P0 gaps.
+- [`pilot-data-platform.md`](pilot-data-platform.md) records reproducible
+  compile/lint evidence.
+- `./scripts/check.sh` passes on a clean checkout after the restructure.
+- `v1.0.0` tag and GitHub Release exist.
 
 ## 5. Work breakdown
 

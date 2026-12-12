@@ -27,6 +27,7 @@ from d4_model import (  # noqa: E402
     ModelError,
     SCHEMA_VERSION,
     SUPPORTED_TARGETS,
+    VERSION,
     Diag,
     apply_defaults,
     canonical_json,
@@ -1017,7 +1018,7 @@ def write_out(path: str, content: str) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="d4_compile.py",
-                                     description="D4 deterministic compiler v1.0.0")
+                                     description=f"D4 deterministic compiler v{VERSION}")
     parser.add_argument("--version", action="version", version=GENERATOR)
     sub = parser.add_subparsers(dest="command")
 

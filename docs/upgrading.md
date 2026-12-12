@@ -3,13 +3,17 @@
 D4 separates project-owned files from vendored tooling. The source of truth for
 that split is [`templates/d4-manifest.yaml`](../templates/d4-manifest.yaml).
 
-## Three categories
+## Four categories
 
 | Category | Examples | Upgrade behavior |
 | :--- | :--- | :--- |
-| **Tooling** | `d4_linter.py`, `tools/d4_compile.py`, `schema/`, `scripts/`, `skills/d4`, harness skill wrappers | Safe to refresh from D4 |
+| **Tooling** | `d4_linter.py`, `tools/d4_compile.py`, `schema/`, `scripts/`, `skills/d4` | Safe to refresh from D4 |
+| **Harness wrappers** | `.agents/skills/d4`, `.agents/rules/d4.md`, `.cursor/rules/d4.mdc`; optional Windsurf, Cline, Roo, Continue, Junie, Amazon Q, and Kilo Code rules | Safe to refresh; optional rules require `--all-harnesses` |
 | **Scaffold-once** | `system.arch.yaml`, `AGENTS.md`, `README.md`, `docs/`, `.github/workflows/d4.yml`, `src/`, `tests/`, `iac/`, `templates/documents/` | Never overwritten by `--update` |
 | **Repo-internal** | `examples/`, `docs/internal/`, the D4 repo’s own tests/workflows | Never copied into a project |
+
+The harness mappings live in the manifest. Reference copies are kept under
+`integrations/agent-harnesses/` in the D4 repository.
 
 ## Update command
 
@@ -21,14 +25,19 @@ python3 tools/d4_init.py --update /path/to/project
 python3 tools/d4_init.py --update --target /path/to/project
 ```
 
-`--update` refreshes only the manifest’s `tooling` entries and prints:
+`--update` refreshes the manifest’s `tooling` entries and the default harness
+wrappers, and prints:
 
 - the manifest version;
-- every tooling path as `UPDATED` or `KEPT`;
+- every refreshed path as `UPDATED` or `KEPT`;
 - the scaffold-once paths it deliberately left untouched.
 
 It never overwrites `system.arch.yaml`, project docs, `AGENTS.md`, the project
 CI workflow, or source/test/IaC roots.
+
+Add `--all-harnesses` to install or refresh the optional long-tail rules
+(Windsurf, Cline, Roo Code, Continue, Junie, Amazon Q, Kilo Code). Add
+`--no-skill` to skip the skill directories.
 
 ## Recommended workflow
 

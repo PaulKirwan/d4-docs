@@ -6,6 +6,73 @@
 
 ---
 
+## 2026-12-12 — Phase 6 planning and audit intake (agent)
+
+**Status after session:** on-track (Phase 6 started; T-6.1 complete, T-6.2 and
+T-6.5 drafts complete; T-6.3, T-6.4, T-6.6–T-6.8 open)
+
+### Completed
+
+- [x] T-6.1 — created the review index for `docs/internal/2026-12-12/`, recorded
+      DEC-D4-022–025, and linked the review inputs, hardening plan, audit, and
+      pilot evidence from `docs/README.md` and `AGENTS.md`.
+- [x] T-6.2 — created [`audit-v1.md`](audit-v1.md) mapping spec §§2–9,
+      compiler §§2–14, linter §§2–11, schema, scripts, and CI to implementation
+      and tests. P0 gaps: version consistency and tag-triggered CI. Full gate
+      passed locally, including Structurizr CLI validation.
+- [x] T-6.5 (draft) — created [`pilot-data-platform.md`](pilot-data-platform.md)
+      from the data-platform testbed at commit `fa363a9`: 21 containers,
+      51 components, 135 relationships, 56 render targets, 52 tickets, 155
+      `plan_refs`; compile-all 56 FRESH/56 OK; correct lint 0 errors/6 warnings;
+      incomplete roots produce 62 false `D4-L011` errors.
+- [x] T-6.3 — added `tests/test_versions.py`, `tests/test_large_model.py`
+      (100 containers / 1,000 components / 1,000 relationships), and documented
+      repeatable `--src`/`--iac` roots and the false L011 failure mode.
+- [x] T-6.4 — moved `.agents`, `.windsurf`, `.clinerules`, `.roo`, `.continue`,
+      `.junie`, `.amazonq`, and `.kilocode` under
+      `integrations/agent-harnesses/`; kept `.opencode` at root; added manifest
+      source → destination mappings, `--all-harnesses`, `--no-skill` coverage,
+      and the layout guard test.
+- [x] T-6.6 — added root `CHANGELOG.md`, the release checklist in
+      `CONTRIBUTING.md`, `v*` tag CI triggers, and removed the CI Structurizr
+      skip.
+- [x] T-6.5 — pilot report links the v1.1 plan; findings feed DEC-D4-022 and
+      the configuration-first priority.
+- [x] T-6.8 (draft) — created [`plan-v1.1.md`](plan-v1.1.md) with scoped phases,
+      evidence-driven ordering, and open decisions D1–D7.
+
+### In progress
+
+- T-6.7 — create and publish the `v1.0.0` tag after the final gate.
+- T-6.8 — accept the v1.1 decisions and create `tasks-v1.1.md`.
+
+### Blocked / Decisions Needed
+
+- None blocked. Phase 6 decisions are recorded in DEC-D4-022–025.
+
+### Next Session
+
+1. Close T-6.2 by running `./scripts/check.sh` and recording the result.
+2. T-6.3: add `tests/test_versions.py`, the large-model fixture, and the
+   repeatable-root guidance.
+3. T-6.4: build `integrations/agent-harnesses/` and the manifest mapping.
+
+### Evidence Added
+
+- `./scripts/check.sh` → `All D4 checks passed.` (2026-12-12), including
+  Structurizr CLI validation with Docker.
+- `python3 -m pytest tests/ -q` → `107 passed` before the Phase 6 tests;
+  `tests/test_versions.py`, `tests/test_large_model.py`, and
+  `tests/test_repo_layout.py` add version, scale, and layout coverage.
+- data-platform `scripts/compile-all.py --check` → exit 0, 56 FRESH, 56 OK.
+- data-platform lint with full roots → `{"errors": 0, "warnings": 6}`.
+- data-platform lint with incomplete roots → `{"errors": 62, "warnings": 6}`,
+  all `D4-L011`.
+- `d4_init.py --target`, `--all-harnesses`, `--no-skill`, and `--update` covered
+  by `tests/test_init.py` (5 tests).
+
+---
+
 ## 2026-12-05 — Implementation session (agent)
 
 **Status after session:** on-track (Phases 0–4 complete; Phase 5 pilot/tag open)
