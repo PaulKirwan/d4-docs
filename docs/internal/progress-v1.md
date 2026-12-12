@@ -8,7 +8,7 @@
 
 ## 2026-12-12 — v1.1 presentation requirements added to the plan (agent)
 
-**Status after session:** plan updated; decisions D8–D10 open
+**Status after session:** D8 accepted; D9 and D10 open
 
 ### Completed
 
@@ -21,14 +21,17 @@
 - [x] Recorded the data-platform Zensical setup as the reference evidence:
       `zensical.toml`, `docs_dir = "docs"`, Mermaid custom fences, link
       validation, and the pinned `zensical/zensical:0.1.6` image.
+- [x] Accepted DEC-D4-028: separate `d4.theme.yaml` referenced by
+      `d4.config.yaml`; built-in default; semantic invariants locked; custom
+      themes add `theme-name`/`theme-sha256` provenance.
 
 ### Next Session
 
-1. Decide D8: theme file shape, themeable tokens, and semantic invariants.
+1. Implement T-5.1/T-5.2: default theme tokens, `tools/d4_theme.py`, and config
+   reference.
 2. Decide D9: default `docs/` vs `.d4-docs/`, and whether `docs_dir` rebases
    render outputs or only controls the scaffold/publishing helper.
 3. Decide D10: guidance/template vs generated nav/site adapter.
-4. Implement the theme layer after D8.
 
 ---
 

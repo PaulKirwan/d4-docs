@@ -1059,3 +1059,157 @@ Choose option 2.
 - Follow-ups: Phase 2a registry loader and linter resolution; Phase 2b
   EXT/PER scoping and qualified annotations; Phase 2c system map; migration
   guide.
+
+---
+
+## DEC-D4-028 — Diagram theme model
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-002 Phase 5, T-5.1–T-5.5; spec §4
+
+### Context
+
+D4's visual contract is fixed: the palette, anatomy, edge styles, and status
+modifiers are normative. Teams want their diagrams to match an in-house style
+without forking the compiler or editing generated artifacts. The theme must not
+change the model, IDs, traceability, or semantic distinctions.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Inline theme block in `d4.config.yaml` | One file | Bloats config; hard to share/review a large theme |
+| 2 | Separate `d4.theme.yaml` referenced by config | Reusable; reviewable; config stays small | One more file and loader |
+| 3 | Theme fields in the sidecar | Per-sidecar themes | Couples presentation to the model; schema change |
+
+### Decision
+
+Choose option 2.
+
+`d4.config.yaml` references a project theme:
+
+```yaml
+theme: ./themes/acme.yaml
+```
+
+When omitted, the built-in `default` theme reproduces the current spec §4.1
+palette and anatomy exactly. The theme file is project-owned and scaffold-once,
+not overwritten by `d4_init.py --update`.
+
+### Theme shape
+
+```yaml
+theme_version: "1.0"
+name: "acme"
+extends: default
+
+palette:
+  system_boundary: {fill: "#F8FAFC", stroke: "#64748B", text: "#334155"}
+  container: {fill: "#DBEAFE", stroke: "#1D4ED8", text: "#1E3A8A", border_width: 2}
+  datastore: {fill: "#E0E7FF", stroke: "#4338CA", text: "#312E81", border_width: 2}
+  queue: {fill: "#FCE7F3", stroke: "#BE185D", text: "#831843", border_width: 2}
+  cache: {fill: "#CCFBF1", stroke: "#0F766E", text: "#134E4A", border_width: 2}
+  component: {fill: "#F0F9FF", stroke: "#0284C7", text: "#0C4A6E", border_width: 1.5}
+  external: {fill: "#F1F5F9", stroke: "#475569", text: "#1E293B", border_width: 2}
+  person_internal: {fill: "#DBEAFE", stroke: "#1D4ED8", text: "#1E3A8A", border_width: 2}
+  person_external: {fill: "#FEF3C7", stroke: "#B45309", text: "#78350F", border_width: 2}
+  deprecated: {fill: "#F1F5F9", stroke: "#94A3B8", text: "#64748B", border_width: 2}
+  cross_boundary: {stroke: "#DC2626", text: "#DC2626", width: 2}
+
+typography:
+  font_family: ["Inter", "sans-serif"]
+  title_size: 14
+  body_size: 12
+  code_size: 11
+  title_weight: 700
+
+layout:
+  node_width: 240
+  node_height: 100
+  gap_x: 40
+  gap_y: 40
+  boundary_padding: 40
+  outside_x: 680
+  outside_gap: 140
+
+edges:
+  routing: orthogonal
+  rounded: true
+  sync_arrow: filled
+  async_arrow: open
+
+shapes:
+  container: rounded_rectangle
+  datastore: cylinder
+  queue: hexagon
+  cache: cylinder
+  component: rectangle
+  external: rectangle
+  person: actor
+  system_boundary: boundary
+
+canvas:
+  background: "#FFFFFF"
+```
+
+### Themeable vs normative
+
+Themeable:
+
+- Palette fill/stroke/text per visual class, border widths.
+- Typography family/sizes/weights.
+- Layout dimensions and gaps.
+- Edge routing, rounding, sync arrow style.
+- Shape variants from a fixed enum per visual class.
+- Canvas background.
+
+Normative and not themeable:
+
+- Entity kinds and visual classes (`container`, `datastore`, `queue`, `cache`,
+  `component`, `external`, `person`, boundary).
+- The four-part anatomy and ID badge.
+- `planned` / `deprecated` suffixes; `active` has no suffix.
+- Async edges remain dashed with an open arrow.
+- Cross-boundary edges remain visually distinct and carry the lock.
+- Deprecated nodes/edges remain muted and dashed.
+- Deterministic ordering and the provenance model.
+
+A theme that makes classes indistinguishable, removes an invariant, or fails
+contrast validation is rejected.
+
+### Versioning and provenance
+
+- `theme_version: "1.0"` is independent of the sidecar schema.
+- Only `extends: default` is supported in v1.1; arbitrary theme-to-theme
+  inheritance and per-sidecar themes are deferred.
+- A custom theme adds `theme-name=<name> theme-sha256=<64-hex>` to the
+  provenance header. The default theme keeps the v1.0 header so existing
+  artifacts and goldens remain valid.
+- `theme-sha256` is the hash of the canonicalized resolved theme (defaults
+  merged with overrides, comments and paths excluded).
+- The linter recomputes the theme hash when a theme is configured. A missing,
+  malformed, or mismatched theme hash is `D4-L053` (stale or wrong theme).
+- The compiler and linter must load the same theme; a CLI `--theme` override is
+  allowed for both, and using a different theme than the one used to compile is
+  reported as drift, not silently ignored.
+
+### Adapter support
+
+- Mermaid, Draw.io, PlantUML, Structurizr, and Markdown consume the resolved
+  theme.
+- Palette, typography, and layout are supported everywhere.
+- Shape and edge tokens are best-effort where a renderer cannot express them;
+  unsupported tokens produce a warning, never a silent fallback that changes
+  semantics.
+- Icons, tech-stack logos, and external asset fetches are out of scope for v1.1.
+
+### Consequences
+
+- Positive: in-house styling without forking; default output stays byte-stable;
+  theme drift is detected.
+- Negative: a theme schema, loader, adapter mapping, and test matrix to
+  maintain; some renderer tokens degrade.
+- Follow-ups: T-5.1–T-5.5; `docs/theming.md`; `schema/d4-theme.schema.json`;
+  default theme export under `themes/default.yaml`.

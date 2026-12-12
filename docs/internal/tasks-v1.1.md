@@ -199,7 +199,7 @@ accepted.
 ### T-5.1 — Theme token model and default theme
 
 - **Status:** todo
-- **Depends on:** DEC-D4-026
+- **Depends on:** DEC-D4-026, DEC-D4-028
 - **Acceptance:**
   - [ ] Default theme tokens reproduce the current spec §4.1 palette, anatomy,
         edge styles, and status modifiers.
