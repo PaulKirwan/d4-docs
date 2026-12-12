@@ -1,0 +1,48 @@
+theme_version: "1.0"
+name: fixture
+extends: default
+
+palette:
+  system_boundary: {fill: "#FFFFFF", stroke: "#000000", text: "#000000", border_width: 2}
+  container: {fill: "#EEEEEE", stroke: "#111111", text: "#000000", border_width: 2}
+  datastore: {fill: "#DDDDDD", stroke: "#222222", text: "#000000", border_width: 2}
+  queue: {fill: "#CCCCCC", stroke: "#333333", text: "#000000", border_width: 2}
+  cache: {fill: "#BBBBBB", stroke: "#444444", text: "#000000", border_width: 2}
+  component: {fill: "#AAAAAA", stroke: "#555555", text: "#000000", border_width: 1.5}
+  external: {fill: "#999999", stroke: "#666666", text: "#000000", border_width: 2}
+  person_internal: {fill: "#888888", stroke: "#777777", text: "#000000", border_width: 2}
+  person_external: {fill: "#777777", stroke: "#888888", text: "#FFFFFF", border_width: 2}
+  deprecated: {fill: "#666666", stroke: "#555555", text: "#FFFFFF", border_width: 2}
+  cross_boundary: {stroke: "#0000FF", text: "#0000FF", width: 2}
+
+typography:
+  font_family: ["Fixture Sans", "sans-serif"]
+
+layout:
+  node_width: 200
+  node_height: 90
+  gap_x: 30
+  gap_y: 30
+  boundary_padding: 40
+  outside_x: 600
+  outside_gap: 120
+
+edges:
+  routing: straight
+  rounded: false
+  sync_arrow: open
+  async_arrow: open
+  async_dash: "6 3"
+
+shapes:
+  container: rectangle
+  datastore: rectangle
+  queue: rectangle
+  cache: rectangle
+  component: rounded_rectangle
+  external: rounded_rectangle
+  person: rectangle
+  system_boundary: boundary
+
+canvas:
+  background: "#FAFAFA"

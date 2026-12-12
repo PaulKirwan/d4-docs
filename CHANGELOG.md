@@ -12,7 +12,8 @@ All notable changes to D4 are recorded here. The format follows
   a JSON Schema, `theme` selection from `d4.config.yaml` or `--theme`, and
   theme application across Mermaid, Draw.io, PlantUML, Structurizr, and
   Markdown. Custom-theme artifacts carry `theme-name`/`theme-sha256`
-  provenance; mismatches are `D4-L053`.
+  provenance; mismatches are `D4-L053`. Theme contrast is validated and
+  custom-theme goldens cover Mermaid, Draw.io, PlantUML, and L3 components.
 - `d4.config.yaml` root configuration, auto-discovery, and CLI override.
 - `d4.registry.yaml` cross-sidecar resolution and `(system.id, REL-ID)`
   relationship identity.

@@ -32,7 +32,7 @@ def make_theme(tmp_path: Path, name: str, fill: str) -> Path:
             {
                 "theme_version": "1.0",
                 "name": name,
-                "palette": {"container": {"fill": fill}},
+                "palette": {"container": {"fill": fill, "text": "#FFFFFF"}},
             },
             sort_keys=False,
         ),

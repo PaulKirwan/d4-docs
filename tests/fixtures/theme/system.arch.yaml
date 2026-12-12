@@ -1,0 +1,100 @@
+schema_version: "1.0"
+system:
+  id: SYS-THEME
+  name: Theme Fixture
+  render_targets:
+    - format: mermaid
+      output: expected/L2.mmd
+      zoom_level: 2
+    - format: drawio
+      output: expected/L2.drawio
+      zoom_level: 2
+    - format: plantuml
+      output: expected/L2.puml
+      zoom_level: 2
+    - format: mermaid
+      output: expected/L3-app.mmd
+      zoom_level: 3
+      focus: SYS-THEME.CNT-APP
+  containers:
+    - id: SYS-THEME.CNT-APP
+      name: Application
+      type: service
+      status: planned
+      components:
+        - id: SYS-THEME.CNT-APP.CMP-WEB
+          name: Web
+          type: service
+          status: planned
+        - id: SYS-THEME.CNT-APP.CMP-WORKER
+          name: Worker
+          type: module
+          status: planned
+        - id: SYS-THEME.CNT-APP.CMP-LEGACY
+          name: Legacy
+          type: module
+          status: deprecated
+    - id: SYS-THEME.CNT-DB
+      name: Database
+      type: database
+      status: planned
+    - id: SYS-THEME.CNT-BUS
+      name: Bus
+      type: queue
+      status: planned
+    - id: SYS-THEME.CNT-CACHE
+      name: Cache
+      type: cache
+      status: planned
+  externals:
+    - id: EXT-PARTNER
+      name: Partner
+      type: external_system
+  persons:
+    - id: PER-OPS
+      name: Operations
+      type: internal_person
+    - id: PER-CUSTOMER
+      name: Customer
+      type: external_person
+  relationships:
+    - id: REL-APP-DB-01
+      source: SYS-THEME.CNT-APP
+      target: SYS-THEME.CNT-DB
+      label: Read
+      status: planned
+    - id: REL-APP-BUS-01
+      source: SYS-THEME.CNT-APP
+      target: SYS-THEME.CNT-BUS
+      label: Publish
+      status: planned
+    - id: REL-APP-CACHE-01
+      source: SYS-THEME.CNT-APP
+      target: SYS-THEME.CNT-CACHE
+      label: Cache
+      status: planned
+    - id: REL-APP-PARTNER-01
+      source: SYS-THEME.CNT-APP
+      target: EXT-PARTNER
+      label: Call
+      status: planned
+    - id: REL-OPS-APP-01
+      source: PER-OPS
+      target: SYS-THEME.CNT-APP
+      label: Operate
+      status: planned
+    - id: REL-CUSTOMER-APP-01
+      source: PER-CUSTOMER
+      target: SYS-THEME.CNT-APP
+      label: Use
+      status: planned
+    - id: REL-APP-APP-01
+      source: SYS-THEME.CNT-APP.CMP-WEB
+      target: SYS-THEME.CNT-APP.CMP-WORKER
+      label: Dispatch
+      status: planned
+    - id: REL-APP-APP-02
+      source: SYS-THEME.CNT-APP.CMP-LEGACY
+      target: SYS-THEME.CNT-APP.CMP-WEB
+      label: Legacy call
+      status: deprecated

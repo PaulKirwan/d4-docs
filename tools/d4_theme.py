@@ -177,7 +177,57 @@ def load_theme(path: str | Path | None) -> dict[str, Any]:
         raise ThemeError(f"{theme_path}: theme name is required")
 
     override = {key: value for key, value in data.items() if key != "extends"}
-    return _merge(DEFAULT_THEME, override)
+    resolved = _merge(DEFAULT_THEME, override)
+    validate_theme_semantics(resolved)
+    return resolved
+
+
+def _relative_luminance(color: str) -> float:
+    value = color.lstrip("#")
+    channels = [int(value[index:index + 2], 16) / 255 for index in (0, 2, 4)]
+
+    def linear(channel: float) -> float:
+        return channel / 12.92 if channel <= 0.03928 else (
+            (channel + 0.055) / 1.055
+        ) ** 2.4
+
+    red, green, blue = (linear(channel) for channel in channels)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast_ratio(foreground: str, background: str) -> float:
+    light, dark = sorted(
+        (_relative_luminance(foreground), _relative_luminance(background)),
+        reverse=True,
+    )
+    return (light + 0.05) / (dark + 0.05)
+
+
+def validate_theme_semantics(theme: dict[str, Any],
+                             minimum_contrast: float = 3.0) -> None:
+    """Reject themes that erase semantic distinctions or fail contrast."""
+    palette = theme["palette"]
+    canvas = theme["canvas"]["background"]
+    for name, style in palette.items():
+        if name == "cross_boundary":
+            for field in ("stroke", "text"):
+                ratio = contrast_ratio(style[field], canvas)
+                if ratio < minimum_contrast:
+                    raise ThemeError(
+                        f"theme palette.{name}.{field} {style[field]} has "
+                        f"contrast {ratio:.2f}:1 against canvas {canvas}; "
+                        f"minimum {minimum_contrast:.1f}:1"
+                    )
+            continue
+        if "fill" not in style or "text" not in style:
+            continue
+        ratio = contrast_ratio(style["text"], style["fill"])
+        if ratio < minimum_contrast:
+            raise ThemeError(
+                f"theme palette.{name}.text {style['text']} has contrast "
+                f"{ratio:.2f}:1 against fill {style['fill']}; "
+                f"minimum {minimum_contrast:.1f}:1"
+            )
 
 
 def theme_name(theme: dict[str, Any]) -> str:

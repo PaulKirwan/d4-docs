@@ -15,11 +15,11 @@ CUSTOM_THEME = {
         "container": {
             "fill": "#111111",
             "stroke": "#222222",
-            "text": "#333333",
+            "text": "#FFFFFF",
         },
         "cross_boundary": {
-            "stroke": "#ABCDEF",
-            "text": "#ABCDEF",
+            "stroke": "#0055AA",
+            "text": "#0055AA",
         },
     },
     "layout": {
@@ -56,8 +56,8 @@ def test_mermaid_applies_palette_and_cross_boundary_theme(tmp_path: Path) -> Non
     text = render(tmp_path, "mermaid")
     assert "fill:#111111" in text
     assert "stroke:#222222" in text
-    assert "color:#333333" in text
-    assert "stroke:#ABCDEF" in text
+    assert "color:#FFFFFF" in text
+    assert "stroke:#0055AA" in text
     assert "font-family:TestFont,sans-serif" in text
 
 
@@ -65,8 +65,8 @@ def test_drawio_applies_palette_layout_and_canvas(tmp_path: Path) -> None:
     text = render(tmp_path, "drawio")
     assert "fillColor=#111111" in text
     assert "strokeColor=#222222" in text
-    assert "fontColor=#333333" in text
-    assert "strokeColor=#ABCDEF" in text
+    assert "fontColor=#FFFFFF" in text
+    assert "strokeColor=#0055AA" in text
     assert 'width="300"' in text
     assert 'height="120"' in text
     assert 'background="#FAFAFA"' in text
@@ -77,8 +77,8 @@ def test_plantuml_applies_palette_and_cross_boundary_theme(tmp_path: Path) -> No
     text = render(tmp_path, "plantuml")
     assert '$bgColor="#111111"' in text
     assert '$borderColor="#222222"' in text
-    assert '$fontColor="#333333"' in text
-    assert '$lineColor="#ABCDEF"' in text
+    assert '$fontColor="#FFFFFF"' in text
+    assert '$lineColor="#0055AA"' in text
     assert "skinparam defaultFontName TestFont" in text
     assert "skinparam backgroundColor #FAFAFA" in text
 
@@ -87,14 +87,14 @@ def test_structurizr_applies_palette_and_cross_boundary_theme(tmp_path: Path) ->
     text = render(tmp_path, "structurizr")
     assert 'background "#111111"' in text
     assert 'stroke "#222222"' in text
-    assert 'color "#333333"' in text
-    assert 'color "#ABCDEF"' in text
+    assert 'color "#FFFFFF"' in text
+    assert 'color "#0055AA"' in text
 
 
 def test_markdown_embeds_themed_mermaid(tmp_path: Path) -> None:
     text = render(tmp_path, "markdown")
     assert "fill:#111111" in text
-    assert "stroke:#ABCDEF" in text
+    assert "stroke:#0055AA" in text
 
 
 def test_architecture_index_embeds_themed_mermaid(tmp_path: Path) -> None:

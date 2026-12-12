@@ -1,0 +1,36 @@
+' d4-generated: model-sha256=a9a83bf766b50a7c14bcd3f1e36d6bf309a3bfab00217eb4b7ee67d6d210268b sidecar-sha256=df736dab4e43b97c1a91de72aff515bfa8df6d11f852c0ce226b71fdd96f683a theme-name=fixture theme-sha256=ad27ac523821a30fbe5bbb3e2368c5d8a665d96aa5832270fe10f77b632e55cd schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/1.0.0
+@startuml
+!include <C4/C4_Container>
+
+AddElementTag("d4_container", $bgColor="#EEEEEE", $borderColor="#111111", $fontColor="#000000")
+AddElementTag("d4_db", $bgColor="#DDDDDD", $borderColor="#222222", $fontColor="#000000")
+AddElementTag("d4_queue", $bgColor="#CCCCCC", $borderColor="#333333", $fontColor="#000000")
+AddElementTag("d4_cache", $bgColor="#BBBBBB", $borderColor="#444444", $fontColor="#000000")
+AddElementTag("d4_component", $bgColor="#AAAAAA", $borderColor="#555555", $fontColor="#000000")
+AddElementTag("d4_ext", $bgColor="#999999", $borderColor="#666666", $fontColor="#000000")
+AddElementTag("d4_person_internal", $bgColor="#888888", $borderColor="#777777", $fontColor="#000000")
+AddElementTag("d4_person_external", $bgColor="#777777", $borderColor="#888888", $fontColor="#FFFFFF")
+AddElementTag("d4_deprecated", $bgColor="#666666", $borderColor="#555555", $fontColor="#FFFFFF", $borderStyle=DashedLine())
+AddRelTag("async", $lineStyle=DashedLine())
+AddRelTag("cross_boundary", $lineColor="#0000FF", $textColor="#0000FF")
+AddRelTag("deprecated", $lineColor="#555555", $textColor="#FFFFFF", $lineStyle=DashedLine())
+skinparam defaultFontName Fixture Sans
+skinparam defaultFontSize 12
+skinparam backgroundColor #FAFAFA
+
+System_Boundary(SYS_THEME, "[SYS-THEME] Theme Fixture") {
+  Container(SYS_THEME_CNT_APP, "[SYS-THEME.CNT-APP] Application (planned)", "service", $tags="d4_container")
+  ContainerQueue(SYS_THEME_CNT_BUS, "[SYS-THEME.CNT-BUS] Bus (planned)", "queue", $tags="d4_queue")
+  Container(SYS_THEME_CNT_CACHE, "[SYS-THEME.CNT-CACHE] Cache (planned)", "cache", $tags="d4_cache")
+  ContainerDb(SYS_THEME_CNT_DB, "[SYS-THEME.CNT-DB] Database (planned)", "database", $tags="d4_db")
+}
+System_Ext(EXT_PARTNER, "[EXT-PARTNER] Partner", "external_system", $tags="d4_ext")
+Person_Ext(PER_CUSTOMER, "[PER-CUSTOMER] Customer", $tags="d4_person_external")
+Person(PER_OPS, "[PER-OPS] Operations", $tags="d4_person_internal")
+
+Rel(PER_CUSTOMER, SYS_THEME_CNT_APP, "[REL-CUSTOMER-APP-01] Use", "")
+Rel(PER_OPS, SYS_THEME_CNT_APP, "[REL-OPS-APP-01] Operate", "")
+Rel(SYS_THEME_CNT_APP, EXT_PARTNER, "[REL-APP-PARTNER-01] 🔒 Call", "", $tags="cross_boundary")
+Rel(SYS_THEME_CNT_APP, SYS_THEME_CNT_BUS, "[REL-APP-BUS-01] Publish", "")
+Rel(SYS_THEME_CNT_APP, SYS_THEME_CNT_CACHE, "[REL-APP-CACHE-01] Cache", "")
+Rel(SYS_THEME_CNT_APP, SYS_THEME_CNT_DB, "[REL-APP-DB-01] Read", "")

@@ -6,6 +6,34 @@
 
 ---
 
+## 2026-12-12 — v1.1 theme invariants and goldens (agent)
+
+**Status after session:** T-5.5 done; theme phase complete
+
+### Completed
+
+- [x] Theme loader validates text/fill contrast against a 3:1 minimum.
+- [x] Locked semantic tokens (for example a solid async arrow) fail schema
+      validation.
+- [x] `tests/fixtures/theme/` exercises every visual class with a custom theme.
+- [x] Committed custom-theme goldens for Mermaid L2/L3, Draw.io L2, and PlantUML
+      L2.
+- [x] Custom-theme goldens include `theme-name`/`theme-sha256` provenance.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_theme_goldens.py -q` → `6 passed`.
+- `python3 -m pytest tests/test_theme.py -q` → `15 passed`.
+- `python3 -m pytest tests/ -q` → `182 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. Resolve D9 (documentation root) and D10 (Zensical support).
+2. Prepare the v1.0.1 Draw.io patch release from the v1.0.0 maintenance branch.
+
+---
+
 ## 2026-12-12 — v1.1 theme provenance and drift (agent)
 
 **Status after session:** T-5.4 done; T-5.5 open

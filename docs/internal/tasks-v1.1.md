@@ -13,9 +13,9 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
-| 5 — Presentation and publishing | 8 | 4 |
+| 5 — Presentation and publishing | 8 | 5 |
 | 6 — Positioning and release | 2 | 0 |
-| **Total (listed)** | **26** | **13** |
+| **Total (listed)** | **26** | **14** |
 
 Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
 accepted.
@@ -243,13 +243,14 @@ accepted.
 
 ### T-5.5 — Theme tests and fixture
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.3, T-5.4
 - **Acceptance:**
-  - [ ] A custom-theme fixture exercises every visual class.
-  - [ ] Goldens cover at least Mermaid, Draw.io, and PlantUML custom themes.
-  - [ ] A broken theme (low contrast or missing invariant) fails with a clear
-        diagnostic.
+  - [x] A custom-theme fixture exercises every visual class.
+  - [x] Goldens cover Mermaid, Draw.io, and PlantUML custom themes, plus an L3
+        Mermaid view for components.
+  - [x] A broken theme (low contrast or locked semantic token) fails with a
+        clear diagnostic.
 
 ### T-5.6 — Configurable documentation root
 

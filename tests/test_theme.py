@@ -48,11 +48,11 @@ def test_partial_theme_merges_over_default(tmp_path: Path) -> None:
         {
             "theme_version": "1.0",
             "name": "acme",
-            "palette": {"container": {"fill": "#000000"}},
+            "palette": {"container": {"fill": "#FFFFFF"}},
         },
     )
     theme = load_theme(path)
-    assert theme["palette"]["container"]["fill"] == "#000000"
+    assert theme["palette"]["container"]["fill"] == "#FFFFFF"
     assert theme["palette"]["container"]["stroke"] == (
         DEFAULT_THEME["palette"]["container"]["stroke"]
     )
@@ -67,7 +67,7 @@ def test_theme_hash_is_stable_and_changes_with_overrides(tmp_path: Path) -> None
         {
             "theme_version": "1.0",
             "name": "acme",
-            "palette": {"container": {"fill": "#000000"}},
+            "palette": {"container": {"fill": "#FFFFFF"}},
         },
     )
     assert theme_sha256(load_theme(path)) != theme_sha256(default_theme())
@@ -103,6 +103,34 @@ def test_unsupported_extends_fails(tmp_path: Path) -> None:
 def test_missing_theme_file_fails(tmp_path: Path) -> None:
     with pytest.raises(ThemeError, match="not found"):
         load_theme(tmp_path / "missing.yaml")
+
+
+def test_low_contrast_theme_fails(tmp_path: Path) -> None:
+    path = write_theme(
+        tmp_path,
+        {
+            "theme_version": "1.0",
+            "name": "low-contrast",
+            "palette": {
+                "container": {"fill": "#000000", "text": "#010101"},
+            },
+        },
+    )
+    with pytest.raises(ThemeError, match="contrast"):
+        load_theme(path)
+
+
+def test_locked_semantic_token_fails(tmp_path: Path) -> None:
+    path = write_theme(
+        tmp_path,
+        {
+            "theme_version": "1.0",
+            "name": "bad-arrow",
+            "edges": {"async_arrow": "filled"},
+        },
+    )
+    with pytest.raises(ThemeError, match="async_arrow"):
+        load_theme(path)
 
 
 def test_cli_theme_overrides_config_theme() -> None:
@@ -143,7 +171,7 @@ def test_compiler_accepts_theme_and_reports_it(tmp_path: Path) -> None:
         {
             "theme_version": "1.0",
             "name": "acme",
-            "palette": {"container": {"fill": "#000000"}},
+            "palette": {"container": {"fill": "#FFFFFF"}},
         },
     )
     out = tmp_path / "L1.mmd"

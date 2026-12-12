@@ -1,0 +1,29 @@
+%% d4-generated: model-sha256=6e3eacb26d8e648addad9658cd7a202ea1911b4f67ac3c326fdc04e3c87fc86d sidecar-sha256=df736dab4e43b97c1a91de72aff515bfa8df6d11f852c0ce226b71fdd96f683a theme-name=fixture theme-sha256=ad27ac523821a30fbe5bbb3e2368c5d8a665d96aa5832270fe10f77b632e55cd schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/1.0.0
+flowchart TD
+  classDef sysBoundary fill:#FFFFFF,stroke:#000000,stroke-width:2px,stroke-dasharray: 4 4,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef container fill:#EEEEEE,stroke:#111111,stroke-width:2px,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef datastore fill:#DDDDDD,stroke:#222222,stroke-width:2px,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef queue fill:#CCCCCC,stroke:#333333,stroke-width:2px,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef cache fill:#BBBBBB,stroke:#444444,stroke-width:2px,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef component fill:#AAAAAA,stroke:#555555,stroke-width:1.5px,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef external fill:#999999,stroke:#666666,stroke-width:2px,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef personInternal fill:#888888,stroke:#777777,stroke-width:2px,color:#000000,font-family:Fixture Sans,sans-serif
+  classDef personExternal fill:#777777,stroke:#888888,stroke-width:2px,color:#FFFFFF,font-family:Fixture Sans,sans-serif
+  classDef deprecated fill:#666666,stroke:#555555,stroke-width:2px,stroke-dasharray: 4 2,color:#FFFFFF,font-family:Fixture Sans,sans-serif
+  subgraph SYS_THEME["[SYS-THEME] Theme Fixture"]
+    SYS_THEME_CNT_APP["<code>[SYS-THEME.CNT-APP]</code><br/><b>Application (planned)</b><br/><i>[Container: service]</i>"]:::container
+    SYS_THEME_CNT_BUS["<code>[SYS-THEME.CNT-BUS]</code><br/><b>Bus (planned)</b><br/><i>[Container: queue]</i>"]:::queue
+    SYS_THEME_CNT_CACHE["<code>[SYS-THEME.CNT-CACHE]</code><br/><b>Cache (planned)</b><br/><i>[Container: cache]</i>"]:::cache
+    SYS_THEME_CNT_DB["<code>[SYS-THEME.CNT-DB]</code><br/><b>Database (planned)</b><br/><i>[Container: database]</i>"]:::datastore
+  end
+  EXT_PARTNER["<code>[EXT-PARTNER]</code><br/><b>Partner</b><br/><i>[External System]</i>"]:::external
+  PER_CUSTOMER["<code>[PER-CUSTOMER]</code><br/><b>Customer</b><br/><i>[Person: external_person]</i>"]:::personExternal
+  PER_OPS["<code>[PER-OPS]</code><br/><b>Operations</b><br/><i>[Person: internal_person]</i>"]:::personInternal
+  class SYS_THEME sysBoundary
+  PER_CUSTOMER -->|"[REL-CUSTOMER-APP-01] Use"| SYS_THEME_CNT_APP
+  PER_OPS -->|"[REL-OPS-APP-01] Operate"| SYS_THEME_CNT_APP
+  SYS_THEME_CNT_APP -->|"[REL-APP-PARTNER-01] 🔒 Call"| EXT_PARTNER
+  linkStyle 2 stroke:#0000FF,stroke-width:2px,color:#0000FF
+  SYS_THEME_CNT_APP -->|"[REL-APP-BUS-01] Publish"| SYS_THEME_CNT_BUS
+  SYS_THEME_CNT_APP -->|"[REL-APP-CACHE-01] Cache"| SYS_THEME_CNT_CACHE
+  SYS_THEME_CNT_APP -->|"[REL-APP-DB-01] Read"| SYS_THEME_CNT_DB

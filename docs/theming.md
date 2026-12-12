@@ -64,6 +64,13 @@ inheritance and per-sidecar themes are deferred.
 
 The schema is [`schema/d4-theme.schema.json`](../schema/d4-theme.schema.json).
 
+## Validation
+
+The loader rejects themes whose text/fill contrast is below `3:1` and the JSON
+Schema rejects attempts to change locked tokens, such as making async arrows
+solid. The compiler still warns when a valid token cannot be expressed by a
+particular renderer.
+
 ## Semantic invariants
 
 These are **not** themeable:
