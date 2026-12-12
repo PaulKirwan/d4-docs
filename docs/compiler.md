@@ -87,6 +87,9 @@ The compiler implements §3 of the spec:
   constituent `REL-*` ID appears in the edge label.
 - Nodes are sorted by ID. Edges are sorted by source ID, target ID, `sync`
   (`true` first), then sorted constituent `REL-*` IDs.
+- Cross-system targets — a `SYS-*.CNT-*`/`CMP-*` endpoint in another system —
+  are accepted syntactically but omitted from per-sidecar L1/L2/L3 views. They
+  belong to the registry-level system map (v1.1 Phase 2c).
 - The output is UTF-8, LF, one trailing newline. No timestamps, hostnames,
   absolute paths, random IDs, or environment-dependent values.
 

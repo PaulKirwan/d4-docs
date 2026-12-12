@@ -6,6 +6,42 @@
 
 ---
 
+## 2026-12-12 — v1.1 Phase 2a: cross-sidecar registry (agent)
+
+**Status after session:** Phase 2a implemented; Phase 2b–2e open
+
+### Completed
+
+- [x] DEC-D4-027 accepted the registry + implicit `system.id` namespace model.
+- [x] `tools/d4_registry.py` — registry loading, validation, local path
+      resolution, discovery, and `system_of()`.
+- [x] `d4_model.validate_model` accepts registered cross-system targets and
+      rejects unregistered systems, missing nodes, and cross-system sources.
+- [x] `d4_linter.py` — `--registry`/`--no-registry`, registry sidecars, system-ID
+      matching (`D4-L048`), relationship identity `(system.id, REL-ID)`, and
+      multi-system relationship warning (`D4-L049`).
+- [x] Per-sidecar compiler accepts cross-system targets syntactically and omits
+      those edges from L1/L2/L3 views; the registry-level system map is Phase 2c.
+- [x] `tests/test_registry.py` — 14 tests for loading, discovery, resolution,
+      unregistered systems, missing nodes, sources, duplicates, and compiler
+      omission.
+- [x] `docs/internal/tasks-v1.1.md` and contract updates.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_registry.py -q` → `14 passed`.
+- `python3 -m pytest tests/ -q` → `141 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.` (including Structurizr).
+
+### Next Session
+
+1. Decide EXT/PER scoping (T-2.6).
+2. Implement qualified annotations and config-to-sidecar root mapping (T-2.7,
+   T-2.8).
+3. Build the Mermaid system map (T-2.9).
+
+---
+
 ## 2026-12-12 — v1.1 Phase 2 design: cross-sidecar model (agent)
 
 **Status after session:** design proposal ready for D2/D3 review

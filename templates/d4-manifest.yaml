@@ -13,6 +13,7 @@ tooling:
   - tools/d4_compile.py
   - tools/d4_model.py
   - tools/d4_config.py
+  - tools/d4_registry.py
   - schema/d4-arch.schema.json
   - schema/CHANGELOG.md
   - scripts/compile-all.py

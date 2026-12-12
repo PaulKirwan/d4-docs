@@ -104,6 +104,8 @@ repositories, and forcing one giant sidecar undermines ownership.
   unresolved-reference diagnostics.
 - Add a multi-sidecar example and a cross-repository fixture.
 
+**Status:** Phase 2a implemented on `main`; Phase 2b–2e remain.
+
 **Verification:** two sidecars resolve a declared cross-sidecar relationship;
 the linter rejects unresolved references and duplicate IDs; diagrams remain
 deterministic; migration notes exist.
@@ -155,8 +157,8 @@ command.
 | ID | Decision | Options | Impact |
 | :--- | :--- | :--- | :--- |
 | D1 | `d4.config.yaml` shape and precedence | **accepted** — top-level plus per-sidecar roots, CLI override, auto-discovery (DEC-D4-026) | tool-level; schema unchanged |
-| D2 | Cross-sidecar model | **proposed** — registry of independently owned sidecars; consumer-owned edges; local paths only (see [design](design-cross-sidecar.md)) | sidecar schema unchanged; new registry file |
-| D3 | Cross-sidecar ID grammar | **proposed** — implicit `system.id` namespace; qualified `SYS-ID/REL-ID` annotations; no REL rewrite (see [design](design-cross-sidecar.md)) | additive; no migration |
+| D2 | Cross-sidecar model | **accepted** — registry of independently owned sidecars; consumer-owned edges; local paths only (DEC-D4-027) | sidecar schema unchanged; new registry file |
+| D3 | Cross-sidecar ID grammar | **accepted** — implicit `system.id` namespace; qualified `SYS-ID/REL-ID` annotations; no REL rewrite (DEC-D4-027) | additive; no migration |
 | D4 | Discovery scope | preflight only vs source/API discovery spike vs full | cost/risk |
 | D5 | Interop direction | export only vs import/export vs bidirectional | contract surface |
 | D6 | Contract fields | OpenAPI/AsyncAPI references in the sidecar vs external links only | schema |

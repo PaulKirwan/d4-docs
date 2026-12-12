@@ -160,7 +160,9 @@ def load_and_validate(arch_path: str, schema_path: Optional[str]) -> Tuple[Dict[
     warnings.extend(d for d in schema_diags if d.severity == "warning")
     warnings.extend(check_schema_version(model, arch_path))
     apply_defaults(model)
-    model_diags = validate_model(model, arch_path)
+    # The per-sidecar compiler does not load the registry; accept syntactically
+    # valid cross-system targets and omit those edges from per-sidecar views.
+    model_diags = validate_model(model, arch_path, allow_cross_system=True)
     model_errors = [d for d in model_diags if d.severity == "error"]
     if model_errors:
         raise ModelError(model_errors[0])

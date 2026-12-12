@@ -30,6 +30,7 @@ def test_init_scaffolds_a_working_project(tmp_path: Path) -> None:
         "tools/d4_compile.py",
         "tools/d4_model.py",
         "tools/d4_config.py",
+        "tools/d4_registry.py",
         "d4_linter.py",
         "schema/d4-arch.schema.json",
         "skills/d4/SKILL.md",

@@ -38,6 +38,8 @@ python3 d4_linter.py \
   [--strict-drift] \
   [--config path/to/d4.config.yaml] \
   [--no-config] \
+  [--registry path/to/d4.registry.yaml] \
+  [--no-registry] \
   [--json]
 ```
 
@@ -50,6 +52,10 @@ Rules:
 - `--config` loads default roots from a D4 config file. If it is omitted, the
   linter looks for `d4.config.yaml` next to the sidecar(s); multiple distinct
   files are a configuration error. `--no-config` disables auto-discovery.
+- `--registry` loads a `d4.registry.yaml` and all sidecars it lists, enabling
+  cross-system relationship resolution. If it is omitted, the linter looks for
+  `d4.registry.yaml` next to the sidecar(s); multiple distinct files are a
+  configuration error. `--no-registry` disables auto-discovery.
 - `--schema` defaults to `schema/d4-arch.schema.json` relative to the repository
   root, not the current working directory.
 - `--base-ref` and `--changed-files` are for the boundary audit. They are mutually
@@ -114,6 +120,41 @@ Rules:
 The sidecar schema remains v1.0; the config file is a tool-level convenience and
 does not change the model.
 
+### 3.2 v1.1 cross-sidecar registry
+
+`d4.registry.yaml` lists independently owned sidecars so the linter can resolve
+cross-system relationships:
+
+```yaml
+registry_version: "1.0"
+systems:
+  - id: SYS-PAY
+    sidecar: systems/pay/system.arch.yaml
+    version: "1.0.0"
+  - id: SYS-BILLING
+    sidecar: systems/billing/system.arch.yaml
+```
+
+Rules:
+
+- The registry is optional for single-system repositories.
+- Paths resolve relative to the registry file. The linter never fetches remote
+  sidecars.
+- Every registry `id` MUST match the loaded sidecar's `system.id`; a mismatch is
+  `D4-L048`.
+- Registry sidecars participate in the same global node registry as `--arch`
+  sidecars.
+- Relationship identity is `(system.id, REL-ID)`. The same short `REL-*` string
+  MAY appear in different systems; within one system it remains unique. A short
+  `@arch-rel` that is used by multiple systems produces `D4-L049` and should be
+  qualified as `SYS-ID/REL-ID`.
+- A cross-system target is a fully qualified `SYS-*.CNT-*` or `SYS-*.CNT-*.CMP-*`
+  node in another registered system. It resolves in that system's sidecar.
+- `EXT-*` and `PER-*` remain local/external names and are not registry lookups in
+  v1.1 Phase 2a.
+- Existing per-sidecar diagrams do not include cross-system edges; those belong
+  to the registry-level system map.
+
 ## 4. Validation order
 
 The linter runs in this order and stops before later checks when an earlier
@@ -176,6 +217,8 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Architecture index omits a declared target | `D4-L045` | error |
 | Container/component has no incident relationships | `D4-L046` | warning |
 | Node ID appears more than once in a non-Markdown artifact | `D4-L047` | error |
+| Registry entry system ID does not match the sidecar | `D4-L048` | error |
+| Relationship ID is used by multiple systems in a registry run | `D4-L049` | warning |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -344,6 +387,9 @@ CI must run the linter on:
 - Hostile labels in diagrams.
 - `d4.config.yaml` loading, auto-discovery, precedence, and invalid-config
   diagnostics (v1.1).
+- `d4.registry.yaml` loading, system-ID matching, cross-system target
+  resolution, unregistered systems, missing nodes, and cross-system source
+  rejection (v1.1).
 
 ## 12. Relationship to the pre-v1.0 script
 

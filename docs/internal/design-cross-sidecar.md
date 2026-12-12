@@ -1,6 +1,7 @@
 # Design: Cross-Sidecar and Multi-Repository Modelling
 
-**Status:** Proposal for review — not normative
+**Status:** Accepted for implementation — see
+[DEC-D4-027](decisions.md#dec-d4-027--cross-sidecar-model-and-relationship-identity)
 **Date:** 2026-12-12
 **Plan:** [`plan-v1.1.md`](plan-v1.1.md) (Phase 2)
 **Decision requested:** D2 (model) and D3 (identity) in
@@ -305,9 +306,10 @@ proves insufficient, a later major release can add explicit system-prefixed
 - **Cross-system edges in every per-sidecar L1:** changes the visual contract and
   every golden; use the system map first.
 
-## 12. Decision requested
+## 12. Decision
 
-Accept D2 and D3 as follows:
+Accepted as D2/D3 in
+[DEC-D4-027](decisions.md#dec-d4-027--cross-sidecar-model-and-relationship-identity):
 
 - **D2:** registry of independently owned sidecars; consumer-owned cross-system
   relationships; local paths only in v1.1.
@@ -315,5 +317,6 @@ Accept D2 and D3 as follows:
   `SYS-ID/REL-ID` annotations for cross-repository references; no REL string
   rewrite.
 
-If accepted, the next step is a `DEC-D4-027` entry and Phase 2a tasks in
-`tasks-v1.1.md`.
+Phase 2a is implemented in the registry loader and linter resolution. Phase 2b
+must decide whether `EXT-*`/`PER-*` IDs become system-scoped in registry runs;
+the v1.0 global-uniqueness rule is still applied to them in Phase 2a.

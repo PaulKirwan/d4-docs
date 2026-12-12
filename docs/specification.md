@@ -854,8 +854,10 @@ The reference gate runs:
 - Schema version: `MAJOR.MINOR` in `schema_version`; major mismatch fails.
 - v1.1 backlog: system-namespaced relationship IDs, cross-sidecar relationships,
   `d4.config.yaml`, advanced Structurizr views, three-way document split.
-  The v1.1 root configuration is tool-level and does not change the sidecar
-  schema; see [the linter contract](linter.md#31-v11-configuration).
+  The v1.1 root configuration and cross-sidecar registry are tool-level and do
+  not change the sidecar schema; see
+  [the linter contract](linter.md#31-v11-configuration) and
+  [the registry contract](linter.md#32-v11-cross-sidecar-registry).
 - Any incompatible model change bumps the schema major and requires a migration
   note beside the schema.
 - The former root-level D4 documents and historical review plans were removed.

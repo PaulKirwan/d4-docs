@@ -18,6 +18,7 @@ and linter are implemented and covered by `tests/` and
    - [Implementation plan](docs/internal/plan-v1.md)
    - [v1.0.0 release-hardening plan](docs/internal/plan-v1.0-hardening.md)
    - [v1.1 plan draft](docs/internal/plan-v1.1.md)
+   - [v1.1 tasks](docs/internal/tasks-v1.1.md)
    - [Tasks](docs/internal/tasks-v1.md)
    - [Conformance audit](docs/internal/audit-v1.md)
    - [Pilot evidence](docs/internal/pilot-data-platform.md)

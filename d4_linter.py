@@ -54,6 +54,7 @@ from d4_model import (  # noqa: E402
     ModelError,
     apply_defaults,
     check_schema_version,
+    collect_entities,
     load_sidecar_file,
     load_sidecar_text,
     placeholder_count,
@@ -68,6 +69,11 @@ from d4_config import (  # noqa: E402
     discover_config,
     load_config,
     resolve_roots,
+)
+from d4_registry import (  # noqa: E402
+    RegistryError,
+    discover_registry,
+    load_registry,
 )
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
@@ -319,6 +325,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="path to d4.config.yaml for default roots")
     parser.add_argument("--no-config", action="store_true",
                         help="ignore an auto-discovered d4.config.yaml")
+    parser.add_argument("--registry", default=None,
+                        help="path to d4.registry.yaml for cross-sidecar checks")
+    parser.add_argument("--no-registry", action="store_true",
+                        help="ignore an auto-discovered d4.registry.yaml")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -363,10 +373,57 @@ def main(argv: Optional[List[str]] = None) -> int:
         args.tests = resolve_roots(args.tests, config, "tests", arch_paths)
         args.iac = resolve_roots(args.iac, config, "iac", arch_paths)
 
+    if args.registry and args.no_registry:
+        print("error: --registry and --no-registry are mutually exclusive",
+              file=sys.stderr)
+        return 2
+    registry = None
+    registry_path = args.registry
+    if registry_path is None and not args.no_registry:
+        try:
+            registry_path = discover_registry(arch_paths)
+        except RegistryError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+    if registry_path:
+        try:
+            registry = load_registry(registry_path)
+        except RegistryError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        seen_paths = {os.path.normpath(path) for path in arch_paths}
+        for entry in registry.systems.values():
+            normalized = os.path.normpath(str(entry.sidecar))
+            if normalized not in seen_paths:
+                arch_paths.append(normalized)
+                seen_paths.add(normalized)
+
     sidecars, load_diags = load_sidecars(arch_paths)
     diagnostics.extend(load_diags)
     if load_diags:
         return fatal_exit()
+
+    registry_entities: Optional[Dict[str, Dict[str, Any]]] = None
+    if registry is not None:
+        loaded_by_path = {
+            os.path.normpath(str(path)): model for path, model in sidecars
+        }
+        registry_entities = {}
+        for entry in registry.systems.values():
+            normalized = os.path.normpath(str(entry.sidecar))
+            model = loaded_by_path.get(normalized)
+            if model is None:
+                continue
+            actual = model.get("system", {}).get("id")
+            if actual != entry.system_id:
+                add("D4-L048", "error",
+                    f"registry entry {entry.system_id!r} points at {normalized}, "
+                    f"but that sidecar declares {actual!r}", normalized,
+                    entry.system_id)
+                continue
+            registry_entities[entry.system_id] = collect_entities(model)
+        if any(d["severity"] == "error" for d in diagnostics):
+            return fatal_exit()
 
     # 2. friendly placeholder pre-check — stop before cascading schema errors
     for path, model in sidecars:
@@ -401,18 +458,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     if any(d["severity"] == "error" for d in diagnostics):
         return fatal_exit()
 
-    # 4. global ID registry — duplicates across the run are fatal
-    registry: Dict[str, str] = {}
+    # 4. global ID registry — nodes are global; relationships are namespaced by
+    # their system id in v1.1.
+    id_registry: Dict[str, Tuple[str, str]] = {}
     duplicate = False
     for path, model in sidecars:
+        system_id = model.get("system", {}).get("id", "")
         for eid, kind in collect_ids(model):
-            if eid in registry and registry[eid][0] != path:
+            key = f"{system_id}/{eid}" if kind == "REL" else eid
+            if key in id_registry and id_registry[key][0] != path:
                 add(DIAG_CODES["lint_dup"], "error",
-                    f"{kind} id {eid!r} is declared in both {registry[eid][0]} and "
-                    f"{path}", path, eid)
+                    f"{kind} id {key!r} is declared in both "
+                    f"{id_registry[key][0]} and {path}", path, eid)
                 duplicate = True
             else:
-                registry[eid] = (path, kind)
+                id_registry[key] = (path, kind)
     if duplicate:
         return fatal_exit()
 
@@ -440,17 +500,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 6. per-sidecar model checks with defaults applied
     for path, model in sidecars:
         apply_defaults(model)
-        for d in validate_model(model, path, codes=LINT_CODES):
+        for d in validate_model(model, path, codes=LINT_CODES,
+                                registry_entities=registry_entities):
             add(d.code, d.severity, d.message, d.path, d.id)
     if any(d["severity"] == "error" for d in diagnostics):
         return fatal_exit()
 
     # 7. scan annotations
-    declared_nodes = set(registry.keys())
+    declared_nodes: Set[str] = set()
     declared_rels: Set[str] = set()
+    rel_owners: Dict[str, Set[str]] = {}
     for _, model in sidecars:
+        system_id = model.get("system", {}).get("id", "")
+        for eid, kind in collect_ids(model):
+            if kind != "REL":
+                declared_nodes.add(eid)
         for rel in model.get("system", {}).get("relationships", []) or []:
             declared_rels.add(rel["id"])
+            rel_owners.setdefault(rel["id"], set()).add(system_id)
+    for rel_id, owners in sorted(rel_owners.items()):
+        if len(owners) > 1:
+            add("D4-L049", "warning",
+                f"relationship id {rel_id!r} is used by multiple systems "
+                f"({', '.join(sorted(owners))}); use a qualified annotation",
+                "", rel_id)
 
     annotated_nodes = scan_annotations(args.src, args.iac)
     annotated_rels = scan_rel_annotations(args.src, args.tests, declared_rels)
@@ -479,7 +552,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             continue
         add(DIAG_CODES["lint_ghost_node"], "error",
             f"@arch-id {annotated_id!r} is not declared in any sidecar",
-            annotated_nodes.get(annotated_id, registry.get(annotated_id, ("",))[0]),
+            annotated_nodes.get(annotated_id, id_registry.get(annotated_id, ("",))[0]),
             annotated_id)
     for annotated_id in sorted(annotated_rels):
         if annotated_id not in declared_rels:

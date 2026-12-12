@@ -1000,3 +1000,62 @@ Choose option 3.
 - Follow-ups: keep `linter.md` §3.1, the project starter, and
   `tests/test_config.py` in sync; consider per-sidecar isolation in the
   cross-sidecar phase.
+
+---
+
+## DEC-D4-027 — Cross-sidecar model and relationship identity
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-002 Phase 2; `docs/internal/design-cross-sidecar.md`
+
+### Context
+
+v1.0 relationships resolve inside one sidecar. Real systems span repositories.
+The v1.0 backlog assumed system-prefixed `REL-*` strings, which would break every
+existing relationship and annotation. The design review found that fully
+qualified `SYS-*.CNT-*`/`CMP-*` endpoints already fit the sidecar schema, and
+that the sidecar's `system.id` can namespace relationship IDs without a string
+rewrite.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | System-prefixed `REL-*` strings | Global by construction | Breaking; long; migration for every relationship |
+| 2 | Registry with implicit `system.id` namespace | Additive; readable; no schema-major break | Relationship identity needs the system context |
+| 3 | Central registry owns cross-system edges | Single review point | Edit bottleneck; ownership mismatch |
+| 4 | Recursive sidecar imports | No registry file | Cycles, trust, and ordering complexity |
+
+### Decision
+
+Choose option 2.
+
+- A `d4.registry.yaml` maps system IDs to independently owned sidecar paths and
+  optional version/ref pins.
+- Cross-system relationships are declared by the source sidecar using a fully
+  qualified target node, for example `SYS-BILLING.CNT-INVOICE`.
+- Relationship identity is `(system.id, REL-ID)`. Short `REL-*` strings and
+  annotations remain valid; qualified `SYS-ID/REL-ID` annotations are the
+  cross-repository form.
+- The linter loads registry sidecars from local paths only; it never fetches
+  remotes.
+- Existing per-sidecar L1/L2/L3 views remain unchanged; cross-system edges are
+  omitted there and belong to a registry-level `system-map` view (Phase 2c).
+- The per-sidecar compiler accepts syntactically valid cross-system targets and
+  omits those edges from its views; existence is validated by the linter with a
+  registry.
+- The sidecar schema remains v1.0. The registry is a separate, independently
+  versioned file.
+
+### Consequences
+
+- Positive: cross-repository modelling is additive; existing models, IDs,
+  annotations, and diagrams stay valid.
+- Negative: relationship IDs are not globally unique as strings; tools and
+  reviewers must carry the owning system context. Cross-system edges are not
+  visible in per-sidecar diagrams until the system map lands.
+- Follow-ups: Phase 2a registry loader and linter resolution; Phase 2b
+  EXT/PER scoping and qualified annotations; Phase 2c system map; migration
+  guide.

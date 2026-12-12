@@ -12,6 +12,7 @@ python3 -m py_compile \
   tools/d4_compile.py \
   tools/d4_model.py \
   tools/d4_config.py \
+  tools/d4_registry.py \
   tools/d4_init.py \
   scripts/check-doc-links.py \
   scripts/compile-all.py \
