@@ -80,7 +80,10 @@ from d4_registry import (  # noqa: E402
 )
 from d4_theme import (  # noqa: E402
     ThemeError,
+    is_default_theme,
     load_resolved_theme,
+    theme_name,
+    theme_sha256,
 )
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
@@ -102,6 +105,7 @@ DSL_DECL_RE = re.compile(
 
 HEADER_RE = re.compile(
     r"d4-generated:\s*model-sha256=([0-9a-f]{64})\s+sidecar-sha256=([0-9a-f]{64})\s+"
+    r"(?:theme-name=(\S+)\s+theme-sha256=([0-9a-f]{64})\s+)?"
     r"schema_version=([0-9.]+)\s+level=([123])\s+focus=(\S+)\s+"
     r"target=(mermaid|drawio|plantuml|structurizr|markdown|architecture-index)\s+generator=d4-compiler/(\S+)")
 
@@ -578,7 +582,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 9-10. diagram validation + provenance drift per declared render target
     for path, model in sidecars:
         for target in model.get("system", {}).get("render_targets", []) or []:
-            validate_target(model, target, path, add, args)
+            validate_target(model, target, path, add, args, theme)
 
     # 11. boundary audit
     boundary_audit(sidecars, args, add)
@@ -685,7 +689,7 @@ def check_drawio_structure(artifact_path: str, out_path: str, path: str,
 
 
 def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
-                    add, args) -> None:
+                    add, args, theme: Dict[str, Any]) -> None:
     out_path = target.get("output", "")
     fmt = target.get("format", "")
     level = target.get("zoom_level")
@@ -720,7 +724,7 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
         add(DIAG_CODES["lint_header"], "error",
             f"missing or malformed provenance header in {out_path}", path)
         return
-    check_header(header, model, level, focus, fmt, out_path, path, add, args)
+    check_header(header, model, level, focus, fmt, out_path, path, add, args, theme)
 
     if fmt == "drawio":
         check_drawio_structure(artifact_path, out_path, path, add)
@@ -786,9 +790,25 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
 
 def check_header(header: "re.Match[str]", model: Dict[str, Any], level: int,
                  focus: Optional[str], fmt: str, out_path: str, path: str,
-                 add, args) -> None:
-    model_hash, sidecar_hash, schema_version, hdr_level, hdr_focus, hdr_target, _ = \
-        header.groups()
+                 add, args, theme: Dict[str, Any]) -> None:
+    (model_hash, sidecar_hash, hdr_theme_name, hdr_theme_hash,
+     schema_version, hdr_level, hdr_focus, hdr_target, _) = header.groups()
+    if is_default_theme(theme):
+        if hdr_theme_name is not None:
+            add("D4-L053", "error",
+                f"{out_path}: compiled with theme {hdr_theme_name!r}; pass the "
+                "same theme/config to verify it", path)
+    else:
+        want_name = theme_name(theme)
+        want_hash = theme_sha256(theme)
+        if hdr_theme_name is None:
+            add("D4-L053", "error",
+                f"{out_path}: missing theme provenance for configured theme "
+                f"{want_name!r} (recompile)", path)
+        elif (hdr_theme_name, hdr_theme_hash) != (want_name, want_hash):
+            add("D4-L053", "error",
+                f"{out_path}: theme {hdr_theme_name!r} does not match configured "
+                f"theme {want_name!r} (recompile)", path)
     want_focus = focus if (level == 3 and focus) else "-"
     if hdr_focus != want_focus:
         add(DIAG_CODES["lint_header"], "error",

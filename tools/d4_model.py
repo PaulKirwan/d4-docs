@@ -626,11 +626,22 @@ def model_sha256(model: Dict[str, Any], target: str, level: int, focus: Optional
 
 
 def provenance_header(model: Dict[str, Any], target: str, level: int,
-                      focus: Optional[str]) -> str:
+                      focus: Optional[str],
+                      theme: Optional[Dict[str, Any]] = None) -> str:
     focus_field = focus if (level == 3 and focus) else "-"
+    theme_fields = ""
+    if theme is not None:
+        from d4_theme import is_default_theme, theme_name, theme_sha256
+
+        if not is_default_theme(theme):
+            theme_fields = (
+                f" theme-name={theme_name(theme)}"
+                f" theme-sha256={theme_sha256(theme)}"
+            )
     return (
         f"d4-generated: model-sha256={model_sha256(model, target, level, focus)} "
-        f"sidecar-sha256={sidecar_sha256(model)} schema_version={SCHEMA_VERSION} "
+        f"sidecar-sha256={sidecar_sha256(model)}{theme_fields} "
+        f"schema_version={SCHEMA_VERSION} "
         f"level={level} focus={focus_field} target={target} generator={GENERATOR}"
     )
 

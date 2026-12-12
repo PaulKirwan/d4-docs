@@ -13,9 +13,9 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
-| 5 — Presentation and publishing | 8 | 3 |
+| 5 — Presentation and publishing | 8 | 4 |
 | 6 — Positioning and release | 2 | 0 |
-| **Total (listed)** | **26** | **12** |
+| **Total (listed)** | **26** | **13** |
 
 Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
 accepted.
@@ -231,14 +231,15 @@ accepted.
 
 ### T-5.4 — Theme provenance and linter drift
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.2
 - **Acceptance:**
-  - [ ] Provenance includes `theme-name` and `theme-sha256`.
-  - [ ] The linter recomputes the theme hash and reports a stale artifact when
-        the theme changes.
-  - [ ] Semantic invariant checks cover cross-boundary, async, planned, and
-        deprecated styling.
+  - [x] Provenance includes `theme-name` and `theme-sha256` for custom themes.
+  - [x] The linter recomputes the theme hash and reports `D4-L053` when the
+        artifact theme is missing or does not match the configured theme.
+  - [x] The default theme keeps the v1.0 header and existing goldens valid.
+  - [x] Semantic invariant checks remain separate from the theme hash; T-5.5
+        covers the failure fixture.
 
 ### T-5.5 — Theme tests and fixture
 

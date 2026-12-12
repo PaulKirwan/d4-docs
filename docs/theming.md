@@ -1,8 +1,7 @@
 # Diagram Themes (v1.1)
 
 **Status:** v1.1 in progress. The default theme, loader, config key, CLI
-selection, and adapter application are implemented. Theme provenance is tracked
-as T-5.4.
+selection, adapter application, and theme provenance are implemented.
 
 D4 ships a built-in `default` theme that reproduces the v1.0 visual contract.
 Projects can override presentation tokens to match an in-house style without
@@ -99,6 +98,7 @@ drift once T-5.4 lands.
 
 - Some tokens are best-effort per renderer. The compiler warns when a token
   cannot be applied instead of silently ignoring it.
-- Theme provenance (`theme-name` / `theme-sha256`) is tracked in T-5.4.
+- Custom-theme artifacts carry `theme-name`/`theme-sha256`; lint without the same
+  theme/config is a `D4-L053` error.
 - Theme inheritance beyond `default`, per-sidecar themes, icons, and tech-stack
   logos are deferred.

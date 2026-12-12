@@ -267,7 +267,7 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         edge_index += 1
 
     body = "\n".join(lines) + "\n"
-    header = provenance_header(model, "mermaid", level, focus)
+    header = provenance_header(model, "mermaid", level, focus, theme=theme)
     return f"%% {header}\n{body}"
 
 
@@ -339,7 +339,7 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
     styles = drawio_styles(theme)
     sys_id = model["system"]["id"]
     aliases = assign_aliases([n["id"] for n in nodes])
-    header = provenance_header(model, "drawio", level, focus)
+    header = provenance_header(model, "drawio", level, focus, theme=theme)
     sys_node = next((n for n in nodes if n["kind"] == "SYS"), None)
     if level == 3:
         boundary_id = f"b-{sanitize_alias(focus)}"
@@ -528,7 +528,7 @@ def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
     sys_id = model["system"]["id"]
     entities = {n["id"]: n for n in nodes}
     aliases = assign_aliases([n["id"] for n in nodes])
-    header = provenance_header(model, "plantuml", level, focus)
+    header = provenance_header(model, "plantuml", level, focus, theme=theme)
     include = "<C4/C4_Container>" if level in (1, 2) else "<C4/C4_Component>"
 
     lines: List[str] = ["@startuml", f"!include {include}", "", plantuml_tag_block(theme), ""]
@@ -707,7 +707,7 @@ def render_structurizr(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
     if sys_node is None:
         sys_node = {"id": sys_id, "kind": "SYS", **model["system"]}
     aliases = assign_aliases(sorted({n["id"] for n in nodes} | {sys_id}))
-    header = provenance_header(model, "structurizr", level, focus)
+    header = provenance_header(model, "structurizr", level, focus, theme=theme)
 
     containers = [n for n in nodes if n["kind"] == "CNT"]
     components = [n for n in nodes if n["kind"] == "CMP"]
@@ -1010,7 +1010,7 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                     theme: Optional[Dict[str, Any]] = None) -> str:
     theme = theme or DEFAULT_THEME
     sys_node = model["system"]
-    header = provenance_header(model, "markdown", level, focus)
+    header = provenance_header(model, "markdown", level, focus, theme=theme)
     mermaid = render_mermaid(nodes, edges, model, level, focus, theme=theme)
     mermaid_body = mermaid.split("\n", 1)[1] if "\n" in mermaid else mermaid
 
@@ -1084,7 +1084,7 @@ def render_architecture_index(model: Dict[str, Any], arch_path: str,
                               theme: Optional[Dict[str, Any]] = None) -> str:
     theme = theme or DEFAULT_THEME
     sys_node = model["system"]
-    header = provenance_header(model, "architecture-index", 1, None)
+    header = provenance_header(model, "architecture-index", 1, None, theme=theme)
 
     declared_index = next(
         (t for t in sys_node.get("render_targets", []) or []

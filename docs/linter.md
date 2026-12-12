@@ -225,6 +225,7 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Draw.io edge endpoint references a missing cell | `D4-L050` | error |
 | Draw.io cell has a missing parent | `D4-L051` | error |
 | Duplicate Draw.io cell ID | `D4-L052` | error |
+| Artifact theme provenance missing or mismatched | `D4-L053` | error |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -320,17 +321,20 @@ artifact. The linter does not require a synthetic aggregate ID.
 The linter parses the header:
 
 ```text
-d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown|architecture-index> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<hex> sidecar-sha256=<hex> [theme-name=<name> theme-sha256=<hex>] schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown|architecture-index> generator=d4-compiler/<semver>
 ```
 
-It recomputes `model-sha256` using the same canonicalization as the compiler
-(spec §4.6) and compares. Failure cases:
+The theme fields are present only for a custom theme; the default theme omits
+them. It recomputes `model-sha256` using the same canonicalization as the
+compiler (spec §4.6) and compares. Failure cases:
 
 - header missing or malformed → `D4-L020`;
 - `model-sha256` mismatch → `D4-L021` (stale artifact);
 - `sidecar-sha256` mismatch → `D4-L022` (warning; error if `--strict-drift`);
 - schema version mismatch → `D4-L023`;
-- mtime older than the sidecar → `D4-L024` (fallback warning only).
+- mtime older than the sidecar → `D4-L024` (fallback warning only);
+- theme provenance missing or mismatched → `D4-L053` (custom theme expected,
+  wrong theme, or a themed artifact linted without its theme).
 
 Fresh clones, checkout order, and file restoration MUST NOT cause false failures.
 The content hash is the source of truth.

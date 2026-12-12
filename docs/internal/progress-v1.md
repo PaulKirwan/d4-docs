@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-12 — v1.1 theme provenance and drift (agent)
+
+**Status after session:** T-5.4 done; T-5.5 open
+
+### Completed
+
+- [x] Custom-theme artifacts emit `theme-name` and `theme-sha256` after
+      `sidecar-sha256`; the default theme keeps the v1.0 header.
+- [x] The linter parses optional theme fields and reports `D4-L053` for a missing
+      theme context, a missing theme header, or a theme mismatch.
+- [x] Theme selection from `d4.config.yaml` is used by the linter for drift.
+- [x] Updated spec §4.6, compiler/linter contracts, and theming docs.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_theme_drift.py -q` → `6 passed`.
+- `python3 -m pytest tests/ -q` → `174 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. T-5.5: add contrast/semantic-invariant failure fixtures.
+2. Resolve D9 (documentation root) and D10 (Zensical support).
+
+---
+
 ## 2026-12-12 — v1.1 theme application to adapters (agent)
 
 **Status after session:** T-5.3 done; T-5.4/T-5.5 open

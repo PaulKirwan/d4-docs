@@ -691,8 +691,13 @@ Boundaries use `[SYS-ID] Name` and no stereotype/standards. Persons use
 Every generated artifact begins with a provenance header. Exact field order:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown|architecture-index> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> [theme-name=<name> theme-sha256=<64-hex>] schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown|architecture-index> generator=d4-compiler/<semver>
 ```
+
+`theme-name` and `theme-sha256` are v1.1 additions. They are present only when a
+custom theme is active; the default theme omits them so v1.0 artifacts remain
+valid. `theme-sha256` is the SHA-256 of the canonicalized resolved theme
+(defaults merged with overrides); comments and file paths do not participate.
 
 Header syntax by target:
 

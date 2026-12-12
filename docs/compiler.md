@@ -110,11 +110,13 @@ requirement and is checked by the CI determinism test.
 The compiler emits the exact header format from spec §4.6:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> [theme-name=<name> theme-sha256=<64-hex>] schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
 ```
 
 - `model-sha256`: canonicalized filtered model, as defined in spec §4.6.
 - `sidecar-sha256`: canonicalized full sidecar.
+- `theme-name` / `theme-sha256`: present only when a custom theme is active; the
+  default theme omits them so v1.0 artifacts remain valid.
 - `focus=-` when no focus.
 - The header is excluded from both hashes.
 - The compiler MUST recompute both hashes from the same parsed model; it MUST NOT
