@@ -78,6 +78,10 @@ from d4_registry import (  # noqa: E402
     discover_registry,
     load_registry,
 )
+from d4_theme import (  # noqa: E402
+    ThemeError,
+    load_resolved_theme,
+)
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
 
@@ -328,6 +332,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="path to d4.config.yaml for default roots")
     parser.add_argument("--no-config", action="store_true",
                         help="ignore an auto-discovered d4.config.yaml")
+    parser.add_argument("--theme", default=None,
+                        help="path to a d4.theme.yaml; overrides the config theme")
     parser.add_argument("--registry", default=None,
                         help="path to d4.registry.yaml for cross-sidecar checks")
     parser.add_argument("--no-registry", action="store_true",
@@ -375,6 +381,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         args.src = resolve_roots(args.src, config, "src", arch_paths)
         args.tests = resolve_roots(args.tests, config, "tests", arch_paths)
         args.iac = resolve_roots(args.iac, config, "iac", arch_paths)
+
+    try:
+        theme = load_resolved_theme(config.theme if config else None, args.theme)
+    except ThemeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.registry and args.no_registry:
         print("error: --registry and --no-registry are mutually exclusive",

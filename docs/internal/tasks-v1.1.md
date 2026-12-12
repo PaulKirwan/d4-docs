@@ -13,9 +13,9 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
-| 5 — Presentation and publishing | 8 | 0 |
+| 5 — Presentation and publishing | 8 | 2 |
 | 6 — Positioning and release | 2 | 0 |
-| **Total (listed)** | **26** | **9** |
+| **Total (listed)** | **26** | **11** |
 
 Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
 accepted.
@@ -198,25 +198,25 @@ accepted.
 
 ### T-5.1 — Theme token model and default theme
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** DEC-D4-026, DEC-D4-028
 - **Acceptance:**
-  - [ ] Default theme tokens reproduce the current spec §4.1 palette, anatomy,
+  - [x] Default theme tokens reproduce the current spec §4.1 palette, anatomy,
         edge styles, and status modifiers.
-  - [ ] Themeable tokens are separated from semantic invariants.
-  - [ ] Unknown theme tokens fail validation.
-  - [ ] A theme reference is valid against a JSON Schema or documented schema.
+  - [x] Themeable tokens are separated from semantic invariants.
+  - [x] Unknown theme tokens fail validation.
+  - [x] A theme reference is valid against `schema/d4-theme.schema.json`.
 
 ### T-5.2 — Theme loader and config integration
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.1
 - **Acceptance:**
-  - [ ] `tools/d4_theme.py` loads `d4.theme.yaml`, applies `extends: default`,
+  - [x] `tools/d4_theme.py` loads `d4.theme.yaml`, applies `extends: default`,
         and resolves overrides deterministically.
-  - [ ] `d4.config.yaml` supports `theme: ./themes/acme.yaml`.
-  - [ ] CLI `--theme` can override the config for one run.
-  - [ ] Missing/invalid theme files exit with an actionable error.
+  - [x] `d4.config.yaml` supports `theme: ./themes/acme.yaml`.
+  - [x] CLI `--theme` can override the config for one run.
+  - [x] Missing/invalid theme files exit with an actionable error.
 
 ### T-5.3 — Apply themes to every adapter
 

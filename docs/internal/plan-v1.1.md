@@ -153,8 +153,9 @@ style. Generated pages assume `docs/`, and there is no documented publishing
 path. The data-platform pilot already builds a Zensical site from D4-generated
 pages, which proves the workflow but leaves it undocumented and unautomated.
 
-**Status:** theme model accepted in DEC-D4-028; implementation starts at T-5.1.
-D9 (documentation root) and D10 (Zensical support) remain open.
+**Status:** theme model accepted in DEC-D4-028; T-5.1/T-5.2 (token model,
+loader, config, CLI) implemented. T-5.3–T-5.5 apply the theme to adapters and
+provenance. D9 (documentation root) and D10 (Zensical support) remain open.
 
 **Changes:**
 

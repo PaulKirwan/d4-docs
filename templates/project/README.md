@@ -4,6 +4,7 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation**.
 
 - Source of truth: `system.arch.yaml`
 - Architecture docs: `docs/architecture/`
+- Diagram theme: `themes/default.yaml` (copy and override for an in-house style)
 - Agent instructions: `AGENTS.md` and `skills/d4/SKILL.md`
 
 ## First steps

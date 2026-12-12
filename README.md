@@ -49,6 +49,7 @@ harness wrappers.
 - [Getting started](docs/getting-started.md)
 - [Upgrading an existing project](docs/upgrading.md)
 - [Quick reference](docs/quick-reference.md)
+- [Diagram themes](docs/theming.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [D4 v1.0 specification](docs/specification.md)
 - [Compiler contract](docs/compiler.md)

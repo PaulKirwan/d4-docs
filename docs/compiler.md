@@ -34,6 +34,9 @@ python3 tools/d4_compile.py render \
   --level 1|2|3 \
   [--focus SYS-...CNT-...] \
   --out path/to/artifact \
+  [--config path/to/d4.config.yaml] \
+  [--no-config] \
+  [--theme path/to/d4.theme.yaml] \
   [--json]
 
 # Generate tickets
@@ -53,6 +56,12 @@ Rules:
 - `--out` is required for both modes. `--out -` MAY write to stdout for render
   mode; diagnostics always go to stderr.
 - `--target` is case-sensitive lowercase.
+- `--config` loads theme defaults from `d4.config.yaml`; if it is omitted, the
+  compiler discovers a config next to the sidecar. `--no-config` disables
+  discovery. `--theme` overrides the config theme for one run.
+- Theme loading and selection are v1.1; adapter application and theme provenance
+  are tracked as T-5.3/T-5.4. Until then `--theme` validates the theme and
+  reports its name in `--json` output without changing the rendered bytes.
 - The compiler MUST NOT read `render_targets` to decide what to compile; that is
   the linter’s job. It compiles exactly the requested target/level/focus.
 - Exit codes: `0` success, `2` validation/usage error, `3` unsupported
@@ -477,6 +486,8 @@ Diagnostics go to stderr. `--json` adds a structured object with `code`,
 - Ticket-mode golden tests for planned/active/deprecated/`plan_refs` cases.
 - Repository scripts: `scripts/compile-all.py --check` for committed-artifact
   freshness and `scripts/check-determinism.py` for byte-identical repeat runs.
+- Theme loading, default/override merge, invalid-theme diagnostics, and CLI/config
+  selection (v1.1).
 
 ## 15. Agent workflow
 

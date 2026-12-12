@@ -7,6 +7,7 @@ limited to paths and defaults; it does not carry model semantics.
 Shape:
 
     config_version: "1.0"
+    theme: ./themes/acme.yaml
     src: [src, apps]
     tests: [tests]
     iac: [iac, compose]
@@ -33,7 +34,7 @@ import yaml
 CONFIG_FILENAME = "d4.config.yaml"
 CONFIG_VERSION = "1.0"
 ROOT_KEYS = ("src", "tests", "iac")
-TOP_LEVEL_KEYS = {"config_version", *ROOT_KEYS, "sidecars"}
+TOP_LEVEL_KEYS = {"config_version", *ROOT_KEYS, "sidecars", "theme"}
 SIDECAR_KEYS = {"path", *ROOT_KEYS}
 
 
@@ -46,6 +47,7 @@ class D4Config:
     path: Path
     roots: dict[str, list[str]]
     sidecar_roots: dict[str, dict[str, list[str]]]
+    theme: Optional[str] = None
 
     def roots_for(self, sidecar_path: str, category: str) -> list[str]:
         """Return configured roots for one sidecar/category, with fallback."""
@@ -108,6 +110,16 @@ def load_config(path: str | Path) -> D4Config:
         )
 
     base = config_path.parent
+    theme_value = data.get("theme")
+    theme: Optional[str] = None
+    if theme_value is not None:
+        if not isinstance(theme_value, str) or not theme_value:
+            raise ConfigError(f"{config_path}: theme must be a non-empty path")
+        theme_path = Path(theme_value).expanduser()
+        if not theme_path.is_absolute():
+            theme_path = base / theme_path
+        theme = str(theme_path.resolve())
+
     roots = {
         key: _resolve_roots(_string_list(data.get(key), key), base)
         for key in ROOT_KEYS
@@ -147,7 +159,7 @@ def load_config(path: str | Path) -> D4Config:
             if category in entry
         }
 
-    return D4Config(config_path, roots, sidecar_roots)
+    return D4Config(config_path, roots, sidecar_roots, theme)
 
 
 def discover_config(sidecar_paths: Iterable[str]) -> Optional[Path]:

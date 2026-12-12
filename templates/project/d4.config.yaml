@@ -5,6 +5,10 @@
 # flags override the corresponding list.
 config_version: "1.0"
 
+# Uncomment to use a project theme. The scaffold includes themes/default.yaml
+# as a starting point; copy it to themes/<name>.yaml and override tokens.
+# theme: ./themes/default.yaml
+
 src:
   - src
 tests:

@@ -9,7 +9,7 @@ that split is [`templates/d4-manifest.yaml`](../templates/d4-manifest.yaml).
 | :--- | :--- | :--- |
 | **Tooling** | `d4_linter.py`, `tools/d4_compile.py`, `schema/`, `scripts/`, `skills/d4` | Safe to refresh from D4 |
 | **Harness wrappers** | `.agents/skills/d4`, `.agents/rules/d4.md`, `.cursor/rules/d4.mdc`; optional Windsurf, Cline, Roo, Continue, Junie, Amazon Q, and Kilo Code rules | Safe to refresh; optional rules require `--all-harnesses` |
-| **Scaffold-once** | `system.arch.yaml`, `d4.config.yaml`, `AGENTS.md`, `README.md`, `docs/`, `.github/workflows/d4.yml`, `src/`, `tests/`, `iac/`, `templates/documents/` | Never overwritten by `--update` |
+| **Scaffold-once** | `system.arch.yaml`, `d4.config.yaml`, `themes/`, `AGENTS.md`, `README.md`, `docs/`, `.github/workflows/d4.yml`, `src/`, `tests/`, `iac/`, `templates/documents/` | Never overwritten by `--update` |
 | **Repo-internal** | `examples/`, `docs/internal/`, the D4 repo’s own tests/workflows | Never copied into a project |
 
 The harness mappings live in the manifest. Reference copies are kept under
@@ -46,6 +46,7 @@ roots:
 
 ```yaml
 config_version: "1.0"
+theme: ./themes/acme.yaml
 src: [src, apps]
 tests: [tests]
 iac: [iac, compose]
@@ -53,7 +54,8 @@ iac: [iac, compose]
 
 The linter auto-discovers the file next to the sidecar, or accepts
 `--config path/to/d4.config.yaml`. CLI roots override the config. See
-[the linter contract](linter.md#31-v11-configuration).
+[the linter contract](linter.md#31-v11-configuration) and
+[diagram themes](theming.md).
 
 ## Recommended workflow
 

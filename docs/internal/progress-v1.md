@@ -6,6 +6,38 @@
 
 ---
 
+## 2026-12-12 — v1.1 theme loader implemented (agent)
+
+**Status after session:** T-5.1/T-5.2 done; adapter application and provenance
+remain
+
+### Completed
+
+- [x] `schema/d4-theme.schema.json` — theme token schema.
+- [x] `tools/d4_theme.py` — built-in default theme, loading, schema validation,
+      `extends: default`, recursive merge, canonical theme hash, and CLI/config
+      selection.
+- [x] `d4.config.yaml` gains `theme`; the linter and compiler accept `--theme`
+      and the compiler accepts `--config`/`--no-config`.
+- [x] `templates/project/themes/default.yaml` and a commented theme entry in the
+      project config.
+- [x] `docs/theming.md`, compiler/linter contract updates, and `tests/test_theme.py`.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_theme.py -q` → `13 passed`.
+- `python3 -m pytest tests/ -q` → `159 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.` (including Structurizr).
+
+### Next Session
+
+1. T-5.3: apply the resolved theme to Mermaid, Draw.io, PlantUML, Structurizr,
+   and Markdown.
+2. T-5.4: add `theme-name`/`theme-sha256` provenance and drift checks.
+3. T-5.5: add custom-theme goldens and a semantic-invariant failure fixture.
+
+---
+
 ## 2026-12-12 — v1.1 presentation requirements added to the plan (agent)
 
 **Status after session:** D8 accepted; D9 and D10 open

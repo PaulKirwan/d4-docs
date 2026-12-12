@@ -16,6 +16,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import d4_linter  # noqa: E402
 import d4_model  # noqa: E402
+import d4_theme  # noqa: E402
 
 
 def run_compiler(*args: str) -> subprocess.CompletedProcess:
@@ -64,3 +65,11 @@ def test_linter_help_reports_the_same_version() -> None:
     )
     assert result.returncode == 0, result.stderr
     assert f"D4 Traceability & Drift Linter v{d4_model.VERSION}" in result.stdout
+
+
+def test_theme_schema_and_runtime_versions_agree() -> None:
+    assert d4_theme.THEME_VERSION == d4_model.SCHEMA_VERSION
+    schema = json.loads(
+        (REPO_ROOT / "schema" / "d4-theme.schema.json").read_text(encoding="utf-8")
+    )
+    assert f"theme_version {d4_theme.THEME_VERSION}" in schema["title"]

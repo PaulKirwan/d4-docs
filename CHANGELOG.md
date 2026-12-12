@@ -4,6 +4,17 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- v1.1 diagram theme model: `d4.theme.yaml`, the built-in `default` theme,
+  a JSON Schema, and `theme` selection from `d4.config.yaml` or `--theme`.
+  Adapter application and theme provenance are in progress.
+- `d4.config.yaml` root configuration, auto-discovery, and CLI override.
+- `d4.registry.yaml` cross-sidecar resolution and `(system.id, REL-ID)`
+  relationship identity.
+
 ## [1.0.1] — 2026-12-12
 
 **Status:** patch release.

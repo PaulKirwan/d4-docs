@@ -14,7 +14,9 @@ tooling:
   - tools/d4_model.py
   - tools/d4_config.py
   - tools/d4_registry.py
+  - tools/d4_theme.py
   - schema/d4-arch.schema.json
+  - schema/d4-theme.schema.json
   - schema/CHANGELOG.md
   - scripts/compile-all.py
   - scripts/check-doc-links.py
@@ -59,6 +61,7 @@ harnesses:
 scaffold_once:
   - system.arch.yaml
   - d4.config.yaml
+  - themes/
   - AGENTS.md
   - README.md
   - docs/

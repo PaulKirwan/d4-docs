@@ -38,6 +38,7 @@ python3 d4_linter.py \
   [--strict-drift] \
   [--config path/to/d4.config.yaml] \
   [--no-config] \
+  [--theme path/to/d4.theme.yaml] \
   [--registry path/to/d4.registry.yaml] \
   [--no-registry] \
   [--json]
@@ -52,6 +53,8 @@ Rules:
 - `--config` loads default roots from a D4 config file. If it is omitted, the
   linter looks for `d4.config.yaml` next to the sidecar(s); multiple distinct
   files are a configuration error. `--no-config` disables auto-discovery.
+- `--theme` selects the diagram theme for theme drift checks; it overrides the
+  `theme` in `d4.config.yaml`. Theme application is v1.1 (T-5.3/T-5.4).
 - `--registry` loads a `d4.registry.yaml` and all sidecars it lists, enabling
   cross-system relationship resolution. If it is omitted, the linter looks for
   `d4.registry.yaml` next to the sidecar(s); multiple distinct files are a
@@ -393,6 +396,8 @@ CI must run the linter on:
 - `d4.registry.yaml` loading, system-ID matching, cross-system target
   resolution, unregistered systems, missing nodes, and cross-system source
   rejection (v1.1).
+- Theme selection from config/CLI, invalid theme diagnostics, and theme drift
+  (v1.1).
 
 ## 12. Relationship to the pre-v1.0 script
 

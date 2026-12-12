@@ -21,6 +21,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from d4_config import ConfigError, discover_config, load_config  # noqa: E402
+from d4_theme import ThemeError, load_resolved_theme  # noqa: E402
+
 from d4_model import (  # noqa: E402
     DIAG_CODES,
     GENERATOR,
@@ -1042,6 +1045,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_render.add_argument("--focus", default=None, help="CNT-ID, required for level 3")
     p_render.add_argument("--out", required=True)
     p_render.add_argument("--schema", default=None)
+    p_render.add_argument("--config", default=None,
+                          help="path to d4.config.yaml (default: next to sidecar)")
+    p_render.add_argument("--no-config", action="store_true",
+                          help="ignore an auto-discovered d4.config.yaml")
+    p_render.add_argument("--theme", default=None,
+                          help="path to a d4.theme.yaml; overrides the config theme")
     p_render.add_argument("--json", action="store_true")
 
     p_tickets = sub.add_parser("tickets", help="generate work breakdown")
@@ -1054,6 +1063,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.command:
         parser.print_help(sys.stderr)
         return 2
+
+    theme = None
+    if args.command == "render":
+        if args.config and args.no_config:
+            print("error: --config and --no-config are mutually exclusive",
+                  file=sys.stderr)
+            return 2
+        try:
+            config_path = args.config
+            if config_path is None and not args.no_config:
+                config_path = discover_config([args.arch])
+            config = load_config(config_path) if config_path else None
+            theme = load_resolved_theme(
+                config.theme if config else None, args.theme
+            )
+        except (ConfigError, ThemeError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
 
     try:
         model, _warnings = load_and_validate(args.arch, args.schema)
@@ -1154,6 +1181,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "nodes": len(nodes),
             "edges": len(edges),
             "model_sha256": model_sha256(model, args.target, args.level, args.focus),
+            "theme": theme["name"] if theme else "default",
             "out": args.out,
         }))
     return 0
