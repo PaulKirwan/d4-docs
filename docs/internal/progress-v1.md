@@ -6,6 +6,28 @@
 
 ---
 
+## 2026-12-12 — v1.2 plan and first decisions (agent)
+
+**Status after session:** v1.2 plan/tasks drafted; Phase 1 decisions accepted
+
+### Completed
+
+- [x] [`plan-v1.2.md`](plan-v1.2.md): multi-repository visualization and interop.
+- [x] [`tasks-v1.2.md`](tasks-v1.2.md): Phase 1/2/4 task breakdown.
+- [x] DEC-D4-033: EXT/PER identity is `(system.id, ID)`.
+- [x] DEC-D4-034: qualified `SYS-ID/ID` annotations plus per-sidecar roots;
+      ambiguous short annotations are `D4-L054`.
+- [x] DEC-D4-035: registry-level Mermaid `system-map` and `--system-map`
+      linter validation; per-sidecar views unchanged.
+
+### Next Session
+
+1. T-1.1: implement EXT/PER system identity.
+2. T-1.2/T-1.3: qualified annotations and root-to-sidecar mapping.
+3. T-2.1: system-map command.
+
+---
+
 ## 2026-12-12 — v1.1.0 release (agent)
 
 **Status after session:** v1.1.0 released

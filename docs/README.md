@@ -44,8 +44,10 @@ Implementation history is kept separately and is not required to use D4:
 
 - [Implementation plan](internal/plan-v1.md)
 - [v1.0.0 release-hardening plan](internal/plan-v1.0-hardening.md)
-- [v1.1 plan draft](internal/plan-v1.1.md)
+- [v1.1 plan](internal/plan-v1.1.md)
 - [v1.1 tasks](internal/tasks-v1.1.md)
+- [v1.2 plan](internal/plan-v1.2.md)
+- [v1.2 tasks](internal/tasks-v1.2.md)
 - [Tasks](internal/tasks-v1.md)
 - [Progress log](internal/progress-v1.md)
 - [Decision log](internal/decisions.md)

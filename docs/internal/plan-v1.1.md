@@ -20,7 +20,8 @@ multi-repository capabilities that real teams need, without reopening the v1.0
 model or ID grammar until the evidence and decisions justify it.
 
 The v1.1 scope is complete and released as `v1.1.0`. Multi-repository
-visualization and interop are deferred to v1.2 by DEC-D4-032.
+visualization and interop are deferred to v1.2 by DEC-D4-032; see
+[`plan-v1.2.md`](plan-v1.2.md).
 
 ## 2. Evidence driving v1.1
 

@@ -19,7 +19,8 @@
 | **Total (listed)** | **28** | **21** |
 
 Phase 2b–2e and Phase 4 are deferred to v1.2 by DEC-D4-032; their task rows
-remain visible for planning but are not v1.1 release blockers.
+remain visible for planning but are not v1.1 release blockers. v1.2 execution is
+tracked in [`tasks-v1.2.md`](tasks-v1.2.md).
 
 ---
 

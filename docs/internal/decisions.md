@@ -1431,3 +1431,173 @@ Choose option 2.
   visible in a system map; v1.1 release notes must state that.
 - Follow-ups: v1.2 backlog; keep the registry slice marked "validation only" in
   the plan and docs.
+
+---
+
+## DEC-D4-033 — System-scoped EXT/PER identity
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-003 Phase 1, T-1.1
+
+### Context
+
+In a registry run, node IDs are currently global. Container and component IDs
+include the system prefix, but `EXT-*` and `PER-*` do not. Two systems commonly
+share an external name such as `EXT-STRIPE`; global uniqueness forces artificial
+renames and makes annotations ambiguous.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Keep EXT/PER globally unique | No identity change | Artificial names; annotation friction |
+| 2 | Scope EXT/PER by `system.id` | Natural multi-system identity | Annotations need context or qualification |
+| 3 | Prefix IDs with the system, e.g. `EXT-PAY-STRIPE` | Global by construction | Breaking; verbose; changes diagrams |
+
+### Decision
+
+Choose option 2.
+
+- `SYS`, `CNT`, and `CMP` IDs remain globally unique; `CNT`/`CMP` already include
+  the system prefix.
+- `EXT-*` and `PER-*` identity is `(system.id, ID)`. The same short external or
+  person ID MAY appear in different systems.
+- Within one system the short ID remains unique. Duplicate EXT/PER within a
+  system is still an error.
+- Cross-system relationships still target governed `CNT`/`CMP` nodes only;
+  `EXT-*`/`PER-*` remain local/external endpoints.
+- Diagrams and labels are unchanged; the system scope is metadata, not part of
+  the displayed ID.
+- The sidecar schema stays `1.0`; this is a registry/annotation identity change.
+
+### Consequences
+
+- Positive: systems can reuse external names naturally; no migration of
+  diagrams; no schema bump.
+- Negative: short annotations need a system context when the same ID exists in
+  multiple systems; qualified annotations become necessary in registry runs.
+- Follow-ups: T-1.1 implementation; T-1.2 qualified annotations; T-1.3
+  root-to-sidecar mapping.
+
+---
+
+## DEC-D4-034 — Qualified annotations and root-to-sidecar mapping
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-003 Phase 1, T-1.2/T-1.3
+
+### Context
+
+Once EXT/PER IDs are system-scoped, a short `@arch-id: EXT-STRIPE` can match more
+than one system. The linter also needs to know which roots belong to which
+sidecar so an annotation found under a mapped root resolves in the right system.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Short annotations only; require global uniqueness | Simple | Reintroduces the collision problem |
+| 2 | Qualified `SYS-ID/ID` plus short annotations when unambiguous | Backward compatible; explicit | One new annotation form |
+| 3 | One annotation file per system | Explicit | New file format; migration |
+
+### Decision
+
+Choose option 2.
+
+Accepted annotation forms:
+
+```text
+@arch-id: SYS-PAY.CNT-API
+@arch-rel: REL-API-LEDGER-01
+@arch-id: SYS-PAY/EXT-STRIPE
+@arch-rel: SYS-PAY/REL-API-LEDGER-01
+```
+
+- The qualified prefix is a `SYS-*` ID followed by `/`.
+- Short annotations remain valid when exactly one system owns the ID.
+- An ambiguous short annotation is `D4-L054` and must be qualified.
+- IaC tags accept the qualified form as well.
+- Test names (`Test_REL_*`) resolve through the `--tests` root mapping. If a
+  relationship ID exists in multiple systems and the test root is not mapped,
+  the linter reports an ambiguity instead of guessing.
+
+`d4.config.yaml` sidecar entries map roots to systems:
+
+```yaml
+sidecars:
+  - path: pay/system.arch.yaml
+    src: [pay/src]
+    tests: [pay/tests]
+    iac: [pay/iac]
+  - path: billing/system.arch.yaml
+    src: [billing/src]
+    tests: [billing/tests]
+```
+
+- If sidecar-specific roots exist, the linter scans them per system.
+- If roots are shared, short IDs resolve through the registry; ambiguity is
+  `D4-L054`.
+- CLI roots override config roots for all sidecars.
+
+### Consequences
+
+- Positive: backward-compatible annotations; unambiguous multi-system runs;
+  per-sidecar roots become usable.
+- Negative: one new annotation form and one diagnostic; test-name ambiguity still
+  needs root mapping.
+- Follow-ups: T-1.2/T-1.3; linter contract §3.2 and annotation tests.
+
+---
+
+## DEC-D4-035 — Registry-level system map
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-003 Phase 2, T-2.1–T-2.4
+
+### Context
+
+v1.1 validates cross-system edges but does not render them. Injecting them into
+per-sidecar L1/L2/L3 views would change the visual contract, every golden, and
+the meaning of a per-system context view.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Add cross-system edges to every per-sidecar L1 | Visible everywhere | Changes the visual contract and goldens |
+| 2 | New registry-level `system-map` target | Clean separation; deterministic; optional | One more command/target |
+| 3 | Generate a full docs site | More presentation | Out of scope; duplicates Zensical |
+
+### Decision
+
+Choose option 2.
+
+- Add `d4_compile.py system-map --registry d4.registry.yaml --target mermaid --out ...`.
+- Nodes are registered systems rendered as system boundaries/black boxes.
+- Edges aggregate cross-system relationships by
+  `(source_system, target_system, sync)` and include every constituent
+  `SYS/REL` identity in the label.
+- Deterministic sorting and provenance: `registry-sha256`, system count, edge
+  count, target, generator. No sidecar hash.
+- Mermaid is the first target. Draw.io/PlantUML/Markdown follow only if the
+  Mermaid map proves useful.
+- Per-sidecar L1/L2/L3 views remain unchanged.
+- Add linter validation for a system-map artifact against the registry: missing
+  or extra system nodes and edges reuse the existing diagram-content diagnostic
+  family (`D4-L040`–`L043`) with a registry scope.
+- Cross-system boundary audit is part of Phase 2; exact codes are recorded in
+  the linter contract when implemented.
+
+### Consequences
+
+- Positive: cross-system edges become visible without breaking per-sidecar
+  views or goldens.
+- Negative: a second view family and provenance model; system-map formats beyond
+  Mermaid are deferred.
+- Follow-ups: T-2.1–T-2.5; registry hash contract; system-map golden.
