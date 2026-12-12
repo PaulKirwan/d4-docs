@@ -1,9 +1,9 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.0.0
+**Status:** Definitive — v1.1.0
 **Date:** 2026-12-05
 **Owner:** Architecture
-**Last reviewed:** 2026-12-05
+**Last reviewed:** 2026-12-12
 **Supersedes:** former root-level project documents and historical review plans (see §7)
 **Changelog:** see §10
 
@@ -904,10 +904,12 @@ generate. See the detailed [compiler contract](compiler.md).
 ```bash
 python3 tools/d4_compile.py render \
   --arch path/to/system.arch.yaml \
-  --target mermaid|drawio|plantuml \
+  --target mermaid|drawio|plantuml|structurizr|markdown|architecture-index \
   --level 1|2|3 \
   [--focus SYS-...CNT-...] \
   --out path/to/artifact \
+  [--config path/to/d4.config.yaml] \
+  [--theme path/to/d4.theme.yaml] \
   [--json]
 
 python3 tools/d4_compile.py tickets \
@@ -950,6 +952,9 @@ python3 d4_linter.py \
   --src path/to/src [--src ...] \
   [--tests path/to/tests ...] \
   [--iac path/to/iac ...] \
+  [--config path/to/d4.config.yaml] \
+  [--theme path/to/d4.theme.yaml] \
+  [--registry path/to/d4.registry.yaml] \
   [--schema schema/d4-arch.schema.json] \
   [--base-ref origin/main] \
   [--changed-files changed.txt] \
@@ -958,8 +963,10 @@ python3 d4_linter.py \
   [--json]
 ```
 
-- All sidecars share one global ID registry; duplicate node or relationship IDs
-  fail. Relationships resolve within their own sidecar.
+- All sidecars share one node registry; duplicate node IDs fail. Relationship
+  identity is `(system.id, REL-ID)`, so the same short `REL-*` may appear in
+  different systems. Relationships resolve within their own sidecar or, when a
+  v1.1 registry is supplied, through a registered target system.
 - Validation order: schema → global IDs → referential integrity → status →
   annotations → orphan/ghost → diagrams → drift → boundary audit.
 - `planned` and `deprecated` are exempt from orphan checks; `active` `CNT`, `CMP`,
@@ -982,10 +989,10 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.0.0` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.1.0` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
-| Draw.io | `Agents365-ai/drawio-skill` | `4b05df22fe83e7c709c1b6516747ae07f10a2fcb` | MIT | medium |
+| Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
 | PlantUML/C4 | `jovd83/plantuml-skill` | `a143378b189f5b3042a9dab7319e0f332bde309a` | MIT | high (0 stars; vendor) |
 | Brownfield bootstrap | `lmammino/c4-codebase-architecture-skill` | `41b9e00f33d71a0a60ac5fb79ea83bc69e6dbe61` | MIT | low–medium |
 
@@ -998,6 +1005,7 @@ and audited before use. Re-audit on update and record the new pin/date together.
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-12 | 1.1.0 | Adoption release: configurable roots and documentation root, theme model with provenance, Zensical publishing guide/nav validation, doctor preflight, registry validation for cross-system targets, and Draw.io structural checks. Cross-system visualization and interop are deferred to v1.2 (DEC-D4-032). |
 | 2026-12-05 | 1.0.0 | Initial definitive release. Resolves the review findings: global ID uniqueness, deterministic REL derivation, status semantics, persons, type mapping, zoom algorithms, aggregated-edge traceability, dual provenance hashes, multi-sidecar linting, ticket semantics, catalog pins, template alignment, and the Structurizr adapter. |
 
 ## Appendix A — ID regex summary

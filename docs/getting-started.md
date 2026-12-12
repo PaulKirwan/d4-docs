@@ -194,7 +194,16 @@ output separate from hand-written `docs/`. Sidecar render targets use the
 `docs_dir` does not require editing every target. Paths without `{docs}` remain
 relative to the sidecar.
 
-Run the linter with the config:
+Run the preflight first:
+
+```bash
+python3 tools/d4_doctor.py \
+  --arch system.arch.yaml \
+  --config d4.config.yaml
+```
+
+It reports missing roots, missing annotations, and missing artifacts before the
+full lint. Then run the linter with the config:
 
 ```bash
 python3 d4_linter.py \

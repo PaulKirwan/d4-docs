@@ -32,6 +32,7 @@ def test_init_scaffolds_a_working_project(tmp_path: Path) -> None:
         "tools/d4_config.py",
         "tools/d4_registry.py",
         "tools/d4_theme.py",
+        "tools/d4_doctor.py",
         "d4_linter.py",
         "schema/d4-arch.schema.json",
         "schema/d4-theme.schema.json",

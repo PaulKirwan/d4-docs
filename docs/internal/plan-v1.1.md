@@ -1,7 +1,7 @@
 # Plan: D4 v1.1 — Configuration, Multi-Repository Modelling, and Friction Reduction
 
 **Plan ID:** PLAN-D4-002
-**Status:** in-progress — Phases 1 and 2a implemented; presentation and release planning open
+**Status:** complete — v1.1.0 released 2026-12-12
 **Author:** Architecture
 **Date:** 2026-12-12
 **Parent:** [`plan-v1.md`](plan-v1.md) · [v1.0.0 hardening](plan-v1.0-hardening.md)
@@ -19,8 +19,8 @@ Reduce the operational friction found in the v1.0 pilot and add the
 multi-repository capabilities that real teams need, without reopening the v1.0
 model or ID grammar until the evidence and decisions justify it.
 
-This is a draft. No v1.1 implementation starts before `v1.0.0` is tagged and the
-decision points in §6 are accepted.
+The v1.1 scope is complete and released as `v1.1.0`. Multi-repository
+visualization and interop are deferred to v1.2 by DEC-D4-032.
 
 ## 2. Evidence driving v1.1
 
@@ -52,9 +52,10 @@ That single finding outranks the review wish lists:
   a system-level registry.
 - Annotation ergonomics: a `d4 doctor`-style preflight, root discovery, and
   optional discovery/reconciliation research.
-- Interoperability: model export/import with Structurizr/LikeC4 where feasible.
+- Interoperability: model export/import with Structurizr/LikeC4 where feasible
+  (deferred to v1.2 by DEC-D4-032).
 - Relationship contracts for OpenAPI/AsyncAPI-style interfaces, if the model
-  decision is accepted.
+  decision is accepted (deferred to v1.2 by DEC-D4-032).
 - A diagram theme system: a built-in default theme plus project/in-house theme
   overrides that preserve the semantic visual contract.
 - A configurable documentation root (default `docs/`, with `.d4-docs/` as the
@@ -110,7 +111,8 @@ repositories, and forcing one giant sidecar undermines ownership.
   unresolved-reference diagnostics.
 - Add a multi-sidecar example and a cross-repository fixture.
 
-**Status:** Phase 2a implemented on `main`; Phase 2b–2e remain.
+**Status:** Phase 2a implemented on `main`. Phase 2b–2e are deferred to v1.2 by
+DEC-D4-032; v1.1 ships registry validation only.
 
 **Verification:** two sidecars resolve a declared cross-sidecar relationship;
 the linter rejects unresolved references and duplicate IDs; diagrams remain
@@ -129,6 +131,9 @@ burden, but a full implementation is research-heavy.
   do not merge production discovery without evidence.
 - Document annotation patterns for monorepos and multiple roots.
 
+**Status:** D4 accepted in DEC-D4-031; preflight implementation in T-3.1.
+Discovery remains a documented spike (T-3.2).
+
 **Verification:** doctor output explains the data-platform false-error case;
 spike report records what can and cannot be inferred reliably.
 
@@ -142,6 +147,8 @@ relationships do not carry machine-verifiable interface contracts.
 - Export/import mapping for Structurizr DSL and, if feasible, LikeC4.
 - Optional relationship `contract` fields for OpenAPI/AsyncAPI references.
 - Schema version and migration notes for any new fields.
+
+**Status:** deferred to v1.2 by DEC-D4-032.
 
 **Verification:** round-trip a reference model without losing traceability IDs;
 contract references validate; deterministic output remains stable.
@@ -194,6 +201,9 @@ opt-in and documented.
   portable skill.
 - Tag `v1.1.0` only after the phases above pass their gates.
 
+**Status:** complete. `v1.1.0` tagged and released 2026-12-12; DEC-D4-032 records
+the included/deferred scope.
+
 ## 5. Work breakdown
 
 Executed via [`tasks-v1.1.md`](tasks-v1.1.md). Each task names its schema,
@@ -207,25 +217,22 @@ tasks will be added after their decisions are accepted.
 | D1 | `d4.config.yaml` shape and precedence | **accepted** — top-level plus per-sidecar roots, CLI override, auto-discovery (DEC-D4-026) | tool-level; schema unchanged |
 | D2 | Cross-sidecar model | **accepted** — registry of independently owned sidecars; consumer-owned edges; local paths only (DEC-D4-027) | sidecar schema unchanged; new registry file |
 | D3 | Cross-sidecar ID grammar | **accepted** — implicit `system.id` namespace; qualified `SYS-ID/REL-ID` annotations; no REL rewrite (DEC-D4-027) | additive; no migration |
-| D4 | Discovery scope | preflight only vs source/API discovery spike vs full | cost/risk |
-| D5 | Interop direction | export only vs import/export vs bidirectional | contract surface |
-| D6 | Contract fields | OpenAPI/AsyncAPI references in the sidecar vs external links only | schema |
-| D7 | Positioning | apply the architecture-assurance framing in v1.1 messaging | docs/skill |
+| D4 | Discovery scope | **accepted** — preflight `d4 doctor`; source/API discovery stays a documented spike (DEC-D4-031) | tool-level; no model inference |
+| D5 | Interop direction | deferred to v1.2 (DEC-D4-032) | contract surface |
+| D6 | Contract fields | deferred to v1.2 (DEC-D4-032) | schema |
+| D7 | Positioning | **accepted** — architecture governance/traceability framing applied in README and release messaging | docs/skill |
 | D8 | Theme model | **accepted** — separate `d4.theme.yaml` referenced by config; built-in default; semantic invariants locked (DEC-D4-028) | compiler/linter/spec/goldens |
 | D9 | Documentation root | **accepted** — `docs_dir` default `docs/`; explicit `{docs}` token in render outputs; `.d4-docs/` opt-in (DEC-D4-029) | initializer/compiler/config |
 | D10 | Zensical support | **accepted** — guide, pinned template, nav validator, CI pattern; no site generator (DEC-D4-030) | docs/CI/template |
 
 ## 7. Gate and sequencing
 
-- **Gate:** `v1.0.0` is tagged and the pilot report is accepted.
-- Phase 1 can start once D1 is accepted.
-- Phase 2 starts only after D2 and D3 are accepted; treat it as a schema-major
-  candidate and write migration notes first.
-- Phase 3 can run in parallel with Phase 1 once D4 is accepted.
-- Phase 4 starts after Phase 2 if the model changes affect the mapping.
-- Phase 5 can start after D8–D10 are accepted; the theme and docs-folder work
-  depends on the Phase 1 config loader.
-- Phase 6 runs after the implementation phases pass their gates.
+- **Release gate:** `v1.0.0` was tagged; all v1.1 included phases pass their
+  gates. Deferred items are recorded in DEC-D4-032.
+- Phase 1 (config) and Phase 2a (registry validation) are implemented.
+- Phase 2b–2e and Phase 4 are v1.2 work.
+- Phase 3 (doctor/report), Phase 5 (presentation/publishing), and Phase 6
+  (positioning/release) are complete.
 
 ## 8. Risks
 

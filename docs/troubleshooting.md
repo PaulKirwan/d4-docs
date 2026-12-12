@@ -1,5 +1,22 @@
 # Troubleshooting
 
+## Start with the doctor
+
+Before a full lint, run the preflight:
+
+```bash
+python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
+```
+
+It reports config discovery, `docs_dir`, theme loading, roots, active entities,
+missing annotations, and missing render artifacts. Exit `0` means no issues,
+`1` means actionable issues, and `2` means a usage/config error. It never edits
+the model or source.
+
+The most common output is a root problem: active entities have no annotations
+because the source lives in a directory that was not passed. Add it to
+`d4.config.yaml` under `src`/`tests`/`iac`, or pass another `--src`/`--iac`.
+
 ## `D4-E008` / `D4-L008` unfilled placeholders
 
 A fresh `d4_init.py` scaffold still has `{{...}}` template values. Replace them in

@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v1.0.0
+**Status:** Definitive — v1.1.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -167,7 +167,7 @@ d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> [theme-name=<name> t
 Example skeleton:
 
 ```mermaid
-%% d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/1.0.0
+%% d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/1.1.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:2px,stroke-dasharray: 4 4,color:#334155
   classDef container fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
@@ -196,7 +196,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/1.0.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/1.1.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -273,7 +273,7 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
   and deprecated modifiers. Do not rely on default C4 colors.
 
 ```plantuml
-' d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/1.0.0
+' d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/1.1.0
 @startuml
 !include <C4/C4_Container>
 

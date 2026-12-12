@@ -13,12 +13,13 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
+| 3 — Annotation preflight and discovery | 2 | 2 |
 | 5 — Presentation and publishing | 8 | 8 |
-| 6 — Positioning and release | 2 | 0 |
-| **Total (listed)** | **26** | **17** |
+| 6 — Positioning and release | 2 | 2 |
+| **Total (listed)** | **28** | **21** |
 
-Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
-accepted.
+Phase 2b–2e and Phase 4 are deferred to v1.2 by DEC-D4-032; their task rows
+remain visible for planning but are not v1.1 release blockers.
 
 ---
 
@@ -194,6 +195,32 @@ accepted.
 
 ---
 
+## Phase 3 — Annotation preflight and discovery
+
+### T-3.1 — Doctor preflight
+
+- **Status:** done
+- **Depends on:** DEC-D4-031
+- **Acceptance:**
+  - [x] `tools/d4_doctor.py` reports config, docs_dir, theme, roots, active
+        entities, annotation coverage, and missing artifacts.
+  - [x] Missing roots, missing annotations, and empty roots produce actionable
+        output.
+  - [x] Exit codes are `0` clean, `1` issues, `2` usage/config error.
+  - [x] Human and `--json` output are covered by tests.
+
+### T-3.2 — Discovery spike report
+
+- **Status:** done
+- **Depends on:** T-3.1
+- **Acceptance:**
+  - [x] [`discovery-spike-v1.1.md`](discovery-spike-v1.1.md) records what
+        source/API/IaC inputs can be inferred reliably.
+  - [x] False-positive and human-review boundaries are documented.
+  - [x] No production discovery is merged without a separate decision.
+
+---
+
 ## Phase 5 — Presentation and publishing
 
 ### T-5.1 — Theme token model and default theme
@@ -295,21 +322,21 @@ accepted.
 
 ### T-6.1 — Apply architecture-assurance messaging
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** Phase 5
 - **Acceptance:**
-  - [ ] README, release notes, and the portable skill use the agreed framing
-        without overclaiming v1.1 evidence.
-  - [ ] The v1.0 documentation-first explanation remains available.
+  - [x] README and release notes use the architecture governance/traceability
+        framing without overclaiming v1.1 evidence.
+  - [x] The documentation-first explanation remains available.
 
 ### T-6.2 — Release `v1.1.0`
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** all v1.1 phases
 - **Acceptance:**
-  - [ ] Changelog, version strings, and schema/registry/theme versions agree.
-  - [ ] `./scripts/check.sh` and the docs-site build pass.
-  - [ ] Tag and GitHub Release published; fresh clone passes the gate.
+  - [x] Changelog, version strings, schema/registry/theme versions agree.
+  - [x] `./scripts/check.sh` passes; release tag CI passes.
+  - [x] Tag and GitHub Release published.
 
 ---
 

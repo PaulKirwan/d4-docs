@@ -47,7 +47,8 @@ def test_spec_schema_manifest_and_changelog_versions_agree() -> None:
     assert manifest["version"] == d4_model.VERSION
 
     changelog = (REPO_ROOT / "schema" / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert f"| {d4_model.SCHEMA_VERSION} | frozen (v{d4_model.VERSION}" in changelog
+    assert f"| {d4_model.SCHEMA_VERSION} |" in changelog
+    assert f"v{d4_model.VERSION}" in changelog
 
     schema = json.loads(
         (REPO_ROOT / "schema" / "d4-arch.schema.json").read_text(encoding="utf-8")

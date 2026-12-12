@@ -2,13 +2,17 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release:** [v1.0.0](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.0.0)
+**Current release:** [v1.1.0](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.1.0)
 
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
 `.arch.yaml` sidecar is the source of truth; Mermaid, Draw.io, PlantUML,
 Structurizr, Markdown pages, architecture indexes, and tickets are deterministic
 compiled views.
+
+D4 is also an **architecture governance and traceability layer**: the sidecar is
+the model, the compiler renders it, the linter enforces it, and the doctor
+diagnoses adoption friction before the gate runs.
 
 This repository is the canonical home of the D4 specification, the reference
 compiler and linter, the JSON Schema, the workflow templates, the project

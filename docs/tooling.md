@@ -1,13 +1,13 @@
 # D4 Diagramming Skills and Tooling Reference
 
-**Status:** Definitive — v1.0.0
+**Status:** Definitive — v1.1.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last audited:** 2026-12-05
 **Normative spec:** [specification.md](specification.md)
 **Related:** [Documentation index](README.md) · [Compiler contract](compiler.md) · [Linter contract](linter.md) · [Implementation plan](internal/plan-v1.md) · [Decision log](internal/decisions.md)
 
-This catalog covers skills and tools that support D4 v1.0. The
+This catalog covers skills and tools that support D4 v1.1. The
 [compiler](compiler.md) and [linter](linter.md) are implemented in this
 repository; external skills are optional accelerators, not substitutes for the
 D4 contracts.
@@ -51,14 +51,16 @@ for review, not an automatic approval.
 | Repository | `https://github.com/Agents365-ai/drawio-skill` |
 | License | MIT |
 | Default branch | `main` |
-| Audited pin | `4b05df22fe83e7c709c1b6516747ae07f10a2fcb` |
+| Audited pin | `6901378` (v3.5.0, security review 2026-12-12) |
 | Pushed at audit | 2026-12-05 |
 | Runtime | Python 3, Draw.io Desktop CLI, `xvfb` on headless Linux |
 | Risk | Medium: invokes a desktop binary and renders untrusted labels |
 
-Use it for stakeholder-facing `.drawio` files. The D4 compiler remains the
-source of truth; do not let the skill hand-edit a generated artifact outside the
-compiler’s layout contract.
+Use it for stakeholder-facing `.drawio` files and source imports. The D4
+compiler remains the source of truth; do not let the skill hand-edit a generated
+artifact outside the compiler’s layout contract. Its `validate.py --score` is a
+useful optional second opinion for overlaps, crossings, and routing; D4-L050–L052
+remain the required structural gate.
 
 ### 2.2 `imxv/Pretty-mermaid-skills` (`pretty-mermaid`)
 
@@ -133,7 +135,7 @@ Structurizr output is supported by the built-in adapter.
 | Role | Deterministic `.arch.yaml` → Mermaid/Draw.io/PlantUML/Structurizr/Markdown/tickets |
 | Repository | this repository |
 | License | repository license |
-| Pin | repository release tag `v1.0.0` |
+| Pin | repository release tag `v1.1.0` |
 | Runtime | Python 3.11+, PyYAML, jsonschema |
 | Risk | Internal; reviewed with the spec and tests |
 

@@ -4,7 +4,13 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-12
+
+**Status:** released. Tag `v1.1.0`.
+
+The v1.1 release focuses on adoption friction and presentation: configuration,
+themes, documentation publishing, a preflight doctor, and registry validation.
+Multi-repository visualization and interop are deferred to v1.2.
 
 ### Added
 
@@ -21,6 +27,20 @@ All notable changes to D4 are recorded here. The format follows
   nav validator, and CI build snippet.
 - `d4.registry.yaml` cross-sidecar resolution and `(system.id, REL-ID)`
   relationship identity.
+- `tools/d4_doctor.py` preflight for config, roots, annotations, themes, and
+  artifacts, plus the discovery spike report.
+- Draw.io structural checks (`D4-L050`–`L052`) and the L3 boundary fix from
+  v1.0.1.
+- Architecture governance and traceability positioning in the README and
+  release messaging.
+
+### Deferred to v1.2
+
+- EXT/PER system scoping, qualified annotations, and config root-to-sidecar
+  mapping.
+- Registry-level system map, cross-system boundary audit, and additional
+  system-map formats.
+- Interop/contracts (D5/D6) per DEC-D4-032.
 
 ## [1.0.1] — 2026-12-12
 

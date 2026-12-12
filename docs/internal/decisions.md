@@ -1320,3 +1320,114 @@ Choose option 2.
 - Follow-ups: T-5.7/T-5.8; keep the pinned image and template in sync with the
   data-platform reference; add a migration note for projects using `docs/` vs
   `.d4-docs/`.
+
+---
+
+## DEC-D4-031 — Discovery scope: preflight before inference
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-002 Phase 3, T-3.1/T-3.2
+
+### Context
+
+The independent review recommends automated architecture discovery. The
+critical evaluation warns that discovery can make false claims and add
+maintenance. The data-platform pilot showed that the immediate pain is not
+inference: it is that an omitted root produces 62 false missing-annotation
+errors, and users cannot tell a misconfigured run from a real model gap.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Full source/API discovery in v1.1 | High ambition | Large surface; false claims; unproven |
+| 2 | Preflight doctor only | Fixes the observed pain; deterministic; low risk | No automatic model creation |
+| 3 | Source/API discovery spike plus preflight | Evidence for a later decision | More work than the preflight alone |
+
+### Decision
+
+Choose option 2 for the v1.1 surface, with option 3's spike documented as
+follow-up research.
+
+- Add `tools/d4_doctor.py` as a preflight that reports:
+  - config discovery and validity;
+  - sidecar/theme/schema loading;
+  - configured roots, missing roots, and file counts;
+  - active entities and annotation coverage;
+  - likely wrong-root cases (active entities with no annotations and no roots);
+  - missing render artifacts;
+  - actionable hints, not automatic edits.
+- Doctor is advisory and deterministic. Exit `0` when no issues, `1` when it
+  finds actionable issues, `2` for usage/config errors.
+- Do not infer or write model entities from source/API definitions in v1.1.
+  A discovery spike may record what can be inferred reliably; it does not merge
+  production discovery.
+- Keep `d4_linter.py` as the enforcement authority; doctor runs before it.
+
+### Consequences
+
+- Positive: users can diagnose root/annotation/artifact problems before a full
+  lint; the pilot's false-error class gets an explicit explanation.
+- Negative: annotation gaps still require manual fixes; discovery remains
+  future work.
+- Follow-ups: T-3.1 doctor implementation; T-3.2 discovery spike report; docs
+  and tests.
+
+---
+
+## DEC-D4-032 — v1.1 release scope
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-002 Phase 6; `CHANGELOG.md`
+
+### Context
+
+The v1.1 plan contains more work than can be released safely at once. The
+adoption work (config, docs root, themes, Zensical, doctor) and the registry
+validation slice are implemented and tested. The remaining multi-repository
+work — EXT/PER scoping, qualified annotations, root-to-sidecar mapping, the
+system map, and the cross-system boundary audit — is a substantial model/UX
+surface. Interop/contracts (D5/D6) are separate again.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Hold v1.1 until every planned phase lands | Complete plan | Long delay; untested scope; release risk |
+| 2 | Release adoption + registry validation; defer the rest | Coherent, tested release | Multi-repo visualization not complete |
+| 3 | Release only the theme/docs work; defer registry too | Smallest change | Registry validation is already useful and tested |
+
+### Decision
+
+Choose option 2.
+
+**Included in v1.1.0:**
+
+- `d4.config.yaml` root configuration and `{docs}` / `docs_dir`.
+- Theme system, provenance, contrast validation, and custom-theme goldens.
+- Zensical guide/template, nav validator, and CI build snippet.
+- `d4_doctor.py` preflight and discovery spike report.
+- `d4.registry.yaml` loading and cross-system target validation (Phase 2a).
+- Draw.io L3 structural fix (also in v1.0.1).
+- Architecture-assurance positioning in README/release messaging.
+
+**Deferred to v1.2:**
+
+- EXT/PER system scoping, qualified annotations, and config root-to-sidecar
+  mapping.
+- Registry-level system map and cross-system boundary audit.
+- Additional system-map formats.
+- Interop/contracts (D5/D6).
+
+### Consequences
+
+- Positive: a tested, useful release now; the multi-repo work gets a dedicated
+  design and test cycle.
+- Negative: cross-sidecar validation works, but cross-system edges are not yet
+  visible in a system map; v1.1 release notes must state that.
+- Follow-ups: v1.2 backlog; keep the registry slice marked "validation only" in
+  the plan and docs.

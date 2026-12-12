@@ -26,5 +26,6 @@ python3 scripts/compile-all.py --arch system.arch.yaml
 python3 tools/d4_compile.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
 
 # Roots live in d4.config.yaml; add one entry per source/IaC root.
+python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml
 ```
