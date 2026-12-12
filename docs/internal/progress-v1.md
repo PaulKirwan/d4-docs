@@ -6,6 +6,43 @@
 
 ---
 
+## 2026-12-12 — v1.1.0 release (agent)
+
+**Status after session:** v1.1.0 released
+
+### Released
+
+- Annotated tag `v1.1.0`.
+- GitHub Release:
+  <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.1.0>.
+- Tag-triggered CI passed:
+  <https://github.com/PaulKirwan/d4-docs/actions/runs/49018904357>.
+
+### Included
+
+- Configurable roots and documentation root (`d4.config.yaml`, `docs_dir`,
+  `{docs}`).
+- Theme system, provenance, contrast validation, and custom-theme goldens.
+- Zensical publishing guide, template, nav validator, and CI snippet.
+- Doctor preflight and discovery spike report.
+- Registry validation for cross-system targets.
+- Draw.io structural fix and checks from v1.0.1.
+- Architecture governance/traceability positioning.
+
+### Deferred to v1.2
+
+- EXT/PER scoping, qualified annotations, config root-to-sidecar mapping.
+- Registry-level system map and cross-system boundary audit.
+- Interop/contracts (D5/D6).
+
+### Evidence Added
+
+- `python3 -m pytest tests/ -q` → `200 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- Tag CI passed.
+
+---
+
 ## 2026-12-12 — v1.0.1 patch release (agent)
 
 **Status after session:** v1.0.1 released from `release/v1.0`
