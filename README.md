@@ -135,6 +135,7 @@ determinism, the full gate, and Structurizr CLI validation.
 - [Decision log](docs/internal/decisions.md)
 - [Conformance audit](docs/internal/audit-v1.md)
 - [Data-platform pilot evidence](docs/internal/pilot-data-platform.md)
+- [Cross-sidecar design proposal](docs/internal/design-cross-sidecar.md)
 - [Review inputs (2026-12-12)](docs/internal/2026-12-12/README.md)
 - [Migration notes](docs/internal/migration.md)
 

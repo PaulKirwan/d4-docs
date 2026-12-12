@@ -6,6 +6,30 @@
 
 ---
 
+## 2026-12-12 — v1.1 Phase 2 design: cross-sidecar model (agent)
+
+**Status after session:** design proposal ready for D2/D3 review
+
+### Completed
+
+- [x] [`design-cross-sidecar.md`](design-cross-sidecar.md) — registry of
+      independently owned sidecars, implicit `system.id` namespace for
+      relationship IDs, consumer-owned cross-system relationships, local paths
+      only, and a registry-level `system-map` view.
+- [x] Preserved backward compatibility: existing sidecars, short `REL-*` IDs,
+      annotations, and L1/L2/L3 diagrams remain valid. No schema-major break.
+- [x] Defined validation rules, rendering stages, migration impact, and open
+      questions.
+
+### Next Session
+
+1. Review and accept or amend D2/D3.
+2. If accepted, record DEC-D4-027 and create `tasks-v1.1.md` Phase 2a.
+3. Keep cross-system rendering behind the system-map target until the registry
+   and validation are proven.
+
+---
+
 ## 2026-12-12 — v1.1 Phase 1: root configuration (agent)
 
 **Status after session:** in-progress (Phase 1 implemented; v1.1 decisions D2–D7

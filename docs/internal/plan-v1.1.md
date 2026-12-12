@@ -8,6 +8,8 @@
 **Spec:** SPEC-D4-001 ([`specification.md`](../specification.md))
 **Inputs:** [DEC-D4-022](decisions.md#dec-d4-022--review-dispositions-and-v11-priorities) ·
 [`audit-v1.md`](audit-v1.md) · [`pilot-data-platform.md`](pilot-data-platform.md)
+**Design:** [Cross-sidecar and multi-repository modelling](design-cross-sidecar.md)
+(proposal for D2/D3)
 
 ---
 
@@ -153,8 +155,8 @@ command.
 | ID | Decision | Options | Impact |
 | :--- | :--- | :--- | :--- |
 | D1 | `d4.config.yaml` shape and precedence | **accepted** — top-level plus per-sidecar roots, CLI override, auto-discovery (DEC-D4-026) | tool-level; schema unchanged |
-| D2 | Cross-sidecar model | registry vs references vs federation | likely schema major |
-| D3 | Cross-sidecar ID grammar | system-namespaced `REL-*` vs qualified reference | migration |
+| D2 | Cross-sidecar model | **proposed** — registry of independently owned sidecars; consumer-owned edges; local paths only (see [design](design-cross-sidecar.md)) | sidecar schema unchanged; new registry file |
+| D3 | Cross-sidecar ID grammar | **proposed** — implicit `system.id` namespace; qualified `SYS-ID/REL-ID` annotations; no REL rewrite (see [design](design-cross-sidecar.md)) | additive; no migration |
 | D4 | Discovery scope | preflight only vs source/API discovery spike vs full | cost/risk |
 | D5 | Interop direction | export only vs import/export vs bidirectional | contract surface |
 | D6 | Contract fields | OpenAPI/AsyncAPI references in the sidecar vs external links only | schema |

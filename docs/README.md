@@ -48,6 +48,7 @@ Implementation history is kept separately and is not required to use D4:
 - [Decision log](internal/decisions.md)
 - [Conformance audit](internal/audit-v1.md)
 - [Data-platform pilot evidence](internal/pilot-data-platform.md)
+- [Cross-sidecar design proposal](internal/design-cross-sidecar.md)
 - [Review inputs (2026-12-12)](internal/2026-12-12/README.md)
 - [Migration notes](internal/migration.md)
 
