@@ -9,8 +9,9 @@ All notable changes to D4 are recorded here. The format follows
 ### Added
 
 - v1.1 diagram theme model: `d4.theme.yaml`, the built-in `default` theme,
-  a JSON Schema, and `theme` selection from `d4.config.yaml` or `--theme`.
-  Adapter application and theme provenance are in progress.
+  a JSON Schema, `theme` selection from `d4.config.yaml` or `--theme`, and
+  theme application across Mermaid, Draw.io, PlantUML, Structurizr, and
+  Markdown. Theme provenance is in progress.
 - `d4.config.yaml` root configuration, auto-discovery, and CLI override.
 - `d4.registry.yaml` cross-sidecar resolution and `(system.id, REL-ID)`
   relationship identity.

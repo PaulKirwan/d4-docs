@@ -13,9 +13,9 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
-| 5 — Presentation and publishing | 8 | 2 |
+| 5 — Presentation and publishing | 8 | 3 |
 | 6 — Positioning and release | 2 | 0 |
-| **Total (listed)** | **26** | **11** |
+| **Total (listed)** | **26** | **12** |
 
 Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
 accepted.
@@ -220,14 +220,14 @@ accepted.
 
 ### T-5.3 — Apply themes to every adapter
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.2
 - **Acceptance:**
-  - [ ] Mermaid, Draw.io, PlantUML, Structurizr, and Markdown consume the
+  - [x] Mermaid, Draw.io, PlantUML, Structurizr, and Markdown consume the
         resolved theme.
-  - [ ] Unsupported tokens degrade explicitly, not silently.
-  - [ ] The default theme leaves existing goldens byte-identical.
-  - [ ] A custom theme changes colors/fonts without changing IDs or topology.
+  - [x] Unsupported tokens warn instead of being ignored silently.
+  - [x] The default theme leaves existing goldens byte-identical.
+  - [x] A custom theme changes colors/fonts without changing IDs or topology.
 
 ### T-5.4 — Theme provenance and linter drift
 

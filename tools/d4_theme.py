@@ -203,6 +203,61 @@ def resolve_theme_path(config_theme: Optional[str],
     return config_theme
 
 
+def _get(theme: dict[str, Any], path: tuple[str, ...]) -> Any:
+    value: Any = theme
+    for part in path:
+        if not isinstance(value, dict) or part not in value:
+            return None
+        value = value[part]
+    return value
+
+
+def _changed(theme: dict[str, Any], path: tuple[str, ...]) -> bool:
+    return _get(theme, path) != _get(DEFAULT_THEME, path)
+
+
+def theme_support_warnings(theme: dict[str, Any], target: str) -> list[str]:
+    """Report theme tokens a renderer cannot express, instead of failing silently."""
+    if is_default_theme(theme):
+        return []
+    warnings: list[str] = []
+    mermaid_family = target in ("mermaid", "markdown", "architecture-index")
+    if mermaid_family:
+        if _changed(theme, ("layout",)):
+            warnings.append("layout tokens are not applied to Mermaid")
+        if _changed(theme, ("shapes",)):
+            warnings.append("shape tokens are not applied to Mermaid")
+        if any(_changed(theme, ("edges", key)) for key in
+               ("routing", "rounded", "sync_arrow", "async_dash")):
+            warnings.append("edge routing/arrow tokens are not applied to Mermaid")
+        if _changed(theme, ("canvas", "background")):
+            warnings.append("canvas background is not applied to Mermaid")
+        if any(_changed(theme, ("typography", key)) for key in
+               ("title_size", "body_size", "code_size", "title_weight")):
+            warnings.append("only font_family is applied to Mermaid typography")
+    elif target == "plantuml":
+        if _changed(theme, ("layout",)):
+            warnings.append("layout tokens are not applied to PlantUML")
+        if any(_changed(theme, ("palette", key, "border_width"))
+               for key in theme["palette"] if key != "cross_boundary"):
+            warnings.append("element border widths are not applied to PlantUML")
+        if any(_changed(theme, ("edges", key)) for key in
+               ("routing", "rounded", "sync_arrow", "async_dash")):
+            warnings.append("edge routing/arrow tokens are not applied to PlantUML")
+    elif target == "structurizr":
+        if _changed(theme, ("layout",)):
+            warnings.append("layout tokens are not applied to Structurizr")
+        if any(_changed(theme, ("palette", key, "border_width"))
+               for key in theme["palette"] if key != "cross_boundary"):
+            warnings.append("element border widths are not applied to Structurizr")
+        if _changed(theme, ("typography",)):
+            warnings.append("typography tokens are not applied to Structurizr")
+        if any(_changed(theme, ("edges", key)) for key in
+               ("routing", "rounded", "sync_arrow", "async_dash")):
+            warnings.append("edge routing/arrow tokens are not applied to Structurizr")
+    return warnings
+
+
 def load_resolved_theme(config_theme: Optional[str],
                         cli_theme: Optional[str]) -> dict[str, Any]:
     path = resolve_theme_path(config_theme, cli_theme)

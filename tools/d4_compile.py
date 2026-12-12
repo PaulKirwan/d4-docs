@@ -22,7 +22,13 @@ from typing import Any, Dict, List, Optional, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from d4_config import ConfigError, discover_config, load_config  # noqa: E402
-from d4_theme import ThemeError, load_resolved_theme  # noqa: E402
+from d4_theme import (  # noqa: E402
+    DEFAULT_THEME,
+    ThemeError,
+    is_default_theme,
+    load_resolved_theme,
+    theme_support_warnings,
+)
 
 from d4_model import (  # noqa: E402
     DIAG_CODES,
@@ -53,18 +59,38 @@ from d4_model import (  # noqa: E402
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
 
-MERMAID_CLASSDEFS = [
-    ("sysBoundary", "fill:#F8FAFC,stroke:#64748B,stroke-width:2px,stroke-dasharray: 4 4,color:#334155"),
-    ("container", "fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A"),
-    ("datastore", "fill:#E0E7FF,stroke:#4338CA,stroke-width:2px,color:#312E81"),
-    ("queue", "fill:#FCE7F3,stroke:#BE185D,stroke-width:2px,color:#831843"),
-    ("cache", "fill:#CCFBF1,stroke:#0F766E,stroke-width:2px,color:#134E4A"),
-    ("component", "fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E"),
-    ("external", "fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#1E293B"),
-    ("personInternal", "fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A"),
-    ("personExternal", "fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#78350F"),
-    ("deprecated", "fill:#F1F5F9,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 4 2,color:#64748B"),
-]
+def _num(value: Any) -> str:
+    return f"{float(value):g}"
+
+
+def mermaid_classdefs(theme: Dict[str, Any]) -> List[tuple[str, str]]:
+    palette = theme["palette"]
+    typography = theme["typography"]
+    suffix = ""
+    if not is_default_theme(theme):
+        family = typography.get("font_family") or []
+        if family:
+            suffix += f",font-family:{','.join(family)}"
+    def node_style(key: str, cls: str, dash: str = "") -> tuple[str, str]:
+        style = (
+            f"fill:{palette[key]['fill']},stroke:{palette[key]['stroke']},"
+            f"stroke-width:{_num(palette[key]['border_width'])}px"
+            + (f",stroke-dasharray: {dash}" if dash else "")
+            + f",color:{palette[key]['text']}{suffix}"
+        )
+        return cls, style
+    return [
+        node_style("system_boundary", "sysBoundary", "4 4"),
+        node_style("container", "container"),
+        node_style("datastore", "datastore"),
+        node_style("queue", "queue"),
+        node_style("cache", "cache"),
+        node_style("component", "component"),
+        node_style("external", "external"),
+        node_style("person_internal", "personInternal"),
+        node_style("person_external", "personExternal"),
+        node_style("deprecated", "deprecated", "4 2"),
+    ]
 
 # ------------------------------------------------------------------- helpers
 
@@ -177,7 +203,9 @@ def load_and_validate(arch_path: str, schema_path: Optional[str]) -> Tuple[Dict[
 
 
 def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
-                   model: Dict[str, Any], level: int, focus: Optional[str]) -> str:
+                   model: Dict[str, Any], level: int, focus: Optional[str],
+                   theme: Optional[Dict[str, Any]] = None) -> str:
+    theme = theme or DEFAULT_THEME
     sys_id = model["system"]["id"]
     all_ids = [n["id"] for n in nodes]
     aliases = assign_aliases(all_ids)
@@ -185,7 +213,7 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
     lines: List[str] = []
     lines.append("flowchart TD")
-    for name, style in MERMAID_CLASSDEFS:
+    for name, style in mermaid_classdefs(theme):
         lines.append(f"  classDef {name} {style}")
 
     def boundary_label(entity: Dict[str, Any]) -> str:
@@ -232,8 +260,10 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         lines.append(
             f'  {aliases[edge["source"]]} {arrow}|"{label}"| {aliases[edge["target"]]}')
         if edge["cross_boundary"]:
+            cross = theme["palette"]["cross_boundary"]
             lines.append(
-                f"  linkStyle {edge_index} stroke:#DC2626,stroke-width:2px,color:#DC2626")
+                f"  linkStyle {edge_index} stroke:{cross['stroke']},"
+                f"stroke-width:{_num(cross['width'])}px,color:{cross['text']}")
         edge_index += 1
 
     body = "\n".join(lines) + "\n"
@@ -244,22 +274,69 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 # ------------------------------------------------------------- adapter drawio
 
 
-DRAWIO_STYLES = {
-    "sysBoundary": "rounded=1;dashed=1;dashPattern=4 4;fillColor=#F8FAFC;strokeColor=#64748B;fontColor=#334155;",
-    "container": "rounded=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;",
-    "datastore": "shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#E0E7FF;strokeColor=#4338CA;strokeWidth=2;fontColor=#312E81;",
-    "queue": "shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;fillColor=#FCE7F3;strokeColor=#BE185D;strokeWidth=2;fontColor=#831843;",
-    "cache": "shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontColor=#134E4A;",
-    "component": "rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;fontColor=#0C4A6E;",
-    "external": "rounded=0;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontColor=#1E293B;",
-    "personInternal": "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;",
-    "personExternal": "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontColor=#78350F;",
-    "deprecated": "dashed=1;dashPattern=4 2;fillColor=#F1F5F9;strokeColor=#94A3B8;fontColor=#64748B;",
-}
+def _drawio_shape_prefix(shape: str) -> str:
+    return {
+        "rounded_rectangle": "rounded=1;",
+        "rectangle": "rounded=0;",
+        "cylinder": "shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;",
+        "hexagon": "shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;",
+        "actor": ("shape=umlActor;verticalLabelPosition=bottom;"
+                  "verticalAlign=top;outlineConnect=0;"),
+        "boundary": "rounded=1;dashed=1;dashPattern=4 4;",
+    }[shape]
+
+
+def drawio_styles(theme: Dict[str, Any]) -> Dict[str, str]:
+    palette = theme["palette"]
+    shapes = theme["shapes"]
+    suffix = ""
+    if not is_default_theme(theme):
+        family = theme["typography"].get("font_family") or []
+        if family:
+            suffix += f"fontFamily={','.join(family)};"
+        suffix += f"fontSize={_num(theme['typography']['body_size'])};"
+
+    def node(key: str, shape: str, include_width: bool = True) -> str:
+        style = _drawio_shape_prefix(shape)
+        style += (
+            f"fillColor={palette[key]['fill']};"
+            f"strokeColor={palette[key]['stroke']};"
+        )
+        if include_width:
+            style += f"strokeWidth={_num(palette[key]['border_width'])};"
+        style += f"fontColor={palette[key]['text']};{suffix}"
+        return style
+
+    styles = {
+        "sysBoundary": (
+            "rounded=1;dashed=1;dashPattern=4 4;"
+            f"fillColor={palette['system_boundary']['fill']};"
+            f"strokeColor={palette['system_boundary']['stroke']};"
+            f"fontColor={palette['system_boundary']['text']};{suffix}"
+        ),
+        "container": node("container", shapes["container"]),
+        "datastore": node("datastore", shapes["datastore"]),
+        "queue": node("queue", shapes["queue"]),
+        "cache": node("cache", shapes["cache"]),
+        "component": node("component", shapes["component"]),
+        "external": node("external", shapes["external"]),
+        "personInternal": node("person_internal", shapes["person"]),
+        "personExternal": node("person_external", shapes["person"]),
+        "deprecated": (
+            "dashed=1;dashPattern=4 2;"
+            f"fillColor={palette['deprecated']['fill']};"
+            f"strokeColor={palette['deprecated']['stroke']};"
+            f"fontColor={palette['deprecated']['text']};{suffix}"
+        ),
+    }
+    return styles
 
 
 def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
-                  model: Dict[str, Any], level: int, focus: Optional[str]) -> str:
+                  model: Dict[str, Any], level: int, focus: Optional[str],
+                  theme: Optional[Dict[str, Any]] = None) -> str:
+    theme = theme or DEFAULT_THEME
+    styles = drawio_styles(theme)
     sys_id = model["system"]["id"]
     aliases = assign_aliases([n["id"] for n in nodes])
     header = provenance_header(model, "drawio", level, focus)
@@ -290,32 +367,40 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
     if level in (2, 3):
         label = f"[{boundary_entity['id']}] {boundary_entity.get('name', '')}"
-        style = DRAWIO_STYLES["deprecated" if boundary_entity.get("status") == "deprecated"
-                              else "sysBoundary"]
+        style = styles["deprecated" if boundary_entity.get("status") == "deprecated"
+                       else "sysBoundary"]
         cells.append(
             f'        <mxCell id="{boundary_id}" value="{esc_attr(label)}" '
             f'style="{style}html=1;whiteSpace=wrap;" vertex="1" parent="1">'
             f'<mxGeometry x="40" y="40" width="560" height="400" as="geometry"/></mxCell>')
 
+    layout = theme["layout"]
+    node_width = layout["node_width"]
+    node_height = layout["node_height"]
+    gap_x = layout["gap_x"]
+    gap_y = layout["gap_y"]
+    padding = layout["boundary_padding"]
+
     def add_node(entity: Dict[str, Any], x: float, y: float, parent: str) -> None:
         cid = f"n-{sanitize_alias(entity['id'])}"
-        style = DRAWIO_STYLES[visual_class(entity)] + "html=1;whiteSpace=wrap;"
+        style = styles[visual_class(entity)] + "html=1;whiteSpace=wrap;"
         label = esc_attr(html_label(entity, escape=False).replace("<br/>", "<br>"))
         cells.append(
             f'        <mxCell id="{cid}" value="{label}" style="{style}" '
             f'vertex="1" parent="{parent}">'
-            f'<mxGeometry x="{int(x)}" y="{int(y)}" width="240" height="100" as="geometry"/>'
+            f'<mxGeometry x="{int(x)}" y="{int(y)}" '
+            f'width="{int(node_width)}" height="{int(node_height)}" as="geometry"/>'
             f"</mxCell>")
 
     for i, node in enumerate(contained):
         col, row = i % 2, i // 2
-        x = 80 + col * (240 + 40)
-        y = 80 + row * (100 + 40)
+        x = 40 + padding + col * (node_width + gap_x)
+        y = 40 + padding + row * (node_height + gap_y)
         add_node(node, x, y, "1" if level == 1 else boundary_id)
 
     for i, node in enumerate(outside):
-        y = 40 + i * 140
-        add_node(node, 680, y, "1")
+        y = 40 + i * layout["outside_gap"]
+        add_node(node, layout["outside_x"], y, "1")
 
     def cell_ref(endpoint: str) -> str:
         # The L3 focus container is rendered as a boundary cell (`b-`), not a
@@ -329,12 +414,26 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
     for i, edge in enumerate(edges):
         eid = "e-" + "-".join(edge["rel_ids"]).lower()
-        style = "edgeStyle=orthogonalEdgeStyle;rounded=1;"
-        style += "endArrow=block;endFill=1;" if edge["sync"] else "dashed=1;endArrow=open;endFill=0;"
+        routing = "orthogonalEdgeStyle" if theme["edges"]["routing"] == "orthogonal" else "none"
+        rounded = 1 if theme["edges"]["rounded"] else 0
+        style = f"edgeStyle={routing};rounded={rounded};"
+        if edge["sync"]:
+            if theme["edges"]["sync_arrow"] == "filled":
+                style += "endArrow=block;endFill=1;"
+            else:
+                style += "endArrow=open;endFill=0;"
+        else:
+            style += "dashed=1;endArrow=open;endFill=0;"
+            if not is_default_theme(theme):
+                style += f"dashPattern={theme['edges']['async_dash']};"
         if edge["cross_boundary"]:
-            style += "strokeColor=#DC2626;strokeWidth=2;"
+            cross = theme["palette"]["cross_boundary"]
+            style += (f"strokeColor={cross['stroke']};"
+                      f"strokeWidth={_num(cross['width'])};")
         if edge["status"] == "deprecated":
-            style += "dashed=1;strokeColor=#94A3B8;fontColor=#64748B;"
+            dep = theme["palette"]["deprecated"]
+            style += (f"dashed=1;strokeColor={dep['stroke']};"
+                      f"fontColor={dep['text']};")
         label = esc_attr(edge_label(edge))
         cells.append(
             f'        <mxCell id="{eid}" value="{label}" style="{style}" '
@@ -342,12 +441,15 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             f'target="{cell_ref(edge["target"])}">'
             f'<mxGeometry relative="1" as="geometry"/></mxCell>')
 
+    background_attr = ""
+    if not is_default_theme(theme):
+        background_attr = f' background="{theme["canvas"]["background"]}"'
     body = "\n".join(cells)
     return (
         f'<mxfile host="d4" agent="{GENERATOR}" version="24.0.0">\n'
         f'  <!-- {header} -->\n'
         f'  <diagram id="d4" name="[{model["system"]["id"]}] L{level}">\n'
-        f'    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"\n'
+        f'    <mxGraphModel dx="1200" dy="800"{background_attr} grid="1" gridSize="10" guides="1"\n'
         f'                  tooltips="1" connect="1" arrows="1" fold="1" page="1"\n'
         f'                  pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">\n'
         f"      <root>\n{body}\n      </root>\n"
@@ -357,18 +459,43 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
 # ------------------------------------------------------------ adapter plantuml
 
-PLANTUML_TAG_BLOCK = """AddElementTag("d4_container", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
-AddElementTag("d4_db", $bgColor="#E0E7FF", $borderColor="#4338CA", $fontColor="#312E81", $shape=Cylinder())
-AddElementTag("d4_queue", $bgColor="#FCE7F3", $borderColor="#BE185D", $fontColor="#831843", $shape=Queue())
-AddElementTag("d4_cache", $bgColor="#CCFBF1", $borderColor="#0F766E", $fontColor="#134E4A", $shape=Cylinder())
-AddElementTag("d4_component", $bgColor="#F0F9FF", $borderColor="#0284C7", $fontColor="#0C4A6E")
-AddElementTag("d4_ext", $bgColor="#F1F5F9", $borderColor="#475569", $fontColor="#1E293B")
-AddElementTag("d4_person_internal", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
-AddElementTag("d4_person_external", $bgColor="#FEF3C7", $borderColor="#B45309", $fontColor="#78350F")
-AddElementTag("d4_deprecated", $bgColor="#F1F5F9", $borderColor="#94A3B8", $fontColor="#64748B", $borderStyle=DashedLine())
-AddRelTag("async", $lineStyle=DashedLine())
-AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626")
-AddRelTag("deprecated", $lineColor="#94A3B8", $textColor="#64748B", $lineStyle=DashedLine())"""
+def plantuml_tag_block(theme: Dict[str, Any]) -> str:
+    palette = theme["palette"]
+    shapes = theme["shapes"]
+
+    def element(tag: str, key: str, shape: str = "") -> str:
+        style = palette[key]
+        suffix = f", $shape={shape}" if shape else ""
+        return (f'AddElementTag("{tag}", $bgColor="{style["fill"]}", '
+                f'$borderColor="{style["stroke"]}", $fontColor="{style["text"]}"'
+                f"{suffix})")
+
+    lines = [
+        element("d4_container", "container"),
+        element("d4_db", "datastore",
+                "Cylinder()" if shapes["datastore"] == "cylinder" else ""),
+        element("d4_queue", "queue",
+                "Queue()" if shapes["queue"] == "hexagon" else ""),
+        element("d4_cache", "cache",
+                "Cylinder()" if shapes["cache"] == "cylinder" else ""),
+        element("d4_component", "component"),
+        element("d4_ext", "external"),
+        element("d4_person_internal", "person_internal"),
+        element("d4_person_external", "person_external"),
+        element("d4_deprecated", "deprecated")[:-1] + ", $borderStyle=DashedLine())",
+        'AddRelTag("async", $lineStyle=DashedLine())',
+        (f'AddRelTag("cross_boundary", $lineColor="{palette["cross_boundary"]["stroke"]}", '
+         f'$textColor="{palette["cross_boundary"]["text"]}")'),
+        (f'AddRelTag("deprecated", $lineColor="{palette["deprecated"]["stroke"]}", '
+         f'$textColor="{palette["deprecated"]["text"]}", $lineStyle=DashedLine())'),
+    ]
+    if not is_default_theme(theme):
+        family = theme["typography"].get("font_family") or []
+        if family:
+            lines.append(f"skinparam defaultFontName {family[0]}")
+        lines.append(f"skinparam defaultFontSize {_num(theme['typography']['body_size'])}")
+        lines.append(f"skinparam backgroundColor {theme['canvas']['background']}")
+    return "\n".join(lines)
 
 
 def plantuml_label(entity: Dict[str, Any]) -> str:
@@ -395,14 +522,16 @@ def plantuml_desc(entity: Dict[str, Any]) -> str:
 
 
 def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
-                    model: Dict[str, Any], level: int, focus: Optional[str]) -> str:
+                    model: Dict[str, Any], level: int, focus: Optional[str],
+                    theme: Optional[Dict[str, Any]] = None) -> str:
+    theme = theme or DEFAULT_THEME
     sys_id = model["system"]["id"]
     entities = {n["id"]: n for n in nodes}
     aliases = assign_aliases([n["id"] for n in nodes])
     header = provenance_header(model, "plantuml", level, focus)
     include = "<C4/C4_Container>" if level in (1, 2) else "<C4/C4_Component>"
 
-    lines: List[str] = ["@startuml", f"!include {include}", "", PLANTUML_TAG_BLOCK, ""]
+    lines: List[str] = ["@startuml", f"!include {include}", "", plantuml_tag_block(theme), ""]
 
     def tag_for(entity: Dict[str, Any]) -> str:
         if entity.get("status") == "deprecated":
@@ -570,7 +699,9 @@ def structurizr_tags(entity: Dict[str, Any]) -> str:
 
 
 def render_structurizr(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
-                       model: Dict[str, Any], level: int, focus: Optional[str]) -> str:
+                       model: Dict[str, Any], level: int, focus: Optional[str],
+                       theme: Optional[Dict[str, Any]] = None) -> str:
+    theme = theme or DEFAULT_THEME
     sys_id = model["system"]["id"]
     sys_node = next((n for n in nodes if n["kind"] == "SYS"), None)
     if sys_node is None:
@@ -670,27 +801,43 @@ def render_structurizr(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         "    }",
         "    styles {",
     ])
+    palette = theme["palette"]
+    shapes = theme["shapes"]
+    shape_names = {
+        "rounded_rectangle": "RoundedBox",
+        "rectangle": "Box",
+        "cylinder": "Cylinder",
+        "hexagon": "Hexagon",
+        "component": "Component",
+        "actor": "Person",
+        "boundary": "RoundedBox",
+    }
+
+    def element_style(key: str, shape: str, dashed_border: bool = False) -> list[str]:
+        style = [
+            f'background "{palette[key]["fill"]}"',
+            f'color "{palette[key]["text"]}"',
+            f'stroke "{palette[key]["stroke"]}"',
+        ]
+        if dashed_border:
+            style.append("border dashed")
+        if shape:
+            style.append(f"shape {shape_names[shape]}")
+        return style
+
     style_blocks = [
-        ("d4-system", ["background \"#F8FAFC\"", "color \"#334155\"",
-                       "stroke \"#64748B\"", "border dashed", "shape RoundedBox"]),
-        ("d4-container", ["background \"#DBEAFE\"", "color \"#1E3A8A\"",
-                          "stroke \"#1D4ED8\"", "shape RoundedBox"]),
-        ("d4-database", ["background \"#E0E7FF\"", "color \"#312E81\"",
-                         "stroke \"#4338CA\"", "shape Cylinder"]),
-        ("d4-queue", ["background \"#FCE7F3\"", "color \"#831843\"",
-                      "stroke \"#BE185D\"", "shape Hexagon"]),
-        ("d4-cache", ["background \"#CCFBF1\"", "color \"#134E4A\"",
-                      "stroke \"#0F766E\"", "shape Cylinder"]),
-        ("d4-component", ["background \"#F0F9FF\"", "color \"#0C4A6E\"",
-                          "stroke \"#0284C7\"", "shape Component"]),
-        ("d4-external", ["background \"#F1F5F9\"", "color \"#1E293B\"",
-                         "stroke \"#475569\"", "shape Box"]),
-        ("d4-person-external", ["background \"#FEF3C7\"", "color \"#78350F\"",
-                                "stroke \"#B45309\"", "shape Person"]),
-        ("d4-person-internal", ["background \"#DBEAFE\"", "color \"#1E3A8A\"",
-                                "stroke \"#1D4ED8\"", "shape Person"]),
-        ("d4-deprecated", ["background \"#F1F5F9\"", "color \"#64748B\"",
-                           "stroke \"#94A3B8\"", "border dashed"]),
+        ("d4-system", element_style("system_boundary", shapes["system_boundary"], True)),
+        ("d4-container", element_style("container", shapes["container"])),
+        ("d4-database", element_style("datastore", shapes["datastore"])),
+        ("d4-queue", element_style("queue", shapes["queue"])),
+        ("d4-cache", element_style("cache", shapes["cache"])),
+        # Structurizr's Component shape is the semantic choice regardless of the
+        # rectangle/rounded-rectangle token used by the other adapters.
+        ("d4-component", element_style("component", "component")),
+        ("d4-external", element_style("external", shapes["external"])),
+        ("d4-person-external", element_style("person_external", shapes["person"])),
+        ("d4-person-internal", element_style("person_internal", shapes["person"])),
+        ("d4-deprecated", element_style("deprecated", "", True)),
     ]
     for tag, properties in style_blocks:
         lines.append(f'      element "{tag}" {{')
@@ -699,8 +846,14 @@ def render_structurizr(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         lines.append("      }")
     relationship_styles = [
         ("async", ["style dashed"]),
-        ("cross_boundary", ["color \"#DC2626\"", "thickness 2"]),
-        ("deprecated", ["color \"#94A3B8\"", "style dashed"]),
+        ("cross_boundary", [
+            f'color "{palette["cross_boundary"]["stroke"]}"',
+            f'thickness {_num(palette["cross_boundary"]["width"])}',
+        ]),
+        ("deprecated", [
+            f'color "{palette["deprecated"]["stroke"]}"',
+            "style dashed",
+        ]),
     ]
     for tag, properties in relationship_styles:
         lines.append(f'      relationship "{tag}" {{')
@@ -853,10 +1006,12 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
 
 def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                     model: Dict[str, Any], level: int, focus: Optional[str],
-                    arch_path: str, out_path: str) -> str:
+                    arch_path: str, out_path: str,
+                    theme: Optional[Dict[str, Any]] = None) -> str:
+    theme = theme or DEFAULT_THEME
     sys_node = model["system"]
     header = provenance_header(model, "markdown", level, focus)
-    mermaid = render_mermaid(nodes, edges, model, level, focus)
+    mermaid = render_mermaid(nodes, edges, model, level, focus, theme=theme)
     mermaid_body = mermaid.split("\n", 1)[1] if "\n" in mermaid else mermaid
 
     # Links are computed from the declared markdown output path so the artifact
@@ -925,7 +1080,9 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
 
 def render_architecture_index(model: Dict[str, Any], arch_path: str,
-                              out_path: str) -> str:
+                              out_path: str,
+                              theme: Optional[Dict[str, Any]] = None) -> str:
+    theme = theme or DEFAULT_THEME
     sys_node = model["system"]
     header = provenance_header(model, "architecture-index", 1, None)
 
@@ -943,7 +1100,7 @@ def render_architecture_index(model: Dict[str, Any], arch_path: str,
 
     sidecar_link = os.path.relpath(os.path.abspath(arch_path), start=out_dir)
     l1_nodes, l1_edges = render_view(model, 1, None)
-    mermaid = render_mermaid(l1_nodes, l1_edges, model, 1, None)
+    mermaid = render_mermaid(l1_nodes, l1_edges, model, 1, None, theme=theme)
     mermaid_body = mermaid.split("\n", 1)[1] if "\n" in mermaid else mermaid
 
     by_level: Dict[int, List[str]] = {1: [], 2: [], 3: []}
@@ -1065,6 +1222,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     theme = None
+    theme_warnings: List[str] = []
     if args.command == "render":
         if args.config and args.no_config:
             print("error: --config and --no-config are mutually exclusive",
@@ -1078,6 +1236,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             theme = load_resolved_theme(
                 config.theme if config else None, args.theme
             )
+            theme_warnings = theme_support_warnings(theme, args.target)
         except (ConfigError, ThemeError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
@@ -1150,18 +1309,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     if args.target == "mermaid":
-        content = render_mermaid(nodes, edges, model, args.level, args.focus)
+        content = render_mermaid(nodes, edges, model, args.level, args.focus,
+                                 theme=theme)
     elif args.target == "drawio":
-        content = render_drawio(nodes, edges, model, args.level, args.focus)
+        content = render_drawio(nodes, edges, model, args.level, args.focus,
+                                theme=theme)
     elif args.target == "plantuml":
-        content = render_plantuml(nodes, edges, model, args.level, args.focus)
+        content = render_plantuml(nodes, edges, model, args.level, args.focus,
+                                  theme=theme)
     elif args.target == "structurizr":
-        content = render_structurizr(nodes, edges, model, args.level, args.focus)
+        content = render_structurizr(nodes, edges, model, args.level, args.focus,
+                                     theme=theme)
     elif args.target == "markdown":
         content = render_markdown(nodes, edges, model, args.level, args.focus,
-                                  args.arch, args.out)
+                                  args.arch, args.out, theme=theme)
     else:
-        content = render_architecture_index(model, args.arch, args.out)
+        content = render_architecture_index(model, args.arch, args.out,
+                                            theme=theme)
 
     try:
         write_out(args.out, content)
@@ -1182,8 +1346,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             "edges": len(edges),
             "model_sha256": model_sha256(model, args.target, args.level, args.focus),
             "theme": theme["name"] if theme else "default",
+            "warnings": theme_warnings,
             "out": args.out,
         }))
+    else:
+        for warning in theme_warnings:
+            print(f"warning: {warning}", file=sys.stderr)
     return 0
 
 

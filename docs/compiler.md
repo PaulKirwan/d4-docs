@@ -59,9 +59,9 @@ Rules:
 - `--config` loads theme defaults from `d4.config.yaml`; if it is omitted, the
   compiler discovers a config next to the sidecar. `--no-config` disables
   discovery. `--theme` overrides the config theme for one run.
-- Theme loading and selection are v1.1; adapter application and theme provenance
-  are tracked as T-5.3/T-5.4. Until then `--theme` validates the theme and
-  reports its name in `--json` output without changing the rendered bytes.
+- Theme tokens are applied by every adapter in v1.1. Tokens a renderer cannot
+  express produce a warning instead of failing silently. Theme provenance
+  (`theme-name`/`theme-sha256`) is tracked as T-5.4.
 - The compiler MUST NOT read `render_targets` to decide what to compile; that is
   the linter’s job. It compiles exactly the requested target/level/focus.
 - Exit codes: `0` success, `2` validation/usage error, `3` unsupported

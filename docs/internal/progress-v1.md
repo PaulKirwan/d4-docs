@@ -6,6 +6,35 @@
 
 ---
 
+## 2026-12-12 — v1.1 theme application to adapters (agent)
+
+**Status after session:** T-5.3 done; T-5.4/T-5.5 open
+
+### Completed
+
+- [x] Mermaid class definitions and cross-boundary link styles use the theme.
+- [x] Draw.io node/edge styles, layout dimensions, shapes, typography, and
+      canvas background use the theme.
+- [x] PlantUML element/relationship tags, shapes, typography, and background use
+      the theme.
+- [x] Structurizr element/relationship styles and shapes use the theme.
+- [x] Markdown pages and the architecture index embed the themed Mermaid view.
+- [x] Unsupported renderer tokens produce compiler warnings.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_theme_render.py -q` → `9 passed`.
+- `python3 -m pytest tests/ -q` → `168 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.` (default goldens unchanged).
+
+### Next Session
+
+1. T-5.4: add `theme-name`/`theme-sha256` provenance and linter drift checks.
+2. T-5.5: add the semantic-invariant/contrast failure fixture.
+3. Resolve D9 (documentation root) and D10 (Zensical support).
+
+---
+
 ## 2026-12-12 — v1.1 theme loader implemented (agent)
 
 **Status after session:** T-5.1/T-5.2 done; adapter application and provenance
