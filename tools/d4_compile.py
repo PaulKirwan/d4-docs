@@ -21,7 +21,13 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from d4_config import ConfigError, discover_config, load_config  # noqa: E402
+from d4_config import (  # noqa: E402
+    DEFAULT_DOCS_DIR,
+    ConfigError,
+    discover_config,
+    load_config,
+    resolve_output_path,
+)
 from d4_theme import (  # noqa: E402
     DEFAULT_THEME,
     ThemeError,
@@ -1007,7 +1013,9 @@ def markdown_node_sections(nodes: List[Dict[str, Any]],
 def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                     model: Dict[str, Any], level: int, focus: Optional[str],
                     arch_path: str, out_path: str,
-                    theme: Optional[Dict[str, Any]] = None) -> str:
+                    theme: Optional[Dict[str, Any]] = None,
+                    docs_dir: str = DEFAULT_DOCS_DIR,
+                    project_root: Optional[str] = None) -> str:
     theme = theme or DEFAULT_THEME
     sys_node = model["system"]
     header = provenance_header(model, "markdown", level, focus, theme=theme)
@@ -1024,8 +1032,9 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         None,
     )
     if declared_md and declared_md.get("output"):
-        declared_out = os.path.join(
-            os.path.dirname(os.path.abspath(arch_path)), declared_md["output"])
+        declared_out = resolve_output_path(
+            arch_path, declared_md["output"], docs_dir, project_root
+        )
         out_dir = os.path.dirname(os.path.abspath(declared_out))
     else:
         out_dir = os.path.dirname(os.path.abspath(out_path))
@@ -1039,8 +1048,9 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
     )
     raw_link = ""
     if raw_target and raw_target.get("output"):
-        raw_abs = os.path.join(os.path.dirname(os.path.abspath(arch_path)),
-                               raw_target["output"])
+        raw_abs = resolve_output_path(
+            arch_path, raw_target["output"], docs_dir, project_root
+        )
         raw_link = os.path.relpath(raw_abs, start=out_dir)
 
     view_name = {1: "System Context", 2: "Container View", 3: "Component View"}[level]
@@ -1081,7 +1091,9 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
 def render_architecture_index(model: Dict[str, Any], arch_path: str,
                               out_path: str,
-                              theme: Optional[Dict[str, Any]] = None) -> str:
+                              theme: Optional[Dict[str, Any]] = None,
+                              docs_dir: str = DEFAULT_DOCS_DIR,
+                              project_root: Optional[str] = None) -> str:
     theme = theme or DEFAULT_THEME
     sys_node = model["system"]
     header = provenance_header(model, "architecture-index", 1, None, theme=theme)
@@ -1092,8 +1104,9 @@ def render_architecture_index(model: Dict[str, Any], arch_path: str,
         None,
     )
     if declared_index and declared_index.get("output"):
-        declared_out = os.path.join(
-            os.path.dirname(os.path.abspath(arch_path)), declared_index["output"])
+        declared_out = resolve_output_path(
+            arch_path, declared_index["output"], docs_dir, project_root
+        )
         out_dir = os.path.dirname(os.path.abspath(declared_out))
     else:
         out_dir = os.path.dirname(os.path.abspath(out_path))
@@ -1112,7 +1125,9 @@ def render_architecture_index(model: Dict[str, Any], arch_path: str,
         output = target.get("output")
         if level not in by_level or not output:
             continue
-        target_abs = os.path.join(os.path.dirname(os.path.abspath(arch_path)), output)
+        target_abs = resolve_output_path(
+            arch_path, output, docs_dir, project_root
+        )
         link = os.path.relpath(target_abs, start=out_dir)
         by_level[level].append(
             f"- [{view_names[level]} — {target.get('format')}]({link})"
@@ -1223,6 +1238,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     theme = None
     theme_warnings: List[str] = []
+    docs_dir = DEFAULT_DOCS_DIR
+    project_root = os.path.dirname(os.path.abspath(args.arch)) if args.command == "render" else None
     if args.command == "render":
         if args.config and args.no_config:
             print("error: --config and --no-config are mutually exclusive",
@@ -1237,6 +1254,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 config.theme if config else None, args.theme
             )
             theme_warnings = theme_support_warnings(theme, args.target)
+            if config is not None:
+                docs_dir = config.docs_dir
+                project_root = os.path.dirname(config.path)
         except (ConfigError, ThemeError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
@@ -1321,11 +1341,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         content = render_structurizr(nodes, edges, model, args.level, args.focus,
                                      theme=theme)
     elif args.target == "markdown":
-        content = render_markdown(nodes, edges, model, args.level, args.focus,
-                                  args.arch, args.out, theme=theme)
+        content = render_markdown(
+            nodes, edges, model, args.level, args.focus,
+            args.arch, args.out, theme=theme, docs_dir=docs_dir,
+            project_root=project_root,
+        )
     else:
-        content = render_architecture_index(model, args.arch, args.out,
-                                            theme=theme)
+        content = render_architecture_index(
+            model, args.arch, args.out, theme=theme, docs_dir=docs_dir,
+            project_root=project_root,
+        )
 
     try:
         write_out(args.out, content)

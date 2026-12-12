@@ -46,11 +46,17 @@ roots:
 
 ```yaml
 config_version: "1.0"
+docs_dir: docs          # or .d4-docs
 theme: ./themes/acme.yaml
 src: [src, apps]
 tests: [tests]
 iac: [iac, compose]
 ```
+
+`docs_dir` controls generated documentation. Sidecar outputs can use the
+`{docs}` token (`output: "{docs}/architecture/L2.md"`); existing explicit
+`docs/...` paths keep working. To migrate, replace the leading `docs/` in each
+render target with `{docs}/`, move the generated files, and set `docs_dir`.
 
 The linter auto-discovers the file next to the sidecar, or accepts
 `--config path/to/d4.config.yaml`. CLI roots override the config. See

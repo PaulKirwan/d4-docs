@@ -79,6 +79,21 @@ def test_init_preserves_existing_files_without_force(tmp_path: Path) -> None:
     assert marker.read_text(encoding="utf-8") != "do-not-overwrite\n"
 
 
+def test_docs_dir_scaffolds_into_isolated_folder(tmp_path: Path) -> None:
+    target = tmp_path / "project"
+    result = run_init("--target", str(target), "--docs-dir", ".d4-docs")
+    assert result.returncode == 0, result.stderr
+
+    assert (target / ".d4-docs" / "architecture" / "README.md").exists()
+    assert not (target / "docs").exists()
+    config = (target / "d4.config.yaml").read_text(encoding="utf-8")
+    assert "docs_dir: .d4-docs" in config
+    sidecar = (target / "system.arch.yaml").read_text(encoding="utf-8")
+    assert "{docs}/architecture/L1.mmd" in sidecar
+    readme = (target / "README.md").read_text(encoding="utf-8")
+    assert ".d4-docs/architecture/" in readme
+
+
 def test_all_harnesses_installs_optional_rules(tmp_path: Path) -> None:
     target = tmp_path / "project"
     result = run_init("--target", str(target), "--all-harnesses")

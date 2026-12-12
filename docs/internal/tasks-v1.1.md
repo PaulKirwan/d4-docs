@@ -13,9 +13,9 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
-| 5 — Presentation and publishing | 8 | 5 |
+| 5 — Presentation and publishing | 8 | 6 |
 | 6 — Positioning and release | 2 | 0 |
-| **Total (listed)** | **26** | **14** |
+| **Total (listed)** | **26** | **15** |
 
 Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
 accepted.
@@ -254,15 +254,16 @@ accepted.
 
 ### T-5.6 — Configurable documentation root
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.2
 - **Acceptance:**
-  - [ ] `d4.config.yaml` supports `docs_dir` (default `docs/`).
-  - [ ] `d4_init.py` can scaffold into `.d4-docs/` without breaking existing
-        projects.
-  - [ ] Render-target output resolution and generated links are documented and
-        tested.
-  - [ ] Migration from `docs/` to `.d4-docs/` is opt-in.
+  - [x] `d4.config.yaml` supports `docs_dir` (default `docs`), including
+        `.d4-docs`.
+  - [x] Render targets support the `{docs}` token; compiler, linter, and
+        `compile-all.py` resolve it against the project root.
+  - [x] `d4_init.py --docs-dir` scaffolds into `.d4-docs/` without breaking
+        existing projects.
+  - [x] Migration from `docs/` to `.d4-docs/` is opt-in and documented.
 
 ### T-5.7 — Zensical publishing guide and template
 

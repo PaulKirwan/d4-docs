@@ -11,20 +11,20 @@ system:
   # Compiled-view targets: mermaid | drawio | plantuml | structurizr | markdown | architecture-index
   render_targets:
     - format: "mermaid"
-      output: "docs/architecture/L1.mmd"
+      output: "{docs}/architecture/L1.mmd"
       zoom_level: 1
     - format: "mermaid"
-      output: "docs/architecture/L2.mmd"
+      output: "{docs}/architecture/L2.mmd"
       zoom_level: 2
     - format: "mermaid"
-      output: "docs/architecture/L3-{{cnt}}.mmd"
+      output: "{docs}/architecture/L3-{{cnt}}.mmd"
       zoom_level: 3
       focus: "SYS-{{NAME}}.CNT-{{CNT}}"
     - format: "markdown"
-      output: "docs/architecture/L2.md"
+      output: "{docs}/architecture/L2.md"
       zoom_level: 2
     - format: "architecture-index"
-      output: "docs/architecture/index.md"
+      output: "{docs}/architecture/index.md"
       zoom_level: 1
 
   containers:

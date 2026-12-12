@@ -7,6 +7,7 @@ limited to paths and defaults; it does not carry model semantics.
 Shape:
 
     config_version: "1.0"
+    docs_dir: docs
     theme: ./themes/acme.yaml
     src: [src, apps]
     tests: [tests]
@@ -33,8 +34,11 @@ import yaml
 
 CONFIG_FILENAME = "d4.config.yaml"
 CONFIG_VERSION = "1.0"
+DEFAULT_DOCS_DIR = "docs"
 ROOT_KEYS = ("src", "tests", "iac")
-TOP_LEVEL_KEYS = {"config_version", *ROOT_KEYS, "sidecars", "theme"}
+TOP_LEVEL_KEYS = {
+    "config_version", "docs_dir", *ROOT_KEYS, "sidecars", "theme",
+}
 SIDECAR_KEYS = {"path", *ROOT_KEYS}
 
 
@@ -48,6 +52,7 @@ class D4Config:
     roots: dict[str, list[str]]
     sidecar_roots: dict[str, dict[str, list[str]]]
     theme: Optional[str] = None
+    docs_dir: str = DEFAULT_DOCS_DIR
 
     def roots_for(self, sidecar_path: str, category: str) -> list[str]:
         """Return configured roots for one sidecar/category, with fallback."""
@@ -110,6 +115,17 @@ def load_config(path: str | Path) -> D4Config:
         )
 
     base = config_path.parent
+    docs_value = data.get("docs_dir", DEFAULT_DOCS_DIR)
+    if not isinstance(docs_value, str) or not docs_value:
+        raise ConfigError(f"{config_path}: docs_dir must be a non-empty path")
+    docs_path = Path(docs_value).expanduser()
+    if docs_path.is_absolute():
+        raise ConfigError(f"{config_path}: docs_dir must be relative")
+    docs_resolved = (base / docs_path).resolve()
+    if not docs_resolved.is_relative_to(base.resolve()):
+        raise ConfigError(f"{config_path}: docs_dir must stay inside the project")
+    docs_dir = os.path.relpath(docs_resolved, base.resolve())
+
     theme_value = data.get("theme")
     theme: Optional[str] = None
     if theme_value is not None:
@@ -159,7 +175,7 @@ def load_config(path: str | Path) -> D4Config:
             if category in entry
         }
 
-    return D4Config(config_path, roots, sidecar_roots, theme)
+    return D4Config(config_path, roots, sidecar_roots, theme, docs_dir)
 
 
 def discover_config(sidecar_paths: Iterable[str]) -> Optional[Path]:
@@ -197,3 +213,22 @@ def resolve_roots(
         merged.extend(config.roots_for(path, category))
     # Deduplicate while preserving order.
     return list(dict.fromkeys(merged))
+
+
+def resolve_output_path(sidecar_path: str, output: str,
+                        docs_dir: str = DEFAULT_DOCS_DIR,
+                        project_root: Optional[str] = None) -> str:
+    """Resolve a render-target output path.
+
+    Outputs containing ``{docs}`` resolve against the project root using
+    ``docs_dir``; other outputs keep the v1.0 sidecar-relative behavior.
+    """
+    if "{docs}" in output:
+        root = Path(project_root).resolve() if project_root else (
+            Path(sidecar_path).resolve().parent
+        )
+        relative = output.replace("{docs}", docs_dir)
+        return os.path.normpath(str((root / relative).resolve()))
+    return os.path.normpath(
+        str((Path(sidecar_path).resolve().parent / output).resolve())
+    )

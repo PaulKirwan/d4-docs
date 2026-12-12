@@ -61,6 +61,9 @@ Rules:
   configuration error. `--no-registry` disables auto-discovery.
 - `--schema` defaults to `schema/d4-arch.schema.json` relative to the repository
   root, not the current working directory.
+- Render-target `output` paths resolve relative to the sidecar. A v1.1 path
+  beginning with `{docs}/` substitutes `docs_dir` from `d4.config.yaml` (default
+  `docs`) and resolves against the project root.
 - `--base-ref` and `--changed-files` are for the boundary audit. They are mutually
   exclusive; if neither is supplied, the boundary audit only reports declared
   cross-boundary flows.

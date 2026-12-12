@@ -1213,3 +1213,55 @@ contrast validation is rejected.
   maintain; some renderer tokens degrade.
 - Follow-ups: T-5.1–T-5.5; `docs/theming.md`; `schema/d4-theme.schema.json`;
   default theme export under `themes/default.yaml`.
+
+---
+
+## DEC-D4-029 — Configurable documentation root
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-002 Phase 5, T-5.6/T-5.7
+
+### Context
+
+D4 examples and the scaffold write generated pages under `docs/`. Projects often
+already own `docs/` for hand-written documentation and want D4 output isolated,
+for example under `.d4-docs/`. Changing the default or automatically prefixing
+every render output would break v1.0 sidecars and the existing goldens.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Automatically rebase all relative outputs under `docs_dir` | One setting controls everything | Breaks existing `docs/...` outputs; double-prefix ambiguity |
+| 2 | Explicit `{docs}` token in `render_targets.output` plus `docs_dir` | Backward compatible; one setting controls opted-in outputs | Requires editing outputs once to opt in |
+| 3 | Scaffold-time setting only | No compiler/linter path changes | Changing the folder later requires rewriting every output |
+| 4 | Separate `docs_dir` and `render_base` | Precise | Two overlapping path concepts |
+
+### Decision
+
+Choose option 2.
+
+- `d4.config.yaml` adds `docs_dir`, default `docs`. It is relative to the config
+  file (the project root) and must stay inside the project.
+- `render_targets.output` may use the literal token `{docs}`. The compiler and
+  linter replace it with `docs_dir` and resolve the result relative to the config
+  file. Outputs without `{docs}` keep the v1.0 sidecar-relative behavior.
+- `d4_init.py` gains `--docs-dir <path>` (default `docs`) and scaffolds outputs
+  as `{docs}/architecture/...` with the matching `docs_dir`.
+- Existing projects can keep explicit `docs/...` paths or migrate by replacing
+  the leading `docs/` with `{docs}/` and moving the artifacts.
+- A migration helper may rewrite outputs and move files, but it is opt-in.
+- Zensical's `docs_dir` MUST match D4's `docs_dir`; the publishing helper checks
+  this and fails with a clear diagnostic.
+- Absolute paths and paths escaping the project root are configuration errors.
+
+### Consequences
+
+- Positive: projects can isolate generated docs under `.d4-docs/` without
+  breaking existing sidecars; one config value controls opted-in outputs.
+- Negative: `{docs}` is a small template convention in output paths; users must
+  opt in once.
+- Follow-ups: T-5.6 implementation; T-5.7 Zensical template; migration helper and
+  docs; update the project starter and tests.

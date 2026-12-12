@@ -12,6 +12,7 @@ Update only the vendored tooling (never project-owned files):
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -116,6 +117,36 @@ def copy_harnesses(target: Path, force: bool, no_skill: bool,
     return copied, skipped
 
 
+def apply_docs_dir(target: Path, docs_dir: str) -> None:
+    """Move the scaffold docs directory and update text references."""
+    if docs_dir == "docs":
+        return
+    source = target / "docs"
+    destination = target / docs_dir
+    if source.is_dir():
+        if destination.exists():
+            print(f"WARN docs destination already exists: {destination}",
+                  file=sys.stderr)
+        else:
+            source.rename(destination)
+    for relative in (
+        "README.md",
+        "AGENTS.md",
+        f"{docs_dir}/architecture/README.md",
+    ):
+        path = target / relative
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            path.write_text(
+                text.replace("docs/", f"{docs_dir}/"), encoding="utf-8"
+            )
+    config = target / "d4.config.yaml"
+    if config.is_file():
+        text = config.read_text(encoding="utf-8")
+        text = re.sub(r"(?m)^docs_dir:.*$", f"docs_dir: {docs_dir}", text)
+        config.write_text(text, encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="d4-init",
@@ -152,7 +183,23 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="also install the optional long-tail agent-harness rules",
     )
+    parser.add_argument(
+        "--docs-dir",
+        default="docs",
+        help="generated documentation root (default: docs; use .d4-docs to isolate)",
+    )
     args = parser.parse_args(argv)
+    docs_dir = args.docs_dir.strip()
+    docs_parts = Path(docs_dir).parts
+    if (
+        not docs_dir
+        or Path(docs_dir).is_absolute()
+        or len(docs_parts) != 1
+        or docs_parts[0] in (".", "..")
+    ):
+        print("error: --docs-dir must be a single relative directory name",
+              file=sys.stderr)
+        return 2
 
     target_value = args.target or args.target_pos or "."
     target = Path(target_value).expanduser().resolve()
@@ -197,6 +244,7 @@ def main(argv: list[str] | None = None) -> int:
     c, s = copy_tree(REPO_ROOT / "templates" / "project", target, args.force)
     copied += c
     skipped += s
+    apply_docs_dir(target, docs_dir)
 
     # Document workflow templates.
     c, s = copy_tree(

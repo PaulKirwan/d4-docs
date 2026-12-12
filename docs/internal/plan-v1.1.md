@@ -153,10 +153,11 @@ style. Generated pages assume `docs/`, and there is no documented publishing
 path. The data-platform pilot already builds a Zensical site from D4-generated
 pages, which proves the workflow but leaves it undocumented and unautomated.
 
-**Status:** theme model accepted in DEC-D4-028; T-5.1–T-5.5 implemented,
-including adapter application, provenance/drift, contrast validation, and
-custom-theme goldens. D9 (documentation root) and D10 (Zensical support) remain
-open.
+**Status:** theme model accepted in DEC-D4-028 and documentation root accepted in
+DEC-D4-029; T-5.1–T-5.6 implemented, including adapter application,
+provenance/drift, contrast validation, custom-theme goldens, and configurable
+docs root. T-5.7/T-5.8 implement the Zensical template and navigation; D10
+support depth remains open.
 
 **Changes:**
 
@@ -212,7 +213,7 @@ tasks will be added after their decisions are accepted.
 | D6 | Contract fields | OpenAPI/AsyncAPI references in the sidecar vs external links only | schema |
 | D7 | Positioning | apply the architecture-assurance framing in v1.1 messaging | docs/skill |
 | D8 | Theme model | **accepted** — separate `d4.theme.yaml` referenced by config; built-in default; semantic invariants locked (DEC-D4-028) | compiler/linter/spec/goldens |
-| D9 | Documentation root | default `docs/` vs `.d4-docs/`; scaffold-time setting vs render-output base; migration | initializer/compiler/config |
+| D9 | Documentation root | **accepted** — `docs_dir` default `docs/`; explicit `{docs}` token in render outputs; `.d4-docs/` opt-in (DEC-D4-029) | initializer/compiler/config |
 | D10 | Zensical support | guidance + template only vs generated nav/site adapter; pinned image version | docs/CI/template |
 
 ## 7. Gate and sequencing

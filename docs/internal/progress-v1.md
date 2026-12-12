@@ -6,6 +6,52 @@
 
 ---
 
+## 2026-12-12 — v1.1 configurable docs root (agent)
+
+**Status after session:** T-5.6 done; Zensical template next
+
+### Completed
+
+- [x] `d4.config.yaml` supports `docs_dir` (default `docs`, `.d4-docs` allowed).
+- [x] Render targets support `{docs}/...`; compiler, linter, and
+      `compile-all.py` resolve it against the project root.
+- [x] Explicit sidecar-relative outputs remain unchanged.
+- [x] `d4_init.py --docs-dir` moves the scaffold and updates references.
+- [x] Schema pattern accepts the `{docs}/` prefix; existing models remain valid.
+- [x] Migration guidance added to getting-started and upgrading docs.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_docs_dir.py -q` → `6 passed`.
+- `python3 -m pytest tests/ -q` → `189 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. T-5.7/T-5.8: Zensical guide/template, nav helper, and CI docs build.
+2. Prepare the v1.0.1 Draw.io patch from the v1.0.0 maintenance branch.
+
+---
+
+## 2026-12-12 — D9 documentation root accepted (agent)
+
+**Status after session:** D9 accepted; T-5.6/T-5.7 implementation open
+
+### Completed
+
+- [x] DEC-D4-029: `docs_dir` defaults to `docs`, may be `.d4-docs`, and render
+      outputs can use the explicit `{docs}` token.
+- [x] Existing sidecar-relative outputs remain valid; no automatic rebasing.
+- [x] Zensical `docs_dir` must match D4's `docs_dir`.
+
+### Next Session
+
+1. Implement T-5.6: config `docs_dir`, `{docs}` resolution in compiler/linter/
+   scripts, `d4_init.py --docs-dir`, and migration helper.
+2. Implement T-5.7: Zensical guide/template.
+
+---
+
 ## 2026-12-12 — v1.1 theme invariants and goldens (agent)
 
 **Status after session:** T-5.5 done; theme phase complete

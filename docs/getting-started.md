@@ -60,7 +60,7 @@ system:
   name: "Demo System"
   render_targets:
     - format: mermaid
-      output: docs/architecture/L2.mmd
+      output: "{docs}/architecture/L2.mmd"
       zoom_level: 2
   containers:
     - id: SYS-DEMO.CNT-API
@@ -119,7 +119,7 @@ target:
 
 ```yaml
 - format: "markdown"
-  output: "docs/architecture/L2.md"
+  output: "{docs}/architecture/L2.md"
   zoom_level: 2
 ```
 
@@ -131,7 +131,7 @@ For an architectural landing page, add one level-1 index target:
 
 ```yaml
 - format: "architecture-index"
-  output: "docs/architecture/index.md"
+  output: "{docs}/architecture/index.md"
   zoom_level: 1
 ```
 
@@ -182,10 +182,17 @@ The scaffold creates `d4.config.yaml` with the default roots:
 
 ```yaml
 config_version: "1.0"
+docs_dir: docs
 src: [src]
 tests: [tests]
 iac: [iac]
 ```
+
+`docs_dir` is the root for generated documentation. Use `.d4-docs` to keep D4
+output separate from hand-written `docs/`. Sidecar render targets use the
+`{docs}` token, for example `output: "{docs}/architecture/L2.md"`, so changing
+`docs_dir` does not require editing every target. Paths without `{docs}` remain
+relative to the sidecar.
 
 Run the linter with the config:
 

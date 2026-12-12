@@ -5,6 +5,10 @@
 # flags override the corresponding list.
 config_version: "1.0"
 
+# Root for generated documentation pages. Use `.d4-docs` to keep them separate
+# from hand-written docs. Render targets use the `{docs}` token.
+docs_dir: docs
+
 # Uncomment to use a project theme. The scaffold includes themes/default.yaml
 # as a starting point; copy it to themes/<name>.yaml and override tokens.
 # theme: ./themes/default.yaml

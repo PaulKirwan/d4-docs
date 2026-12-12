@@ -68,9 +68,11 @@ from d4_model import (  # noqa: E402
     validate_schema,
 )
 from d4_config import (  # noqa: E402
+    DEFAULT_DOCS_DIR,
     ConfigError,
     discover_config,
     load_config,
+    resolve_output_path,
     resolve_roots,
 )
 from d4_registry import (  # noqa: E402
@@ -391,6 +393,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ThemeError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    docs_dir = config.docs_dir if config is not None else DEFAULT_DOCS_DIR
+    project_root = os.path.dirname(config.path) if config is not None else None
 
     if args.registry and args.no_registry:
         print("error: --registry and --no-registry are mutually exclusive",
@@ -582,7 +586,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 9-10. diagram validation + provenance drift per declared render target
     for path, model in sidecars:
         for target in model.get("system", {}).get("render_targets", []) or []:
-            validate_target(model, target, path, add, args, theme)
+            validate_target(model, target, path, add, args, theme,
+                            docs_dir, project_root)
 
     # 11. boundary audit
     boundary_audit(sidecars, args, add)
@@ -595,7 +600,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             continue
         for target in model.get("system", {}).get("render_targets", []) or []:
             out = target.get("output", "")
-            artifact = resolve_output(path, out) if out else ""
+            artifact = resolve_output(path, out, docs_dir, project_root) if out else ""
             if artifact and os.path.exists(artifact) and os.path.getmtime(artifact) < arch_mtime:
                 add(DIAG_CODES["lint_mtime"], "warning",
                     f"{out} is older than {path} (mtime fallback warning only; "
@@ -644,11 +649,13 @@ def orphan_check(entity: Dict[str, Any], path: str, annotated_nodes: Set[str],
             "use --strict-tickets to fail)", path, eid)
 
 
-def resolve_output(sidecar_path: str, out: str) -> str:
-    """Render-target outputs resolve relative to the sidecar's directory (§2.7)."""
+def resolve_output(sidecar_path: str, out: str,
+                   docs_dir: str = DEFAULT_DOCS_DIR,
+                   project_root: Optional[str] = None) -> str:
+    """Resolve a render-target output, including the v1.1 `{docs}` token."""
     if os.path.isabs(out):
         return out
-    return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(sidecar_path)), out))
+    return resolve_output_path(sidecar_path, out, docs_dir, project_root)
 
 
 def check_drawio_structure(artifact_path: str, out_path: str, path: str,
@@ -689,7 +696,9 @@ def check_drawio_structure(artifact_path: str, out_path: str, path: str,
 
 
 def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
-                    add, args, theme: Dict[str, Any]) -> None:
+                    add, args, theme: Dict[str, Any],
+                    docs_dir: str = DEFAULT_DOCS_DIR,
+                    project_root: Optional[str] = None) -> None:
     out_path = target.get("output", "")
     fmt = target.get("format", "")
     level = target.get("zoom_level")
@@ -698,7 +707,7 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
         add(DIAG_CODES["lint_target"], "error",
             f"render target {out_path!r}: unsupported format {fmt!r}", path)
         return
-    artifact_path = resolve_output(path, out_path)
+    artifact_path = resolve_output(path, out_path, docs_dir, project_root)
     if not out_path or not os.path.exists(artifact_path):
         add(DIAG_CODES["lint_header"], "error",
             f"declared artifact missing: {out_path}", path)
@@ -755,8 +764,9 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
             for other in model["system"].get("render_targets", []) or []:
                 if other.get("format") == "architecture-index" or not other.get("output"):
                     continue
-                other_abs = os.path.normpath(os.path.join(
-                    os.path.dirname(os.path.abspath(path)), other["output"]))
+                other_abs = resolve_output(
+                    path, other["output"], docs_dir, project_root
+                )
                 relative = os.path.relpath(other_abs, start=artifact_dir)
                 if relative not in link_targets:
                     add(DIAG_CODES["lint_index_missing"], "error",

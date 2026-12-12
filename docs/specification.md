@@ -211,7 +211,7 @@ declares:
 | Field | Required | Allowed values |
 | :--- | :--- | :--- |
 | `format` | yes | `mermaid`, `drawio`, `plantuml`, `structurizr`, `markdown`, `architecture-index` |
-| `output` | yes | path relative to the sidecar's directory; unique within the sidecar |
+| `output` | yes | path relative to the sidecar's directory; unique within the sidecar. v1.1 also allows a `{docs}/` prefix resolved through `docs_dir` in `d4.config.yaml`. |
 | `zoom_level` | yes | `1`, `2`, `3` |
 | `focus` | level 3 only | `CNT-*` ID in this sidecar |
 

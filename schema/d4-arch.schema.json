@@ -161,8 +161,8 @@
         "format": { "enum": ["mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index"] },
         "output": {
           "type": "string",
-          "description": "Repo-relative path, unique within the sidecar",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+          "description": "Path relative to the sidecar directory, or a {docs}/... path resolved through d4.config.yaml docs_dir; unique within the sidecar",
+          "pattern": "^(\\{docs\\}/)?[A-Za-z0-9_][A-Za-z0-9_./-]*$"
         },
         "zoom_level": { "enum": [1, 2, 3] },
         "focus": {

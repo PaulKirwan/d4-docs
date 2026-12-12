@@ -15,6 +15,8 @@ All notable changes to D4 are recorded here. The format follows
   provenance; mismatches are `D4-L053`. Theme contrast is validated and
   custom-theme goldens cover Mermaid, Draw.io, PlantUML, and L3 components.
 - `d4.config.yaml` root configuration, auto-discovery, and CLI override.
+- `docs_dir` documentation root and the `{docs}` render-output token; the
+  initializer supports `--docs-dir .d4-docs`.
 - `d4.registry.yaml` cross-sidecar resolution and `(system.id, REL-ID)`
   relationship identity.
 
