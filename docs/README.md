@@ -70,8 +70,8 @@ Implementation history is kept separately and is not required to use D4:
 
 ## Implementation status
 
-The v1.1 JSON Schema, compiler, linter, reference example, tests, and CI gate are
+The v1.2 JSON Schema, compiler, linter, reference example, tests, and CI gate are
 implemented, including configurable roots, themes, Zensical publishing, the
 doctor preflight, registry validation, and the Draw.io structural checks.
-**v1.1.0 released 2026-12-12**. See the [changelog](../CHANGELOG.md) and the
+**v1.2.0 released 2026-12-12**. See the [changelog](../CHANGELOG.md) and the
 [conformance audit](internal/audit-v1.md).

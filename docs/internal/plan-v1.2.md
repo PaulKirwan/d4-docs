@@ -1,7 +1,7 @@
 # Plan: D4 v1.2 — Multi-Repository Visualization and Interop
 
 **Plan ID:** PLAN-D4-003
-**Status:** in-progress — Phases 1–2 implemented; interop/contracts next
+**Status:** complete — v1.2.0 released; interop deferred to v1.3
 **Author:** Architecture
 **Date:** 2026-12-12
 **Parent:** [`plan-v1.1.md`](plan-v1.1.md) · [v1.1.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.1.0)
@@ -109,6 +109,9 @@ relationships do not carry machine-verifiable interfaces.
   change and a migration note.
 - Use the payment example as a round-trip fixture.
 
+**Status:** deferred to v1.3 by DEC-D4-036. v1.2 keeps the existing Structurizr
+DSL export and CLI validation; no import or contract fields.
+
 **Verification:** round-trip preserves IDs and traceability; deterministic
 output; schema/migration notes if fields change.
 
@@ -117,6 +120,9 @@ output; schema/migration notes if fields change.
 - Positioning and release notes based on evidence.
 - Version strings, changelog, schema/registry/theme version checks.
 - Tag and GitHub Release.
+
+**Status:** complete. v1.2.0 tagged and released 2026-12-12; interop deferred to
+v1.3 by DEC-D4-036.
 
 ## 5. Work breakdown
 
@@ -131,8 +137,8 @@ D5/D6 are accepted.
 | D2 | Annotation resolution | short only vs qualified plus short | **accepted** — DEC-D4-034 |
 | D3 | Root mapping | per-sidecar roots vs global only | **accepted** — DEC-D4-034 |
 | D4 | System map | per-sidecar injection vs registry target | **accepted** — DEC-D4-035 |
-| D5 | Interop direction | export only vs import/export vs bidirectional | open |
-| D6 | Contract fields | sidecar fields vs external links | open |
+| D5 | Interop direction | export only vs import/export vs bidirectional | deferred to v1.3 (DEC-D4-036) |
+| D6 | Contract fields | sidecar fields vs external links | deferred to v1.3 (DEC-D4-036) |
 
 ## 7. Gate and sequencing
 

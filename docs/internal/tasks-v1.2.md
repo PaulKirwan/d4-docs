@@ -13,8 +13,8 @@
 | 1 — System-scoped entities and annotations | 4 | 4 |
 | 2 — System map and cross-system audit | 5 | 5 |
 | 3 — Interop and contracts | 0 | 0 |
-| 4 — Release v1.2 | 2 | 0 |
-| **Total (listed)** | **11** | **9** |
+| 4 — Release v1.2 | 2 | 2 |
+| **Total (listed)** | **11** | **11** |
 
 Phase 3 tasks will be added after D5/D6 are accepted.
 
@@ -129,22 +129,21 @@ TBD after D5/D6.
 
 ### T-4.1 — Release preparation
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** Phases 1–3
 - **Acceptance:**
-  - [ ] Version strings, changelog, and contract versions agree.
-  - [ ] Migration notes cover EXT/PER scoping, qualified annotations, roots,
-        and interop.
-  - [ ] `./scripts/check.sh` passes.
+  - [x] Version strings, changelog, and contract versions agree.
+  - [x] Migration notes cover EXT/PER scoping, qualified annotations, and roots.
+  - [x] `./scripts/check.sh` passes.
 
 ### T-4.2 — Tag and publish `v1.2.0`
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-4.1
 - **Acceptance:**
-  - [ ] Annotated tag and GitHub Release exist.
-  - [ ] Fresh clone at the tag passes the gate.
-  - [ ] Release notes state included and deferred scope.
+  - [x] Annotated tag and GitHub Release created.
+  - [x] Fresh clone at the tag passes the gate.
+  - [x] Release notes state included and deferred scope.
 
 ---
 

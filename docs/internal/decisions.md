@@ -1601,3 +1601,45 @@ Choose option 2.
 - Negative: a second view family and provenance model; system-map formats beyond
   Mermaid are deferred.
 - Follow-ups: T-2.1–T-2.5; registry hash contract; system-map golden.
+
+---
+
+## DEC-D4-036 — v1.2 interop scope
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-003 Phase 3/4; v1.2 release
+
+### Context
+
+v1.2 completes the multi-repository model and system map. Model import/export
+and relationship contracts are a separate problem: import requires a D4 mapping
+layer, and contract fields require a schema decision. Bundling them would delay
+the multi-repo release and mix unlike risks.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Add import/export and contracts to v1.2 | One release | Large scope; schema risk |
+| 2 | Keep the existing Structurizr export, defer import/contracts | Focused release; no schema change | No new interop capability |
+| 3 | Defer all interop to v1.3 | Smallest v1.2 | Ignores existing export value |
+
+### Decision
+
+Choose option 2.
+
+- v1.2 keeps the existing Structurizr DSL export as the interop baseline; the
+  pinned Structurizr CLI validation remains in the gate.
+- No D4 model import, LikeC4 adapter, or relationship contract fields in v1.2.
+- D5 (interop direction) and D6 (contract fields) move to v1.3.
+- The sidecar schema stays `1.0`.
+
+### Consequences
+
+- Positive: v1.2 ships multi-repo identity, annotations, system map, and audit
+  without a schema change.
+- Negative: import and contracts remain future work; v1.2 is export-only for
+  interop.
+- Follow-ups: v1.3 interop spike; decide D5/D6 there.

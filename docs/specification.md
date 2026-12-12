@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.1.0
+**Status:** Definitive — v1.2.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-12
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.1.0` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.2.0` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1005,6 +1005,7 @@ and audited before use. Re-audit on update and record the new pin/date together.
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-12 | 1.2.0 | System-scoped EXT/PER identity, qualified annotations and root mapping, registry-level Mermaid system map, cross-system boundary audit, and a 20-system scale test. Interop remains export-only; import/contracts deferred to v1.3 (DEC-D4-036). |
 | 2026-12-12 | 1.1.0 | Adoption release: configurable roots and documentation root, theme model with provenance, Zensical publishing guide/nav validation, doctor preflight, registry validation for cross-system targets, and Draw.io structural checks. Cross-system visualization and interop are deferred to v1.2 (DEC-D4-032). |
 | 2026-12-05 | 1.0.0 | Initial definitive release. Resolves the review findings: global ID uniqueness, deterministic REL derivation, status semantics, persons, type mapping, zoom algorithms, aggregated-edge traceability, dual provenance hashes, multi-sidecar linting, ticket semantics, catalog pins, template alignment, and the Structurizr adapter. |
 

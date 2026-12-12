@@ -4,7 +4,14 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] — 2026-12-12
+
+**Status:** released. Tag `v1.2.0`.
+
+The v1.2 release completes the multi-repository model: system-scoped EXT/PER
+identity, qualified annotations, per-sidecar roots, a registry-level system map,
+and cross-system boundary audit. Interop remains export-only; import and
+contract fields are deferred to v1.3.
 
 ### Added
 
@@ -19,6 +26,11 @@ All notable changes to D4 are recorded here. The format follows
 
 - `EXT-*`/`PER-*` identity is `(system.id, ID)`; the same external or person
   name may appear in different systems.
+
+### Deferred to v1.3
+
+- Model import/export beyond the existing Structurizr DSL export.
+- Relationship contract fields (D5/D6) per DEC-D4-036.
 
 ## [1.1.0] — 2026-12-12
 
