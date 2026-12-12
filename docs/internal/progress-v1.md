@@ -6,6 +6,35 @@
 
 ---
 
+## 2026-12-12 — v1.0.1 patch release (agent)
+
+**Status after session:** v1.0.1 released from `release/v1.0`
+
+### Released
+
+- Annotated tag `v1.0.1` on the `release/v1.0` maintenance branch.
+- GitHub Release:
+  <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.0.1>.
+- Tag-triggered CI passed:
+  <https://github.com/PaulKirwan/d4-docs/actions/runs/49006274736>.
+
+### Completed
+
+- [x] Applied the Draw.io L3 boundary fix and structural linter checks to the
+      v1.0.0 maintenance branch.
+- [x] Added `tests/test_drawio_structure.py` and regenerated the L3 golden.
+- [x] Verified the regenerated L3 artifact with the drawio-skill validator:
+      0 errors, 0 warnings.
+- [x] Kept v1.1 work on `main`; the patch contains only the Draw.io fix.
+
+### Next Session
+
+1. Continue v1.1 Phase 6 positioning/release planning.
+2. Decide D4/D5/D6 if Phase 3/4 remain in the v1.1 scope.
+3. Send the v1.0.1 fix note to data-platform.
+
+---
+
 ## 2026-12-12 — v1.1 Zensical publishing support (agent)
 
 **Status after session:** Phase 5 complete

@@ -24,7 +24,7 @@ All notable changes to D4 are recorded here. The format follows
 
 ## [1.0.1] — 2026-12-12
 
-**Status:** patch release.
+**Status:** released. Tag `v1.0.1`.
 
 ### Fixed
 
