@@ -17,10 +17,10 @@
 | 1 — Schema and model | 4 | 4 |
 | 2 — Compiler | 7 | 7 |
 | 3 — Linter | 7 | 7 |
-| 4 — Fixtures and CI | 5 | 4 |
+| 4 — Fixtures and CI | 5 | 5 |
 | 5 — Catalog and rollout | 3 | 2 |
 | 6 — v1.0.0 release hardening | 8 | 6 |
-| **Total** | **38** | **34** |
+| **Total** | **38** | **35** |
 
 ---
 
@@ -314,14 +314,15 @@
 
 ### T-4.5 — Full-gate evidence
 
-- **Status:** in-progress
-- **Note:** local gate green (`python3 -m pytest tests/ -q`, 64 passed,
-  2026-12-05); CI run URL pending the first push.
+- **Status:** done
+- **Note:** local full gate green; CI run
+  [48990773462](https://github.com/PaulKirwan/d4-docs/actions/runs/48990773462)
+  passed on 2026-12-12.
 - **Depends on:** T-4.4
 - **Acceptance:**
-  - [ ] `python3 -m pytest tests/ -q` passes.
-  - [ ] Evidence entry records the CI run URL and command output.
-  - [ ] No stale/generated drift.
+  - [x] `python3 -m pytest tests/ -q` passes.
+  - [x] Evidence entry records the CI run URL and command output.
+  - [x] No stale/generated drift.
 
 ---
 

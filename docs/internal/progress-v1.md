@@ -59,6 +59,9 @@ T-6.5 drafts complete; T-6.3, T-6.4, T-6.6–T-6.8 open)
 
 ### Evidence Added
 
+- CI run
+  [48990773462](https://github.com/PaulKirwan/d4-docs/actions/runs/48990773462)
+  passed on 2026-12-12 (full gate, positive lint; Structurizr enabled).
 - `./scripts/check.sh` → `All D4 checks passed.` (2026-12-12), including
   Structurizr CLI validation with Docker.
 - `python3 -m pytest tests/ -q` → `107 passed` before the Phase 6 tests;
