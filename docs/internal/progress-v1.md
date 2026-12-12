@@ -6,6 +6,39 @@
 
 ---
 
+## 2026-12-12 — v1.2.0 release (agent)
+
+**Status after session:** v1.2.0 released
+
+### Released
+
+- Annotated tag `v1.2.0`.
+- GitHub Release:
+  <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.2.0>.
+- Tag-triggered CI passed:
+  <https://github.com/PaulKirwan/d4-docs/actions/runs/49036163186>.
+
+### Included
+
+- System-scoped EXT/PER identity and qualified annotations.
+- Per-sidecar root-to-system mapping, including test names.
+- Registry-level Mermaid system map with `registry-sha256` provenance.
+- `--system-map` linter validation and cross-system boundary audit.
+- Two-system golden and 20-system scale test.
+
+### Deferred to v1.3
+
+- Model import and broader interop beyond the existing Structurizr DSL export.
+- Relationship contract fields (D5/D6), per DEC-D4-036.
+
+### Evidence Added
+
+- `python3 -m pytest tests/ -q` → `212 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- Tag CI passed.
+
+---
+
 ## 2026-12-12 — v1.2 Phase 2: system map and cross-system audit (agent)
 
 **Status after session:** Phase 2 complete; interop/contracts next
