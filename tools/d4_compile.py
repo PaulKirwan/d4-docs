@@ -28,6 +28,11 @@ from d4_config import (  # noqa: E402
     load_config,
     resolve_output_path,
 )
+from d4_registry import RegistryError, load_registry  # noqa: E402
+from d4_system_map import (  # noqa: E402
+    build_system_map,
+    render_system_map_mermaid,
+)
 from d4_theme import (  # noqa: E402
     DEFAULT_THEME,
     ThemeError,
@@ -1203,6 +1208,50 @@ def write_out(path: str, content: str) -> None:
         fh.write(content)
 
 
+def run_system_map(args) -> int:
+    try:
+        registry = load_registry(args.registry)
+    except RegistryError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    models: Dict[str, Any] = {}
+    for entry in registry.systems.values():
+        try:
+            model, _warnings = load_and_validate(str(entry.sidecar), None)
+        except ModelError as exc:
+            print(f"error: {exc.diag.message}", file=sys.stderr)
+            return 2
+        actual = model.get("system", {}).get("id")
+        if actual != entry.system_id:
+            print(
+                f"error: registry entry {entry.system_id!r} points at "
+                f"{entry.sidecar}, which declares {actual!r}",
+                file=sys.stderr,
+            )
+            return 2
+        models[entry.system_id] = model
+    try:
+        theme = load_resolved_theme(None, args.theme)
+    except ThemeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    map_data = build_system_map(registry, models)
+    content = render_system_map_mermaid(registry, map_data, theme)
+    try:
+        write_out(args.out, content)
+    except OSError as exc:
+        print(f"error: I/O error: {exc}", file=sys.stderr)
+        return 4
+    if args.json:
+        print(json.dumps({
+            "status": "ok",
+            "systems": len(map_data["systems"]),
+            "edges": len(map_data["edges"]),
+            "out": args.out,
+        }))
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="d4_compile.py",
                                      description=f"D4 deterministic compiler v{VERSION}")
@@ -1231,10 +1280,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_tickets.add_argument("--schema", default=None)
     p_tickets.add_argument("--json", action="store_true")
 
+    p_system = sub.add_parser("system-map", help="render a registry-level system map")
+    p_system.add_argument("--registry", required=True)
+    p_system.add_argument("--target", default="mermaid",
+                          choices=["mermaid"])
+    p_system.add_argument("--out", required=True)
+    p_system.add_argument("--theme", default=None,
+                          help="path to a d4.theme.yaml")
+    p_system.add_argument("--json", action="store_true")
+
     args = parser.parse_args(argv)
     if not args.command:
         parser.print_help(sys.stderr)
         return 2
+    if args.command == "system-map":
+        return run_system_map(args)
 
     theme = None
     theme_warnings: List[str] = []

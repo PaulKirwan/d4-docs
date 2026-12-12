@@ -1,0 +1,9 @@
+schema_version: "1.0"
+system:
+  id: SYS-B
+  name: Beta
+  containers:
+    - id: SYS-B.CNT-INVOICE
+      name: Invoice
+      type: service
+      status: planned

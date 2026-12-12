@@ -1,7 +1,7 @@
 # Plan: D4 v1.2 — Multi-Repository Visualization and Interop
 
 **Plan ID:** PLAN-D4-003
-**Status:** in-progress — Phase 1 implemented; Phase 2 next
+**Status:** in-progress — Phases 1–2 implemented; interop/contracts next
 **Author:** Architecture
 **Date:** 2026-12-12
 **Parent:** [`plan-v1.1.md`](plan-v1.1.md) · [v1.1.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.1.0)
@@ -87,6 +87,10 @@ reviewable in a diagram.
 - Add cross-system boundary audit reporting; exact codes recorded in the linter
   contract.
 - Add a system-map golden with at least two systems and sync/async edges.
+
+**Status:** implemented. `tests/test_system_map.py` covers the Mermaid map,
+registry provenance, linter validation, cross-system audit, a committed golden,
+and a 20-system scale fixture.
 
 **Verification:** per-sidecar L1/L2/L3 goldens unchanged; system map is
 byte-identical across runs; missing/extra nodes and edges fail.

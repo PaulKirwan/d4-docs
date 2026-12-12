@@ -1,0 +1,6 @@
+registry_version: "1.0"
+systems:
+  - id: SYS-A
+    sidecar: a/system.arch.yaml
+  - id: SYS-B
+    sidecar: b/system.arch.yaml

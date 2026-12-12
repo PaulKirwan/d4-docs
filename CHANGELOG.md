@@ -11,6 +11,9 @@ All notable changes to D4 are recorded here. The format follows
 - Qualified annotations (`SYS-ID/EXT-ID`, `SYS-ID/REL-ID`) and `D4-L054` for
   ambiguous short annotations.
 - Per-sidecar root-to-system mapping for annotations and test names.
+- Registry-level Mermaid `system-map` with `registry-sha256` provenance,
+  `--system-map` linter validation, and cross-system boundary audit
+  (`D4-L055`/`L056`).
 
 ### Changed
 

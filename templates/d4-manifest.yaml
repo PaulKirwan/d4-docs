@@ -16,6 +16,7 @@ tooling:
   - tools/d4_registry.py
   - tools/d4_theme.py
   - tools/d4_doctor.py
+  - tools/d4_system_map.py
   - schema/d4-arch.schema.json
   - schema/d4-theme.schema.json
   - schema/CHANGELOG.md

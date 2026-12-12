@@ -462,6 +462,35 @@ Rules:
 - The ticket body must include the required annotation and test-name convention.
 - Ticket mode does not emit a provenance header; it is not a compiled diagram.
 
+## 12a. Registry-level system map
+
+The system map is a separate compiled view of cross-system relationships. It
+does not alter per-sidecar L1/L2/L3 output.
+
+```bash
+python3 tools/d4_compile.py system-map \
+  --registry d4.registry.yaml \
+  --target mermaid \
+  --out architecture/system-map.mmd \
+  [--theme path/to/d4.theme.yaml] \
+  [--json]
+```
+
+Rules:
+
+- Nodes: every registered system, rendered as a system boundary/black box.
+- Edges: relationships whose target is a fully qualified `SYS-*` node in
+  another registered system, aggregated by `(source_system, target_system,
+  sync)`.
+- Edge labels contain every constituent `SYS-ID/REL-ID` and the merged
+  relationship labels.
+- Nodes sort by system ID; edges sort by source, target, sync.
+- The header is:
+  `d4-generated: registry-sha256=<64-hex> [theme fields] systems=<n> edges=<n> target=system-map generator=d4-compiler/<semver>`.
+- `registry-sha256` hashes the registry content with sidecar paths relative to
+  the registry, so a checkout location does not change the hash.
+- Mermaid is supported in v1.2. Other system-map targets are deferred.
+
 ## 13. Diagnostics
 
 Use stable codes and actionable messages:
@@ -494,6 +523,8 @@ Diagnostics go to stderr. `--json` adds a structured object with `code`,
   freshness and `scripts/check-determinism.py` for byte-identical repeat runs.
 - Theme loading, default/override merge, invalid-theme diagnostics, and CLI/config
   selection (v1.1).
+- Registry system map: cross-system aggregation, registry hash, deterministic
+  output, and a committed golden (v1.2).
 
 ## 15. Agent workflow
 

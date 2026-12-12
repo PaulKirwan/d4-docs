@@ -1,0 +1,15 @@
+schema_version: "1.0"
+system:
+  id: SYS-A
+  name: Alpha
+  containers:
+    - id: SYS-A.CNT-API
+      name: API
+      type: service
+      status: planned
+  relationships:
+    - id: REL-API-INVOICE-01
+      source: SYS-A.CNT-API
+      target: SYS-B.CNT-INVOICE
+      label: Request invoice
+      status: planned

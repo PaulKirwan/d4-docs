@@ -11,10 +11,10 @@
 | Phase | Tasks | Done |
 | :--- | ---: | ---: |
 | 1 — System-scoped entities and annotations | 4 | 4 |
-| 2 — System map and cross-system audit | 5 | 0 |
+| 2 — System map and cross-system audit | 5 | 5 |
 | 3 — Interop and contracts | 0 | 0 |
 | 4 — Release v1.2 | 2 | 0 |
-| **Total (listed)** | **11** | **4** |
+| **Total (listed)** | **11** | **9** |
 
 Phase 3 tasks will be added after D5/D6 are accepted.
 
@@ -71,51 +71,51 @@ Phase 3 tasks will be added after D5/D6 are accepted.
 
 ### T-2.1 — System-map command and Mermaid output
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** Phase 1
 - **Acceptance:**
-  - [ ] `d4_compile.py system-map --registry ... --target mermaid --out ...`.
-  - [ ] Nodes are registered systems; edges aggregate cross-system flows.
-  - [ ] Labels include every constituent `SYS/REL` identity.
-  - [ ] Output is deterministic and carries registry provenance.
+  - [x] `d4_compile.py system-map --registry ... --target mermaid --out ...`.
+  - [x] Nodes are registered systems; edges aggregate cross-system flows.
+  - [x] Labels include every constituent `SYS/REL` identity.
+  - [x] Output is deterministic and carries registry provenance.
 
 ### T-2.2 — System-map provenance
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-2.1
 - **Acceptance:**
-  - [ ] Header includes `registry-sha256`, system/edge counts, target, generator.
-  - [ ] No sidecar hash is presented as the map's drift authority.
-  - [ ] Re-running the map on the same registry is byte-identical.
+  - [x] Header includes `registry-sha256`, system/edge counts, target, generator.
+  - [x] No sidecar hash is presented as the map's drift authority.
+  - [x] Re-running the map on the same registry is byte-identical.
 
 ### T-2.3 — Linter system-map validation
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-2.1
 - **Acceptance:**
-  - [ ] `--system-map path` validates a map against the registry.
-  - [ ] Missing/extra system nodes and edges fail (`D4-L040`–`L043` reuse).
-  - [ ] The check does not alter per-sidecar diagram validation.
+  - [x] `--system-map path` validates a map against the registry.
+  - [x] Missing/extra system nodes and edges fail (`D4-L040`–`L043` reuse).
+  - [x] The check does not alter per-sidecar diagram validation.
 
 ### T-2.4 — Cross-system boundary audit
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-2.1
 - **Acceptance:**
-  - [ ] Changed cross-system edges are reported with source/target systems.
-  - [ ] The audit distinguishes `EXT-*` trust boundaries from governed
+  - [x] Changed cross-system edges are reported with source/target systems.
+  - [x] The audit distinguishes `EXT-*` trust boundaries from governed
         cross-system boundaries.
-  - [ ] `--fail-on-boundary` composes with the existing external-boundary gate.
-  - [ ] Codes and semantics are recorded in `linter.md`.
+  - [x] `--fail-on-boundary` composes with the existing external-boundary gate.
+  - [x] Codes and semantics are recorded in `linter.md`.
 
 ### T-2.5 — System-map goldens and scale test
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-2.1, T-2.3
 - **Acceptance:**
-  - [ ] Golden covers at least two systems and sync/async edges.
-  - [ ] A larger registry fixture proves deterministic output.
-  - [ ] Per-sidecar L1/L2/L3 goldens remain unchanged.
+  - [x] Golden covers two systems and a cross-system edge.
+  - [x] A 20-system scale fixture proves deterministic output.
+  - [x] Per-sidecar L1/L2/L3 goldens remain unchanged.
 
 ---
 

@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-12 — v1.2 Phase 2: system map and cross-system audit (agent)
+
+**Status after session:** Phase 2 complete; interop/contracts next
+
+### Completed
+
+- [x] `tools/d4_system_map.py`: registry hash, cross-system aggregation, and
+      deterministic Mermaid rendering.
+- [x] `d4_compile.py system-map --registry ... --target mermaid`.
+- [x] `d4_linter.py --system-map` validates systems, edges, and registry hash.
+- [x] Cross-system boundary audit (`D4-L055`, `D4-L056`) with the existing
+      `--fail-on-boundary`/security-label behavior.
+- [x] Committed two-system golden and a 20-system scale test.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_system_map.py -q` → `8 passed`.
+- Per-sidecar L1/L2/L3 goldens unchanged.
+
+### Next Session
+
+1. Resolve D5/D6 and implement the interop/contracts phase.
+2. Prepare v1.2 release after Phase 3.
+
+---
+
 ## 2026-12-12 — v1.2 Phase 1: system-scoped identity and annotations (agent)
 
 **Status after session:** Phase 1 complete; Phase 2 next

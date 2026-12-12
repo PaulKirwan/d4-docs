@@ -41,6 +41,7 @@ python3 d4_linter.py \
   [--theme path/to/d4.theme.yaml] \
   [--registry path/to/d4.registry.yaml] \
   [--no-registry] \
+  [--system-map path/to/system-map.mmd] \
   [--json]
 ```
 
@@ -59,6 +60,9 @@ Rules:
   cross-system relationship resolution. If it is omitted, the linter looks for
   `d4.registry.yaml` next to the sidecar(s); multiple distinct files are a
   configuration error. `--no-registry` disables auto-discovery.
+- `--system-map` validates a registry-level system-map artifact against the
+  loaded registry. It checks the `registry-sha256` header, expected systems, and
+  expected `SYS-ID/REL-ID` edges using `D4-L020` and `D4-L040`–`L043`.
 - `--schema` defaults to `schema/d4-arch.schema.json` relative to the repository
   root, not the current working directory.
 - Render-target `output` paths resolve relative to the sidecar. A v1.1 path
@@ -160,7 +164,8 @@ Rules:
   The same short external or person name MAY appear in different systems; within
   one system it remains unique. They are not cross-system relationship targets.
 - Existing per-sidecar diagrams do not include cross-system edges; those belong
-  to the registry-level system map.
+  to the registry-level system map. Validate it with `--system-map`; the map
+  header uses `registry-sha256`, not a sidecar hash.
 
 ## 4. Validation order
 
@@ -231,6 +236,8 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Duplicate Draw.io cell ID | `D4-L052` | error |
 | Artifact theme provenance missing or mismatched | `D4-L053` | error |
 | Short annotation is ambiguous across systems | `D4-L054` | error |
+| Changed cross-system flow reported for review | `D4-L055` | warning |
+| Changed cross-system flow without review label | `D4-L056` | error (with `--fail-on-boundary`) |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -355,7 +362,8 @@ The content hash is the source of truth.
 ## 9. Boundary audit
 
 A cross-boundary flow is a relationship with exactly one `EXT-*` endpoint and one
-`CNT-*`/`CMP-*` endpoint.
+`CNT-*`/`CMP-*` endpoint. A cross-system flow is a relationship whose target is a
+`CNT`/`CMP` in another registered system.
 
 - Without a diff input, the linter lists declared cross-boundary `REL-*` IDs and
   exits successfully unless `--fail-on-boundary` is set.
@@ -370,6 +378,8 @@ A cross-boundary flow is a relationship with exactly one `EXT-*` endpoint and on
   label list.
 - Data classification and resilience are reported for review; they do not
   automatically approve a flow.
+- Cross-system changes are reported as `D4-L055`; with `--fail-on-boundary`
+  they become `D4-L056` unless the security label is present.
 
 ## 10. Output and CI
 
@@ -417,6 +427,8 @@ CI must run the linter on:
   (v1.1).
 - System-scoped EXT/PER identity, qualified annotations, ambiguous short
   annotations (`D4-L054`), and per-sidecar root mapping (v1.2).
+- System-map validation, registry hash drift, and cross-system boundary audit
+  (`D4-L055`/`L056`) (v1.2).
 
 ## 12. Relationship to the pre-v1.0 script
 

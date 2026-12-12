@@ -81,6 +81,7 @@ from d4_registry import (  # noqa: E402
     RegistryError,
     discover_registry,
     load_registry,
+    system_of,
 )
 from d4_theme import (  # noqa: E402
     ThemeError,
@@ -89,6 +90,7 @@ from d4_theme import (  # noqa: E402
     theme_name,
     theme_sha256,
 )
+from d4_system_map import build_system_map, registry_sha256  # noqa: E402
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
 
@@ -391,6 +393,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="path to d4.registry.yaml for cross-sidecar checks")
     parser.add_argument("--no-registry", action="store_true",
                         help="ignore an auto-discovered d4.registry.yaml")
+    parser.add_argument("--system-map", default=None,
+                        help="validate a registry-level system-map artifact")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -735,8 +739,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             validate_target(model, target, path, add, args, theme,
                             docs_dir, project_root)
 
+    if args.system_map:
+        validate_system_map(args.system_map, registry, sidecars, add)
+
     # 11. boundary audit
-    boundary_audit(sidecars, args, add)
+    boundary_audit(sidecars, args, add, registry)
 
     # mtime fallback warnings (content hash is authoritative)
     for path, model in sidecars:
@@ -1029,16 +1036,74 @@ def diff_changed_rel_ids(base_ref: str, sidecar_path: str, cwd: str) -> Optional
     return changed
 
 
-def boundary_audit(sidecars: List[Tuple[str, Dict[str, Any]]], args, add) -> None:
-    """Spec §5.7: report/fail changed cross-boundary flows.
+def validate_system_map(path: str, registry, sidecars, add) -> None:
+    if registry is None:
+        add("D4-L020", "error",
+            "--system-map requires --registry or an auto-discovered registry",
+            path)
+        return
+    if not os.path.exists(path):
+        add(DIAG_CODES["lint_header"], "error",
+            f"system-map artifact missing: {path}", path)
+        return
+    try:
+        text = raw_text(path)
+    except OSError as exc:
+        add(DIAG_CODES["lint_header"], "error",
+            f"cannot read system-map artifact {path}: {exc}", path)
+        return
+    header = text.splitlines()[0] if text.splitlines() else ""
+    if "d4-generated:" not in header or "registry-sha256=" not in header:
+        add(DIAG_CODES["lint_header"], "error",
+            f"missing or malformed system-map header in {path}", path)
+        return
+    expected_hash = registry_sha256(registry)
+    if f"registry-sha256={expected_hash}" not in header:
+        add(DIAG_CODES["lint_header"], "error",
+            f"{path}: registry-sha256 does not match the registry "
+            "(recompile the system map)", path)
 
-    A flow counts as changed when its sidecar changed in the diff and — when a
-    base ref is available — its id appears in a changed hunk. With only a
-    changed-file list, every declared cross-boundary flow of a changed sidecar
-    is reported.
+    models = {
+        model.get("system", {}).get("id", ""): model
+        for _, model in sidecars
+    }
+    expected = build_system_map(registry, models)
+    expected_systems = {system["id"] for system in expected["systems"]}
+    expected_rels = {
+        rel_id for edge in expected["edges"] for rel_id in edge["rel_ids"]
+    }
+    found_systems = set(re.findall(r"\[(SYS-[A-Z0-9-]+)\]", text))
+    found_rels = set(re.findall(
+        r"\b(SYS-[A-Z0-9-]+/REL-[A-Z0-9-]+)\b", text
+    ))
+    for system_id in sorted(expected_systems - found_systems):
+        add("D4-L040", "error",
+            f"{path}: expected system {system_id} is not rendered", path, system_id)
+    for rel_id in sorted(expected_rels - found_rels):
+        add("D4-L041", "error",
+            f"{path}: expected cross-system relation {rel_id} is not rendered",
+            path, rel_id)
+    for system_id in sorted(found_systems - expected_systems):
+        add("D4-L042", "error",
+            f"{path}: unexpected system {system_id} for this registry",
+            path, system_id)
+    for rel_id in sorted(found_rels - expected_rels):
+        add("D4-L043", "error",
+            f"{path}: unexpected cross-system relation {rel_id}",
+            path, rel_id)
+
+
+def boundary_audit(sidecars: List[Tuple[str, Dict[str, Any]]], args, add,
+                   registry=None) -> None:
+    """Spec §5.7: report/fail changed external and cross-system flows.
+
+    External flows cross an `EXT-*` trust boundary. Cross-system flows cross a
+    governance/ownership boundary between registered systems. Both use the same
+    diff semantics.
     """
-    flows: List[Tuple[str, Dict[str, Any]]] = []
+    flows: List[Tuple[str, Dict[str, Any], str]] = []
     for path, model in sidecars:
+        system_id = model.get("system", {}).get("id", "")
         for rel in model.get("system", {}).get("relationships", []) or []:
             def kind(endpoint: str) -> str:
                 for name, pattern in ID_PATTERNS.items():
@@ -1047,7 +1112,13 @@ def boundary_audit(sidecars: List[Tuple[str, Dict[str, Any]]], args, add) -> Non
                 return "?"
             kinds = {kind(rel["source"]), kind(rel["target"])}
             if "EXT" in kinds and ("CNT" in kinds or "CMP" in kinds) and len(kinds) == 2:
-                flows.append((path, rel))
+                flows.append((path, rel, "external"))
+                continue
+            target_system = system_of(rel.get("target", ""))
+            if (registry is not None and target_system
+                    and target_system != system_id
+                    and target_system in registry.systems):
+                flows.append((path, rel, "cross-system"))
 
     if not flows:
         return
@@ -1071,7 +1142,7 @@ def boundary_audit(sidecars: List[Tuple[str, Dict[str, Any]]], args, add) -> Non
     labels = {part.strip() for part in labels_env.split(",") if part.strip()}
     approved = args.security_label in labels
 
-    for sidecar_path, rel in flows:
+    for sidecar_path, rel, scope in flows:
         if changed_paths is not None:
             changed_resolved = {
                 os.path.normpath(os.path.join(git_cwd, p)) if not os.path.isabs(p) else
@@ -1085,6 +1156,18 @@ def boundary_audit(sidecars: List[Tuple[str, Dict[str, Any]]], args, add) -> Non
                 continue
         classification = rel.get("data_classification", "unclassified")
         resilience = rel.get("resilience", "none declared")
+        if scope == "cross-system":
+            message = (f"cross-system flow {rel['id']} ({rel['source']} → "
+                       f"{rel['target']}) changed: classification="
+                       f"{classification}, resilience={resilience}")
+            if args.fail_on_boundary and not approved:
+                add("D4-L056", "error",
+                    message + f" — cross-system review required (label "
+                    f"{args.security_label!r} not present in CI metadata)",
+                    sidecar_path, rel["id"])
+            else:
+                add("D4-L055", "warning", message, sidecar_path, rel["id"])
+            continue
         message = (f"cross-boundary flow {rel['id']} ({rel['source']} → "
                    f"{rel['target']}) changed: classification={classification}, "
                    f"resilience={resilience}")
