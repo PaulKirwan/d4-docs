@@ -39,6 +39,7 @@ def test_init_scaffolds_a_working_project(tmp_path: Path) -> None:
         "skills/d4/SKILL.md",
         "scripts/compile-all.py",
         "scripts/check-doc-links.py",
+        "scripts/check-docs-nav.py",
         "scripts/check-determinism.py",
         "scripts/check-structurizr.sh",
         ".agents/skills/d4/SKILL.md",

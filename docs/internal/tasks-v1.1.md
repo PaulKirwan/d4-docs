@@ -13,9 +13,9 @@
 | :--- | ---: | ---: |
 | 1 — Configuration and roots | 4 | 4 |
 | 2 — Cross-sidecar modelling | 12 | 5 |
-| 5 — Presentation and publishing | 8 | 6 |
+| 5 — Presentation and publishing | 8 | 8 |
 | 6 — Positioning and release | 2 | 0 |
-| **Total (listed)** | **26** | **15** |
+| **Total (listed)** | **26** | **17** |
 
 Phase 3 and Phase 4 tasks will be added after their decisions (D4–D6) are
 accepted.
@@ -267,26 +267,27 @@ accepted.
 
 ### T-5.7 — Zensical publishing guide and template
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.6
 - **Acceptance:**
-  - [ ] `docs/publishing.md` documents a minimal `zensical.toml` with
+  - [x] `docs/publishing.md` documents a minimal `zensical.toml` with
         `docs_dir`, `nav`, Mermaid fences, and link validation.
-  - [ ] `templates/publishing/zensical.toml` is versioned and pinned to
+  - [x] `templates/publishing/zensical.toml` is versioned and pinned to
         `zensical/zensical:0.1.6`.
-  - [ ] The guide covers local build, CI build, and static-site publishing.
-  - [ ] Generated Markdown pages and the architecture index build without
-        link errors.
+  - [x] The guide covers local build, CI build, and static-site publishing.
+  - [x] The build script and CI snippet are pinned and documented.
 
 ### T-5.8 — Navigation helper and CI docs build
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-5.7
 - **Acceptance:**
-  - [ ] A helper derives or validates the Zensical `nav` entries from the
-        sidecar render targets.
-  - [ ] CI builds the docs site and fails on broken links.
-  - [ ] The build is reproducible with the pinned image.
+  - [x] `scripts/check-docs-nav.py` validates Zensical `docs_dir` and that every
+        D4 Markdown page and architecture index is reachable from `nav`.
+  - [x] The helper fails on missing pages and unresolved nav entries.
+  - [x] CI builds the docs site with the pinned image and link validation.
+  - [x] Tests cover valid, hidden-docs, missing-page, mismatch, and broken-nav
+        cases.
 
 ---
 

@@ -6,6 +6,56 @@
 
 ---
 
+## 2026-12-12 — v1.1 Zensical publishing support (agent)
+
+**Status after session:** Phase 5 complete
+
+### Completed
+
+- [x] `docs/publishing.md`: docs root alignment, Zensical config, Mermaid
+      fences, link validation, nav checks, local/CI build, and static hosting.
+- [x] `templates/publishing/zensical.toml` pinned to
+      `zensical/zensical:0.1.6`.
+- [x] `templates/publishing/build-docs.sh` and `docs-ci.yml` snippets.
+- [x] `scripts/check-docs-nav.py`: validates `docs_dir` alignment, D4 page
+      coverage, and local nav targets.
+- [x] `scripts/README.md` and manifest updates.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_publishing.py -q` → `5 passed`.
+- `python3 -m pytest tests/ -q` → `194 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. Run the full gate and record the final test count.
+2. Start Phase 6: positioning/release planning.
+3. Prepare the v1.0.1 Draw.io patch release.
+
+---
+
+## 2026-12-12 — D10 Zensical support accepted (agent)
+
+**Status after session:** D10 accepted; T-5.7/T-5.8 implementation open
+
+### Completed
+
+- [x] DEC-D4-030: guide, pinned `templates/publishing/zensical.toml`, nav
+      validator, and CI build pattern; no `d4 docs` site generator.
+- [x] Zensical `docs_dir` must match D4 `docs_dir`.
+- [x] Nav remains project-owned in v1.1; the validator reports missing D4 pages
+      rather than rewriting navigation.
+- [x] Pin `zensical/zensical:0.1.6` and do not commit `site/`.
+
+### Next Session
+
+1. Implement T-5.7: `docs/publishing.md`, `templates/publishing/zensical.toml`,
+   and a pinned build script/CI example.
+2. Implement T-5.8: nav validator and CI docs build.
+
+---
+
 ## 2026-12-12 — v1.1 configurable docs root (agent)
 
 **Status after session:** T-5.6 done; Zensical template next

@@ -20,6 +20,7 @@ tooling:
   - schema/CHANGELOG.md
   - scripts/compile-all.py
   - scripts/check-doc-links.py
+  - scripts/check-docs-nav.py
   - scripts/check-determinism.py
   - scripts/check-structurizr.sh
   - skills/d4

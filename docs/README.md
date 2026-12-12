@@ -9,6 +9,7 @@ truth; diagrams and tickets are deterministic compiled views.
 - [Quick reference](quick-reference.md) — IDs, statuses, targets, annotations,
   commands
 - [Diagram themes](theming.md) — default and in-house presentation tokens (v1.1)
+- [Publishing docs with Zensical](publishing.md) — static site build and nav checks
 - [Troubleshooting](troubleshooting.md) — common diagnostics and fixes
 - [Upgrading an existing project](upgrading.md) — tooling-only refresh via `--update`
 - [D4 v1.0 specification](specification.md) — the normative model and rules

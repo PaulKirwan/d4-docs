@@ -1,0 +1,39 @@
+# Zensical publishing template for D4 projects.
+#
+# Replace {{SITE_NAME}}, {{SITE_URL}}, and {{DOCS_DIR}}. Keep {{DOCS_DIR}}
+# identical to docs_dir in d4.config.yaml. Nav paths are relative to docs_dir.
+# The pinned image is zensical/zensical:0.1.6.
+
+[project]
+site_name = "{{SITE_NAME}}"
+site_url = "{{SITE_URL}}"
+docs_dir = "{{DOCS_DIR}}"
+site_dir = "site"
+strict = true
+nav = [
+  { "Home" = "index.md" },
+  { "Architecture" = [
+    "architecture/index.md",
+    "architecture/L1.md",
+    "architecture/L2.md",
+  ] },
+]
+
+[project.theme]
+features = [
+  "navigation.tabs",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "toc.follow",
+  "content.code.copy",
+]
+
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true
+
+[project.markdown_extensions]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]

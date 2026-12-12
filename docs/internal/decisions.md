@@ -1265,3 +1265,58 @@ Choose option 2.
   opt in once.
 - Follow-ups: T-5.6 implementation; T-5.7 Zensical template; migration helper and
   docs; update the project starter and tests.
+
+---
+
+## DEC-D4-030 — Zensical publishing support depth
+
+- **Date:** 2026-12-12
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-002 Phase 5, T-5.7/T-5.8; data-platform reference
+
+### Context
+
+The data-platform pilot builds a Zensical site from D4-generated Markdown pages
+using `zensical/zensical:0.1.6`, a hand-maintained `nav`, Mermaid custom fences,
+and link validation. Zensical is a static site generator, not part of D4's
+compiler. A full site generator inside D4 would duplicate Zensical and take
+ownership of project-specific navigation and theme choices.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Documentation guide only | No maintenance | Users still hand-build config and nav |
+| 2 | Guide, pinned template, nav validator, CI pattern | Reusable; keeps Zensical project-owned; catches drift | One helper script and a template to maintain |
+| 3 | Full `d4 docs` site generator | One command | Duplicates Zensical; fights project-owned nav/theme; scope creep |
+
+### Decision
+
+Choose option 2.
+
+- Add `docs/publishing.md` with a minimal Zensical configuration, local and CI
+  build commands, Mermaid fences, link validation, and static hosting guidance.
+- Add `templates/publishing/zensical.toml` pinned to
+  `zensical/zensical:0.1.6`, with placeholders for site name, docs root, and nav.
+- Add a nav validator that checks:
+  - Zensical `docs_dir` matches D4 `docs_dir` (default `docs`);
+  - every D4-generated Markdown page and architecture index is reachable from
+    the `nav`;
+  - nav entries resolve to existing files.
+  The validator reads the config and reports missing entries; it does not rewrite
+  a project's hand-maintained nav in v1.1.
+- Add a CI example that builds the site with the pinned image and fails on broken
+  links.
+- Do not add a `d4 docs` generator, commit `site/`, or own the Zensical theme.
+- D4's own repository does not need a Zensical build; this is adopter support.
+
+### Consequences
+
+- Positive: projects get a reproducible publishing path without D4 owning their
+  site; nav drift is detectable.
+- Negative: nav remains project-maintained; users copy a template and wire one
+  CI job.
+- Follow-ups: T-5.7/T-5.8; keep the pinned image and template in sync with the
+  data-platform reference; add a migration note for projects using `docs/` vs
+  `.d4-docs/`.

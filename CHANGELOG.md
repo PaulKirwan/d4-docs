@@ -17,6 +17,8 @@ All notable changes to D4 are recorded here. The format follows
 - `d4.config.yaml` root configuration, auto-discovery, and CLI override.
 - `docs_dir` documentation root and the `{docs}` render-output token; the
   initializer supports `--docs-dir .d4-docs`.
+- Zensical publishing support: guide, pinned `zensical.toml`/build template,
+  nav validator, and CI build snippet.
 - `d4.registry.yaml` cross-sidecar resolution and `(system.id, REL-ID)`
   relationship identity.
 
