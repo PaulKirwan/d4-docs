@@ -144,7 +144,7 @@ Reference inputs:
 | G-01 | No test asserts compiler, linter, spec, schema, and manifest versions agree | P0 | **Closed** — `tests/test_versions.py` added 2026-12-12 |
 | G-02 | CI does not run on tags, so the release tag is not gated | P0 | **Closed** — `.github/workflows/d4.yml` triggers on `v*` tags (2026-12-12) |
 | G-03 | Structurizr CLI validation is skipped in CI | P1 | **Closed** — the CI skip was removed; local Docker validation passed for all three goldens (2026-12-12) |
-| G-04 | Draw.io and PlantUML outputs are text-golden tested but not visually opened/rendered | P1 | Record manual validation in the release notes or add tool-level checks in v1.1 |
+| G-04 | Draw.io and PlantUML outputs are text-golden tested but not visually opened/rendered | P1 | Draw.io cell references, parents, and duplicate IDs are now checked by D4-L050–L052; visual validation remains manual. Record it in the release notes or add tool-level checks in v1.1. |
 | G-05 | No large-model performance or scale fixture | P1 | **Closed** — `tests/test_large_model.py` added 2026-12-12 (100 containers, 1,000 components, 1,000 relationships) |
 | G-06 | §8 conformance checklist is prose, not CI-enforced | P1 | This matrix is linked from the spec; full CI enforcement remains v1.1 |
 | G-07 | Repeatable `--src`/`--iac` roots are under-documented; an omitted root produces false missing-annotation errors | P1 | **Closed** — getting-started and troubleshooting now document the failure mode and the multi-root command |

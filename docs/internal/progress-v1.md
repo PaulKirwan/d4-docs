@@ -6,6 +6,39 @@
 
 ---
 
+## 2026-12-12 — Draw.io structural fix from drawio-skill review (agent)
+
+**Status after session:** patch ready for v1.0.1
+
+### Completed
+
+- [x] Fixed `tools/d4_compile.py::render_drawio`: L3 edge endpoints that touch
+      the focus container now reference the `b-…` boundary cell instead of a
+      nonexistent `n-…` node.
+- [x] Added `check_drawio_structure` to the linter: duplicate cell IDs
+      (`D4-L052`), missing parent references (`D4-L051`), and dangling edge
+      endpoints (`D4-L050`).
+- [x] Added `tests/test_drawio_structure.py` and regenerated
+      `examples/payment/diagrams/architecture-L3-api.drawio`.
+- [x] Updated compiler/linter contracts.
+
+### Evidence Added
+
+- `data-platform/skills/drawio-skill/scripts/validate.py` on the old L3 golden
+  found two `E-DANGLING-END` errors; the regenerated golden scores 0 errors,
+  0 warnings.
+- The same validator found the same bug in data-platform `L3-spark.drawio`
+  (`REL-SPARK-TELEMETRY-01`), confirming the real-world impact.
+- `python3 -m pytest tests/test_drawio_structure.py -q` → `4 passed`.
+
+### Next Session
+
+1. Run the full gate and tag `v1.0.1` from a maintenance branch.
+2. Send the finding and fix to data-platform.
+3. Consider the drawio-skill validator as a non-blocking second CI opinion.
+
+---
+
 ## 2026-12-12 — v1.1 Phase 2a: cross-sidecar registry (agent)
 
 **Status after session:** Phase 2a implemented; Phase 2b–2e open

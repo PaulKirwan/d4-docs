@@ -16,6 +16,9 @@ and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 - D4-L045 architecture index missing a declared target (error)
 - D4-L046 container/component with no incident relationships (warning)
 - D4-L047 duplicate node ID occurrence in an artifact (error)
+- D4-L050 Draw.io edge endpoint references a missing cell (error)
+- D4-L051 Draw.io cell has a missing parent (error)
+- D4-L052 duplicate Draw.io cell ID (error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
@@ -632,6 +635,43 @@ def resolve_output(sidecar_path: str, out: str) -> str:
     return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(sidecar_path)), out))
 
 
+def check_drawio_structure(artifact_path: str, out_path: str, path: str,
+                           add) -> None:
+    """Validate Draw.io cell references that label-based checks cannot see."""
+    try:
+        tree = ET.parse(artifact_path)
+    except (OSError, ET.ParseError) as exc:
+        add("D4-L050", "error",
+            f"{out_path}: cannot parse Draw.io XML: {exc}", artifact_path)
+        return
+
+    ids: Dict[str, int] = {}
+    for element in tree.iter():
+        cell_id = element.get("id")
+        if cell_id is not None:
+            ids[cell_id] = ids.get(cell_id, 0) + 1
+    for cell_id, count in sorted(ids.items()):
+        if count > 1:
+            add("D4-L052", "error",
+                f"{out_path}: Draw.io cell id {cell_id!r} appears {count} times",
+                artifact_path, cell_id)
+
+    for element in tree.iter("mxCell"):
+        cell_id = element.get("id")
+        parent = element.get("parent")
+        if parent and parent not in ids:
+            add("D4-L051", "error",
+                f"{out_path}: Draw.io cell {cell_id!r} has missing parent "
+                f"{parent!r}", artifact_path, cell_id)
+        if element.get("edge") == "1":
+            for field in ("source", "target"):
+                endpoint = element.get(field)
+                if endpoint and endpoint not in ids:
+                    add("D4-L050", "error",
+                        f"{out_path}: Draw.io edge {cell_id!r} {field} "
+                        f"{endpoint!r} does not exist", artifact_path, cell_id)
+
+
 def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
                     add, args) -> None:
     out_path = target.get("output", "")
@@ -669,6 +709,9 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
             f"missing or malformed provenance header in {out_path}", path)
         return
     check_header(header, model, level, focus, fmt, out_path, path, add, args)
+
+    if fmt == "drawio":
+        check_drawio_structure(artifact_path, out_path, path, add)
 
     if fmt == "structurizr":
         for identifier in duplicate_dsl_declarations(text):

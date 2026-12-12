@@ -314,6 +314,16 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         y = 40 + i * 140
         add_node(node, 680, y, "1")
 
+    def cell_ref(endpoint: str) -> str:
+        # The L3 focus container is rendered as a boundary cell (`b-`), not a
+        # regular node (`n-`). Edges that touch the focus container must point
+        # at the boundary cell or Draw.io has a dangling endpoint.
+        if level == 3 and endpoint == focus:
+            return boundary_id
+        if level == 2 and endpoint == sys_id:
+            return boundary_id
+        return f"n-{sanitize_alias(endpoint)}"
+
     for i, edge in enumerate(edges):
         eid = "e-" + "-".join(edge["rel_ids"]).lower()
         style = "edgeStyle=orthogonalEdgeStyle;rounded=1;"
@@ -325,8 +335,8 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         label = esc_attr(edge_label(edge))
         cells.append(
             f'        <mxCell id="{eid}" value="{label}" style="{style}" '
-            f'edge="1" parent="1" source="n-{sanitize_alias(edge["source"])}" '
-            f'target="n-{sanitize_alias(edge["target"])}">'
+            f'edge="1" parent="1" source="{cell_ref(edge["source"])}" '
+            f'target="{cell_ref(edge["target"])}">'
             f'<mxGeometry relative="1" as="geometry"/></mxCell>')
 
     body = "\n".join(cells)
