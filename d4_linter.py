@@ -25,6 +25,7 @@ and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 - D4-L058 label is wider than its box or overlaps a node (warning)
 - D4-L059 edge route passes through a non-incident node or view has excessive crossings (error/warning)
 - D4-L060 view definition references a sidecar that is not loaded (error)
+- D4-L061 label placement overlaps a node or another label (error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
