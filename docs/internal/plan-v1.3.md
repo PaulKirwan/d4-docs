@@ -1,7 +1,7 @@
 # Plan: D4 v1.3 — Readable Diagrams at Scale
 
 **Plan ID:** PLAN-D4-004
-**Status:** released — v1.3.0 published; data-platform confirmation pending
+**Status:** released — v1.3.2 maintenance patch; data-platform accepted (feedback 039)
 **Author:** Architecture
 **Date:** 2026-12-13
 **Parent:** [`plan-v1.2.md`](plan-v1.2.md) · [v1.2.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.2.0)
@@ -137,7 +137,7 @@ telemetry view; existing render targets still compile.
 **Verification:** 14-node L3 has no label overlaps; high-density L2 uses layers
 or is split; output is byte-identical across runs.
 
-### Phase 4 — Validation and pilot (High) — **evidence done; agent confirmation pending**
+### Phase 4 — Validation and pilot (High) — **done; accepted in feedback 039**
 
 **Problem:** geometry and readability are not independently checked, and the
 pilot has not accepted the result.
@@ -187,8 +187,9 @@ pilot has not accepted the result.
   density diagnostic.
 - Draw.io emits waypoints; D4-L057–L059 are actionable.
 - Determinism and existing v1.2 behavior are preserved.
-- Data-platform accepts the regenerated views.
-- v1.3.0 is tagged and released.
+- Data-platform accepts the regenerated views (accepted in feedback 039).
+- v1.3.2 maintenance patch is tagged and released.
+- v1.4.3 carries the same renderer-mapping fix on the Governed Intent line.
 
 ## 9. Progress log
 

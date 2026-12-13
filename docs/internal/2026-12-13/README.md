@@ -17,7 +17,9 @@ specification or the compiler/linter contracts.
 | Data-platform layout feedback (`agent-comms/from-data-platform/034-drawio-layout-unusable-at-scale.md`) | Draw.io layout unusable at real density | **P0 v1.3 input**; layout, views, and diagnostics take priority |
 | Data-platform v1.3 acceptance (`agent-comms/from-data-platform/035-d4-v1.3-acceptance.md`) | Label collisions and wide-theme rounding | Fixed in v1.3.1/v1.4.1; `D4-L061` added |
 | Data-platform v1.4 adoption (`agent-comms/from-data-platform/036-d4-v1.4-adoption.md`) | EWP/contracts/evidence adoption; path, tool-version, and permissions frictions | Adoption green; frictions addressed in v1.4.2 |
-| Data-platform v1.3.1 acceptance (`agent-comms/from-data-platform/037-d4-v1.3.1-acceptance.md`) | Formal checks pass but rendered labels collide | Renderer mapping fixed in v1.3.2/v1.4.3; SVG ground truth clean |
+| Data-platform v1.4.2 adoption (`agent-comms/from-data-platform/038-d4-v1.4.2-adoption.md`) | Evidence helper, declarative permissions, data-product guidance | **Accepted**; adoption feedback closed |
+| Data-platform v1.4.3 acceptance (`agent-comms/from-data-platform/039-d4-v1.4.3-acceptance.md`) | Renderer mapping fix; rendered L3 views | **Accepted**; v1.3 rendered-label issue closed |
+| Data-platform v1.3.1 acceptance (`agent-comms/from-data-platform/037-d4-v1.3.1-acceptance.md`) | Formal checks pass but rendered labels collide | Renderer mapping fixed in v1.3.2/v1.4.3; **accepted** in 039 |
 
 ## Why the roadmap changed
 

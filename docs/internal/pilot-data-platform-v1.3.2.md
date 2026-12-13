@@ -8,6 +8,10 @@
 mxGraph convention the renderer uses, and that the rendered L3 views are free of
 label collisions.
 
+**Acceptance:** data-platform feedback 039 (2026-12-13) accepted the v1.4.3
+rendered views: L3 agents and L3 telemetry are collision-free, L3 pipelines is
+clean at 340, and `D4-L061` is zero. The v1.3 rendered-label issue is closed.
+
 ---
 
 ### EVD-01 — The geometry check and the renderer disagreed

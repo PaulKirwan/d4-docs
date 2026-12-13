@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-004 (v1.3)
 
-**Status:** released — v1.3.0 published; data-platform confirmation pending
+**Status:** released — v1.3.2 maintenance patch; data-platform accepted (feedback 039)
 **Last updated:** 2026-12-13
 **Plan:** [`plan-v1.3.md`](plan-v1.3.md)
 **Decisions:** DEC-D4-037–042
@@ -158,7 +158,7 @@
 
 ### T-4.3 — Data-platform pilot acceptance
 
-- **Status:** in-progress — evidence generated; agent confirmation pending
+- **Status:** done — data-platform accepted v1.4.3 on 2026-12-13 (feedback 039)
 - **Depends on:** T-1.3, T-2.2, T-4.1
 - **Acceptance:**
   - [x] Data-platform views regenerated with v1.3 in an isolated worktree.
@@ -197,9 +197,9 @@
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred (T-4.3 confirmation).
+- [x] All tasks done or explicitly deferred.
 - [x] High-density fixtures demonstrate the fix.
 - [x] Layout is deterministic.
 - [x] Existing v1.2 behavior is preserved.
-- [ ] Data-platform accepts the regenerated views.
+- [x] Data-platform accepts the regenerated views (feedback 039).
 - [x] `./scripts/check.sh` passes.

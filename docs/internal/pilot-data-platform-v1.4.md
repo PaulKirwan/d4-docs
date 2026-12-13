@@ -186,6 +186,11 @@
   data-product `other` example.
 - **Proof Artifact:** the data-platform adoption artifacts under
   `agent-comms/from-data-platform/036-d4-v1.4-adoption/`.
+- **Acceptance:** data-platform feedback 038 (2026-12-13) confirmed the v1.4.2
+  adoption fixes: the evidence helper, `permissions.enforcement: declarative`,
+  and the `kind: other` data-product guidance all work in the real project.
+  Feedback 039 confirmed the same contracts/EWP/evidence validators remain green
+  on v1.4.3.
 - **Notes:** Structured result counts and evidence supersession/retention are
   deferred; the data-platform agent considered the current `result` shape
   acceptable.

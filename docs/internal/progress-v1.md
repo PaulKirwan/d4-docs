@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-13 — v1.3/v1.4 acceptance confirmed (agent)
+
+**Status after session:** v1.4.2 adoption and v1.4.3 rendered views accepted;
+v1.3 rendered-label issue closed
+
+### Completed
+
+- [x] Data-platform feedback 038 confirmed the v1.4.2 adoption fixes: the
+      evidence record helper, `permissions.enforcement: declarative`, and the
+      `kind: other` data-product guidance all work in the real project.
+- [x] Data-platform feedback 039 accepted the v1.4.3 rendered views: L3 agents
+      and L3 telemetry are collision-free, L3 pipelines is clean at 340, and
+      `D4-L061` is zero.
+- [x] v1.3 rendered-label acceptance criterion closed.
+- [x] Plans, tasks, evidence indexes, and the review-input dispositions updated.
+- [x] L2-control remains a real 52-crossing view; the data-platform will split
+      it if it becomes a usability problem.
+
+### Next Session
+
+1. Begin v1.5 Verified Implementation planning.
+2. Decide the annotation-aware scan scope and `d4 assure` report shape.
+3. Keep the v1.3 maintenance branch available for urgent patches only.
+
+---
+
 ## 2026-12-13 — v1.4.3 renderer mapping fix (agent)
 
 **Status after session:** v1.4.3 released

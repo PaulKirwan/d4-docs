@@ -7,6 +7,11 @@
 **Purpose:** Proof that the v1.3.1 patch resolves the label collisions and the
 wide-theme rounding false positive reported by the data-platform agent.
 
+> **Follow-up:** feedback 037 showed that the formal label geometry and the
+> Draw.io renderer still disagreed. v1.3.2/v1.4.3 corrected the mxGraph label
+> `x` mapping; feedback 039 accepted the rendered views. See
+> [`pilot-data-platform-v1.3.2.md`](pilot-data-platform-v1.3.2.md).
+
 ---
 
 ### EVD-01 — The reported failures are reproduced

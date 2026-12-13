@@ -321,6 +321,12 @@
 - [x] Regenerate Draw.io and theme goldens.
 - [x] `v1.4.3` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.3>
 
+## Acceptance (2026-12-13)
+
+- [x] Data-platform confirmed v1.4.2 adoption fixes (feedback 038).
+- [x] Data-platform accepted v1.4.3 rendered views (feedback 039).
+- [x] v1.3 rendered-label acceptance issue closed.
+
 ## Done definition
 
 - [x] All tasks done or explicitly deferred.
