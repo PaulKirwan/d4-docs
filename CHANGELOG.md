@@ -4,6 +4,39 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] — 2026-12-13
+
+**Status:** released. Tag `v1.3.1`.
+
+The v1.3.1 patch fixes the data-platform acceptance findings: edge labels no
+longer overlap nodes or other labels when free space exists, long action text is
+truncated with the full text preserved in the Draw.io tooltip, and the
+wide-theme port/waypoint rounding no longer produces false non-orthogonal
+`D4-L059` errors.
+
+### Added
+
+- `D4-L061` label/node and label/label overlap errors.
+- `layout.label_max_action_chars` theme token; the full edge label is stored in
+  the Draw.io `tooltip`.
+- Label, tooltip, wide-theme, and rounding regression tests.
+
+### Changed
+
+- Edge-label placement treats nodes and previously placed labels as obstacles,
+  tries path positions and perpendicular offsets, and only falls back to the
+  midpoint when no clear position exists.
+- Edge labels default to three lines instead of five.
+- Parsed Draw.io geometry and ports are rounded to a 0.1 px grid; `D4-L059`
+  tolerates sub-pixel fractional port rounding.
+- Draw.io and theme goldens were regenerated.
+
+### Deferred
+
+- Edge bundling and label lanes for very dense views; `D4-L061` fails such
+  views deterministically instead of emitting overlapping labels.
+- Hand-authored layout hints and Graphviz/ELK adapters remain deferred.
+
 ## [1.3.0] — 2026-12-13
 
 **Status:** released. Tag `v1.3.0`.

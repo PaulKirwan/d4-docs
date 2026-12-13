@@ -52,6 +52,7 @@ Implementation history is kept separately and is not required to use D4:
 - [v1.3 plan](internal/plan-v1.3.md)
 - [v1.3 tasks](internal/tasks-v1.3.md)
 - [v1.3 pilot evidence](internal/pilot-data-platform-v1.3.md)
+- [v1.3.1 label-fix evidence](internal/pilot-data-platform-v1.3.1.md)
 - [Review inputs (2026-12-13)](internal/2026-12-13/README.md)
 - [Tasks](internal/tasks-v1.md)
 - [Progress log](internal/progress-v1.md)
@@ -79,5 +80,5 @@ The v1.3 JSON Schema, compiler, linter, reference example, tests, and CI gate ar
 implemented, including configurable roots, themes, Zensical publishing, the
 doctor preflight, registry validation, layered Draw.io layout, named views, and
 readability diagnostics.
-**v1.3.0 released 2026-12-13**. See the [changelog](../CHANGELOG.md) and the
+**v1.3.1 released 2026-12-13**. See the [changelog](../CHANGELOG.md) and the
 [conformance audit](internal/audit-v1.md).

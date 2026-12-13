@@ -195,6 +195,16 @@
 
 ---
 
+## v1.3.1 follow-up (2026-12-13)
+
+- [x] Collision-aware label placement (nodes and placed labels as obstacles).
+- [x] Action-text truncation with the full label in the Draw.io tooltip.
+- [x] `D4-L061` label/node and label/label overlap errors.
+- [x] Wide-theme port/waypoint rounding tolerance.
+- [x] Data-platform L3 views clean at 280/340; L3 pipelines clean at 340.
+- [x] Full gate and goldens regenerated.
+- [ ] Data-platform agent confirms acceptance.
+
 ## Done definition
 
 - [ ] All tasks done or explicitly deferred (T-4.3 confirmation, T-5.2 release).
