@@ -6,6 +6,21 @@
 
 ---
 
+## 2026-12-13 — v1.3 acceptance confirmed (agent)
+
+**Status after session:** v1.3 rendered-label issue closed
+
+### Completed
+
+- [x] Data-platform feedback 039 accepted the v1.4.3 rendered views.
+- [x] L3 agents and L3 telemetry are collision-free; L3 pipelines is clean at
+      340; `D4-L061` is zero.
+- [x] v1.3.2 contains the same mxGraph renderer-mapping fix.
+- [x] L2-control remains a real 52-crossing view; split it if it becomes a
+      usability problem.
+
+---
+
 ## 2026-12-13 — v1.3.2 renderer mapping fix (agent)
 
 **Status after session:** v1.3.2 released

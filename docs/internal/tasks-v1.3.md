@@ -203,7 +203,7 @@
 - [x] Wide-theme port/waypoint rounding tolerance.
 - [x] Data-platform L3 views clean at 280/340; L3 pipelines clean at 340.
 - [x] Full gate and goldens regenerated.
-- [ ] Data-platform agent confirms acceptance.
+- [x] Data-platform accepted v1.4.3 rendered views (feedback 039).
 
 ## v1.3.2 renderer-mapping follow-up (2026-12-13)
 
