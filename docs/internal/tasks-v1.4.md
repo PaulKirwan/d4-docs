@@ -299,6 +299,7 @@
 - [x] Regression tests and regenerated goldens.
 - [x] Data-platform L3 views clean at 280/340.
 - [x] `v1.3.1` released on the maintenance line.
+- [x] `v1.4.1` released on main.
 
 ## Done definition
 

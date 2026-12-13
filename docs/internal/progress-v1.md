@@ -8,7 +8,7 @@
 
 ## 2026-12-13 — v1.4.1 label-placement patch (agent)
 
-**Status after session:** v1.4.1 ready for release
+**Status after session:** v1.4.1 released
 
 ### Completed
 
@@ -26,6 +26,12 @@
 - `./scripts/check.sh` → `All D4 checks passed.`
 - `python3 scripts/check-doc-links.py` → `checked 99 files; broken links: 0`.
 - Data-platform L3 views clean at 280/340; L3 pipelines clean at 340.
+
+### Release
+
+- Tag `v1.4.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.1>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49136491208> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49136493386> (green)
 
 ---
 
