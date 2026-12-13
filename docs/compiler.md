@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v1.4.2
+**Status:** Definitive — v1.4.3
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -202,7 +202,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/1.4.2" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/1.4.3" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -267,10 +267,13 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 - Async edge: `dashed=1;endArrow=open;endFill=0;`.
 - Cross-boundary: `strokeColor=#DC2626;strokeWidth=2;` plus `🔒` in the label.
 - Edge label style: `edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];`.
-- Edge labels are child cells of the edge with `x` set to a relative position on
-  the route and an optional perpendicular `mxPoint as="offset"`. The compiler
-  treats nodes and previously placed labels as obstacles, tries path positions and
-  offsets, and falls back to the midpoint only when no clear position exists.
+- Edge labels are child cells of the edge with `x` in the mxGraph range
+  `[-1, 1]`: `-1` is the source, `0` is the midpoint, and `1` is the target. The
+  compiler converts its internal `[0, 1]` path ratio with `x = 2 * ratio - 1`.
+  An optional `mxPoint as="offset"` carries a pixel offset from that point.
+- The compiler treats nodes and previously placed labels as obstacles, tries
+  path positions and offsets, and falls back to the midpoint only when no clear
+  position exists.
 - Edges emit `exitX`/`exitY` and `entryX`/`entryY` ports and orthogonal
   `<Array as="points">` waypoints. Long edges route through side channels;
   boundary crossings route through row gaps and inter-column channels.

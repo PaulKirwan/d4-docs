@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.4.2
+**Status:** Definitive — v1.4.3
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.4.2` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.4.3` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1057,6 +1057,7 @@ permissions. Those are v1.5 and v1.6.
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-13 | 1.4.3 | Renderer-mapping patch: mxGraph edge-label `x` uses `[-1,1]`; the compiler writes `2*ratio-1`, the linter decodes `(x+1)/2`, and `D4-L061` now matches the Draw.io renderer. No model or schema change. |
 | 2026-12-13 | 1.4.2 | Adoption patch: `permissions.enforcement: declarative`, `d4 evidence record` with hashes and relative paths, documented script-verifier and data-product `other` examples. No breaking schema change. |
 | 2026-12-13 | 1.4.1 | Label-placement patch: collision-aware edge-label placement, action-text truncation with full tooltips, `D4-L061` overlap errors, and sub-pixel port/waypoint rounding tolerance for wide themes. No model or schema change. |
 | 2026-12-13 | 1.4.0 | Governed Intent: Engineering Work Packages, standard-neutral contract references, evidence records with provenance, semantic sidecar diff, registry verification, and the umbrella `d4` CLI. No sidecar schema change; source scanning, contract adapters, `d4 assure`, and permission enforcement move to v1.5/v1.6 (DEC-D4-043–049). |

@@ -311,6 +311,16 @@
 - [x] EWP/evidence templates and project starter updated.
 - [x] `v1.4.2` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.2>
 
+## v1.4.3 renderer mapping follow-up (2026-12-13)
+
+- [x] Correct the mxGraph edge-label `x` mapping (`x = 2 * ratio - 1`).
+- [x] Decode the same mapping in `d4_geometry` (`ratio = (x + 1) / 2`).
+- [x] Add a mapping regression test.
+- [x] Verify the exported SVG label boxes are collision-free.
+- [x] Add `pilot-data-platform-v1.3.2.md` evidence.
+- [x] Regenerate Draw.io and theme goldens.
+- [ ] `v1.4.3` released.
+
 ## Done definition
 
 - [x] All tasks done or explicitly deferred.

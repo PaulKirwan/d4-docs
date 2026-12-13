@@ -1,7 +1,7 @@
 # Plan: D4 v1.4 — Governed Intent
 
 **Plan ID:** PLAN-D4-005
-**Status:** released — v1.4.2 adoption patch published
+**Status:** in-progress — v1.4.3 renderer-mapping patch; release pending
 **Author:** Architecture
 **Date:** 2026-12-13
 **Parent:** [`plan-v1.3.md`](plan-v1.3.md) · [v1.3.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.0)

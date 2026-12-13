@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v1.4.2
+**Status:** Definitive — v1.4.3
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -357,7 +357,9 @@ budgets to each declared view:
 - A dense view must be legible, split into named views, or rejected with the
   diagnostic. Budgets are overrideable per view (v1.3 view config).
 - `D4-L058` warns when a node or edge label is wider than its box.
-- `D4-L061` fails when an edge label overlaps a node or another edge label.
+- `D4-L061` fails when an edge label overlaps a node or another edge label. It
+  decodes the mxGraph `[-1, 1]` label position to a `[0, 1]` path ratio and
+  applies the label offset, so the check matches the Draw.io renderer.
 - `D4-L059` fails when an edge segment passes through a non-incident node or is
   not orthogonal, and warns above 40 edge crossings.
 - All three are computed from Draw.io geometry (ports, waypoints, label offsets);

@@ -4,6 +4,29 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.3] — 2026-12-13
+
+**Status:** released. Tag `v1.4.3`.
+
+The v1.4.3 patch fixes the mismatch between D4's formal label geometry and the
+Draw.io renderer. mxGraph edge labels use `x` in `[-1, 1]` (0 is the midpoint),
+but the compiler wrote a `[0, 1]` path ratio. The linter decoded the same wrong
+assumption, so `D4-L061` passed views whose rendered labels overlapped.
+
+### Fixed
+
+- The compiler writes edge-label `mxGeometry x` as `2 * ratio - 1`.
+- `d4_geometry` decodes `ratio = (x + 1) / 2` and applies the label offset, so
+  `D4-L061` matches the renderer.
+- `D4-L061` now reports the real collisions on pre-1.4.3 artifacts.
+- Draw.io and theme goldens were regenerated.
+
+### Verification
+
+- Exported-SVG ground truth: v1.4.1 L3 telemetry had 13 label/label and 3
+  label/node overlaps; the fixed v1.4.3 views have 0 and 0.
+- `275 passed`; full gate green.
+
 ## [1.4.2] — 2026-12-13
 
 **Status:** released. Tag `v1.4.2`.
