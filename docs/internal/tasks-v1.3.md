@@ -213,7 +213,7 @@
 - [x] Verify exported SVG label boxes are collision-free.
 - [x] Record renderer-mapping evidence.
 - [x] Regenerate goldens.
-- [ ] `v1.3.2` released.
+- [x] `v1.3.2` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.2>
 
 ## Done definition
 

@@ -8,7 +8,7 @@
 
 ## 2026-12-13 — v1.3.2 renderer mapping fix (agent)
 
-**Status after session:** v1.3.2 ready for release
+**Status after session:** v1.3.2 released
 
 ### Completed
 
@@ -28,10 +28,15 @@
 - `./scripts/check.sh` → `All D4 checks passed.`
 - L3 agents/telemetry and L3 pipelines: 0 `D4-L061` at `node_width: 340`.
 
+### Release
+
+- Tag `v1.3.2`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.2>
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49155233435> (green)
+
 ### Next Session
 
-1. Tag `v1.3.2` and publish the release.
-2. Ask the data-platform agent to re-run acceptance.
+1. Ask the data-platform agent to re-run acceptance.
+2. Split the remaining dense L2-control view.
 
 ---
 
