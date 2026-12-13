@@ -4,6 +4,26 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.4] — 2026-12-13
+
+**Status:** released. Tag `v1.4.4`.
+
+The v1.4.4 patch fixes the remaining boundary-label collision in the Draw.io
+renderer. The system/container boundary label was vertically centred, so it was
+drawn across the first row of child nodes and their edges in every L2/L3 view.
+
+### Fixed
+
+- Draw.io boundary cells now set `verticalAlign=top`, keeping the boundary
+  title in the container's top padding instead of over its children.
+- Added a structural regression test for the boundary label style.
+
+### Verification
+
+- Recompiled and exported the data-platform L2/L3 views; the boundary title is
+  clear of child nodes and edges in the raster and SVG exports.
+- `276 passed`; full gate green.
+
 ## [1.4.3] — 2026-12-13
 
 **Status:** released. Tag `v1.4.3`.

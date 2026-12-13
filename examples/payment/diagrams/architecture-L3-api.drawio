@@ -1,5 +1,5 @@
-<mxfile host="d4" agent="d4-compiler/1.4.3" version="24.0.0">
-  <!-- d4-generated: model-sha256=a0197a3cc04695b99e418defad105febe5c0f64e7ea739eee761d976cfcd9a9a sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=drawio generator=d4-compiler/1.4.3 -->
+<mxfile host="d4" agent="d4-compiler/1.4.4" version="24.0.0">
+  <!-- d4-generated: model-sha256=a0197a3cc04695b99e418defad105febe5c0f64e7ea739eee761d976cfcd9a9a sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=drawio generator=d4-compiler/1.4.4 -->
   <diagram id="d4" name="[SYS-PAY] L3">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
                   tooltips="1" connect="1" arrows="1" fold="1" page="1"
@@ -7,7 +7,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="b-SYS_PAY_CNT_API" value="[SYS-PAY.CNT-API] Payment Gateway API" style="rounded=1;dashed=1;dashPattern=4 4;fillColor=#F8FAFC;strokeColor=#64748B;fontColor=#334155;html=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="880" height="400" as="geometry"/></mxCell>
+        <mxCell id="b-SYS_PAY_CNT_API" value="[SYS-PAY.CNT-API] Payment Gateway API" style="rounded=1;dashed=1;dashPattern=4 4;fillColor=#F8FAFC;strokeColor=#64748B;fontColor=#334155;html=1;whiteSpace=wrap;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="880" height="400" as="geometry"/></mxCell>
         <mxCell id="n-SYS_PAY_CNT_API_CMP_LEGACY" value="&lt;code&gt;[SYS-PAY.CNT-API.CMP-LEGACY]&lt;/code&gt;&lt;br&gt;&lt;b&gt;Legacy PSP Adapter (deprecated)&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Component: module; Go]&lt;/i&gt;" style="dashed=1;dashPattern=4 2;fillColor=#F1F5F9;strokeColor=#94A3B8;fontColor=#64748B;html=1;whiteSpace=wrap;" vertex="1" parent="b-SYS_PAY_CNT_API"><mxGeometry x="40" y="168" width="240" height="100" as="geometry"/></mxCell>
         <mxCell id="n-SYS_PAY_CNT_API_CMP_ROUTER" value="&lt;code&gt;[SYS-PAY.CNT-API.CMP-ROUTER]&lt;/code&gt;&lt;br&gt;&lt;b&gt;Smart Payment Router&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Component: service; Go]&lt;/i&gt;&lt;br&gt;🏷️ Standards: PCI-DSS v4.0" style="rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;fontColor=#0C4A6E;html=1;whiteSpace=wrap;" vertex="1" parent="b-SYS_PAY_CNT_API"><mxGeometry x="320" y="168" width="240" height="100" as="geometry"/></mxCell>
         <mxCell id="n-SYS_PAY_CNT_API_CMP_WEBHOOK" value="&lt;code&gt;[SYS-PAY.CNT-API.CMP-WEBHOOK]&lt;/code&gt;&lt;br&gt;&lt;b&gt;Webhook Receiver (planned)&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Component: service; Go]&lt;/i&gt;" style="rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;fontColor=#0C4A6E;html=1;whiteSpace=wrap;" vertex="1" parent="b-SYS_PAY_CNT_API"><mxGeometry x="600" y="168" width="240" height="100" as="geometry"/></mxCell>

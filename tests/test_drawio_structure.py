@@ -60,6 +60,15 @@ def test_valid_drawio_has_no_structural_errors(tmp_path: Path) -> None:
     assert not any(code.startswith("D4-L05") for code in codes(result))
 
 
+def test_boundary_label_is_top_aligned(tmp_path: Path) -> None:
+    """The boundary title must not sit on top of the child nodes."""
+    _, artifact = compile_fixture(tmp_path)
+    text = artifact.read_text(encoding="utf-8")
+    match = re.search(r'<mxCell id="b-SYS_DRAW"[^>]*>', text)
+    assert match is not None
+    assert "verticalAlign=top" in match.group(0)
+
+
 def test_dangling_edge_endpoint_is_reported(tmp_path: Path) -> None:
     arch, artifact = compile_fixture(tmp_path)
     text = artifact.read_text(encoding="utf-8")

@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release:** [v1.4.3](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.3)
+**Current release:** [v1.4.4](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.4)
 
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
