@@ -145,6 +145,7 @@ determinism, the full gate, and Structurizr CLI validation.
 - [v1.3 pilot evidence](docs/internal/pilot-data-platform-v1.3.md)
 - [v1.4 plan](docs/internal/plan-v1.4.md)
 - [v1.4 tasks](docs/internal/tasks-v1.4.md)
+- [v1.4.4 SVG/boundary evidence](docs/internal/pilot-data-platform-v1.4.4.md)
 - [v1.4 pilot evidence](docs/internal/pilot-data-platform-v1.4.md)
 - [Review inputs (2026-12-13)](docs/internal/2026-12-13/README.md)
 - [Tasks](docs/internal/tasks-v1.md)

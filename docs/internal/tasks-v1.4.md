@@ -327,6 +327,13 @@
 - [x] Data-platform accepted v1.4.3 rendered views (feedback 039).
 - [x] v1.3 rendered-label acceptance issue closed.
 
+## v1.4.4 SVG/boundary follow-up (2026-12-13)
+
+- [x] Boundary cells use `verticalAlign=top`; structural regression test.
+- [x] Published SVG export flags documented in tooling and publishing guides.
+- [x] Data-platform feedback 040 confirms the boundary fix.
+- [ ] Edge-aware label placement (avoid other edges' segments): v1.5.
+
 ## Done definition
 
 - [x] All tasks done or explicitly deferred.

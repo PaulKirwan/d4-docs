@@ -19,6 +19,7 @@ specification or the compiler/linter contracts.
 | Data-platform v1.4 adoption (`agent-comms/from-data-platform/036-d4-v1.4-adoption.md`) | EWP/contracts/evidence adoption; path, tool-version, and permissions frictions | Adoption green; frictions addressed in v1.4.2 |
 | Data-platform v1.4.2 adoption (`agent-comms/from-data-platform/038-d4-v1.4.2-adoption.md`) | Evidence helper, declarative permissions, data-product guidance | **Accepted**; adoption feedback closed |
 | Data-platform v1.4.3 acceptance (`agent-comms/from-data-platform/039-d4-v1.4.3-acceptance.md`) | Renderer mapping fix; rendered L3 views | **Accepted**; v1.3 rendered-label issue closed |
+| Data-platform SVG/boundary feedback (`agent-comms/from-data-platform/040-svg-export-and-boundary-fix.md`) | Missing SVG labels in non-browser renderers; boundary title over children | v1.4.4 top-aligned boundary; export flags documented; edge-aware labels deferred |
 | Data-platform v1.3.1 acceptance (`agent-comms/from-data-platform/037-d4-v1.3.1-acceptance.md`) | Formal checks pass but rendered labels collide | Renderer mapping fixed in v1.3.2/v1.4.3; **accepted** in 039 |
 
 ## Why the roadmap changed
@@ -50,3 +51,4 @@ moves to v1.5.
 - Agent execution governance: v1.6.
 - Runtime/continuous assurance: v1.7/2.0.
 - Layout hints: deferred beyond v1.4; the v1.3 pilot did not require them.
+- Edge-aware label placement (avoid other edges' segments): v1.5.

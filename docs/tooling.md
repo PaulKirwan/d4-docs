@@ -189,6 +189,26 @@ python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch syst
 python3 tools/d4.py evidence validate --evidence docs/planning/payment.evidence.yaml --arch system.arch.yaml --ewp docs/planning/payment.ewp.yaml --contracts d4.contracts.yaml
 ```
 
+### 5.1 SVG export for published artifacts
+
+A Draw.io SVG may contain HTML labels inside `<foreignObject>`. Browsers render
+those, but Inkscape, librsvg, Office, and cairosvg do not. For a published
+artifact, keep the plain-text fallback:
+
+```bash
+drawio --no-sandbox --export --format svg --theme light \
+  --border 10 --size diagram --embed-svg-fonts false \
+  --output docs/architecture/L2.svg docs/architecture/L2.drawio
+```
+
+- Do **not** pass `--optimize-svg` for published SVGs; it keeps HTML labels and
+  removes the `<text>`/`<tspan>` fallback for non-browser renderers.
+- Browser previews may use optimized SVG; publishing paths must not.
+- Verify with a non-browser renderer (cairosvg, librsvg, or Inkscape) or check
+  that the SVG contains a `<switch>` text fallback.
+- The data-platform export path uses `scripts/finalize-architecture-svg.py` to
+  remove Draw.io's "Text is not SVG" notice and fail if the fallback is absent.
+
 The direct forms remain available:
 
 ```bash

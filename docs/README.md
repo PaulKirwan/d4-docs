@@ -59,6 +59,7 @@ Implementation history is kept separately and is not required to use D4:
 - [v1.3 pilot evidence](internal/pilot-data-platform-v1.3.md)
 - [v1.4 plan](internal/plan-v1.4.md)
 - [v1.4 tasks](internal/tasks-v1.4.md)
+- [v1.4.4 SVG/boundary evidence](internal/pilot-data-platform-v1.4.4.md)
 - [v1.4 pilot evidence](internal/pilot-data-platform-v1.4.md)
 - [Review inputs (2026-12-13)](internal/2026-12-13/README.md)
 - [Tasks](internal/tasks-v1.md)

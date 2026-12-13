@@ -6,6 +6,37 @@
 
 ---
 
+## 2026-12-13 — SVG export and boundary-title guidance (agent)
+
+**Status after session:** v1.4.4 boundary style confirmed; SVG flags documented
+
+### Completed
+
+- [x] Confirmed the v1.4.4 `verticalAlign=top` boundary style and the
+      structural regression test.
+- [x] Documented the published-SVG export flags (`--embed-svg-fonts false`, no
+      `--optimize-svg`) in `docs/tooling.md` and `docs/publishing.md`.
+- [x] Recorded the data-platform SVG/boundary evidence in
+      `pilot-data-platform-v1.4.4.md`.
+- [x] Added edge-aware label placement (avoid other edges' segments) to the
+      v1.5 deferred scope.
+- [x] L2-control remains a 52-crossing warning; the data-platform will split
+      access and delivery views.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `276 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → clean.
+
+### Next Session
+
+1. Begin v1.5 Verified Implementation planning.
+2. Consider edge-aware label placement as a v1.5 refinement.
+3. Keep the v1.3 maintenance branch available for urgent patches only.
+
+---
+
 ## 2026-12-13 — v1.3/v1.4 acceptance confirmed (agent)
 
 **Status after session:** v1.4.2 adoption and v1.4.3 rendered views accepted;

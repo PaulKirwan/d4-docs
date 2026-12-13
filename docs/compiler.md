@@ -259,6 +259,10 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 | Person external | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontColor=#78350F;` |
 | Deprecated modifier | append `dashed=1;dashPattern=4 2;fillColor=#F1F5F9;strokeColor=#94A3B8;fontColor=#64748B;` |
 
+Boundary cells append `html=1;whiteSpace=wrap;verticalAlign=top;`. The top
+alignment keeps the boundary title in the container's top padding instead of
+drawing it across the first row of children and their edges.
+
 ### 7.3 Labels and edges
 
 - Use `html=1`; labels are the same four-part HTML as Mermaid, with `<br>`.

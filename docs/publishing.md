@@ -89,6 +89,22 @@ to `scripts/build-docs.sh` and run it:
 
 The output is `site/`. Do not commit it; build it in CI or a deploy job.
 
+### 4.1 Publish SVG diagrams
+
+Draw.io SVGs can carry HTML labels in `<foreignObject>`, which browsers render
+but Inkscape, librsvg, Office, and cairosvg do not. For a published diagram,
+export with the plain-text fallback:
+
+```bash
+drawio --no-sandbox --export --format svg --theme light \
+  --border 10 --size diagram --embed-svg-fonts false \
+  --output docs/architecture/L2.svg docs/architecture/L2.drawio
+```
+
+Do not use `--optimize-svg` for published SVGs. Optimized files keep the HTML
+labels and remove the fallback, so the diagram looks blank in non-browser
+viewers. Verify with cairosvg, librsvg, or Inkscape before publishing.
+
 ## 5. Add the CI job
 
 Merge the snippet in
