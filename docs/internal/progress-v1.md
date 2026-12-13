@@ -8,7 +8,7 @@
 
 ## 2026-12-13 — v1.4.3 renderer mapping fix (agent)
 
-**Status after session:** v1.4.3 ready for release
+**Status after session:** v1.4.3 released
 
 ### Completed
 
@@ -29,11 +29,17 @@
 - `python3 scripts/check-doc-links.py` → `checked 101 files; broken links: 0`.
 - L3 agents/telemetry and L3 pipelines: 0 `D4-L061` at `node_width: 340`.
 
+### Release
+
+- Tag `v1.4.3`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.3>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49154804180> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49154806626> (green)
+- Backport: `v1.3.2` on `release/v1.3`.
+
 ### Next Session
 
-1. Tag `v1.4.3` and publish the release.
-2. Backport the mapping fix to `release/v1.3` as `v1.3.2`.
-3. Ask the data-platform agent to re-run acceptance.
+1. Ask the data-platform agent to re-run acceptance.
+2. Split the remaining dense L2-control view.
 
 ---
 

@@ -319,7 +319,7 @@
 - [x] Verify the exported SVG label boxes are collision-free.
 - [x] Add `pilot-data-platform-v1.3.2.md` evidence.
 - [x] Regenerate Draw.io and theme goldens.
-- [ ] `v1.4.3` released.
+- [x] `v1.4.3` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.3>
 
 ## Done definition
 
