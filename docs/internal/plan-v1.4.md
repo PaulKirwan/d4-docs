@@ -1,7 +1,7 @@
 # Plan: D4 v1.4 — Governed Intent
 
 **Plan ID:** PLAN-D4-005
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v1.4.0 published
 **Author:** Architecture
 **Date:** 2026-12-13
 **Parent:** [`plan-v1.3.md`](plan-v1.3.md) · [v1.3.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.0)
@@ -174,7 +174,7 @@ checkable.
 **Verification:** a known change produces a stable diff; a registry with a
 missing sidecar or mismatched system ID fails.
 
-### Phase 6 — Docs, examples, pilot, release (Medium) — **pilot done; release pending**
+### Phase 6 — Docs, examples, pilot, release (Medium) — **done**
 
 **Changes:**
 

@@ -6,6 +6,30 @@
 
 ---
 
+## 2026-12-13 — v1.4.0 release (agent)
+
+**Status after session:** v1.4.0 released
+
+### Completed
+
+- [x] Tag `v1.4.0` and GitHub Release:
+      <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.0>.
+- [x] Main CI green:
+      <https://github.com/PaulKirwan/d4-docs/actions/runs/49118631522>.
+- [x] Release notes cover EWPs, contracts, evidence, diff, registry verify,
+      the umbrella CLI, compatibility, pilot evidence, and deferred work.
+- [x] `CHANGELOG.md`, spec, manifest, schema description, compiler/linter
+      status, and tooling pin all report `1.4.0`.
+- [x] T-6.5 marked done; all v1.4 tasks complete.
+
+### Next Session
+
+1. Send the EWP/contract/evidence shapes to the data-platform agent.
+2. Begin v1.5 Verified Implementation planning.
+3. Decide the annotation-aware scan scope and `d4 assure` report shape.
+
+---
+
 ## 2026-12-13 — v1.4 Governed Intent implementation (agent)
 
 **Status after session:** implementation complete; release pending
