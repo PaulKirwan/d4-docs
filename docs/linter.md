@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v1.4.1
+**Status:** Definitive — v1.4.2
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)

@@ -37,6 +37,7 @@ packages:
         description: Contract reference validates.
         required: true
     permissions:
+      enforcement: declarative
       repositories: [example]
       paths:
         allow: ["src/**", "tests/**"]

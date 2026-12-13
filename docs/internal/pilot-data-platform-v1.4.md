@@ -156,3 +156,46 @@
 | Linter — orphan / ghost / diagram / drift | `./scripts/check.sh` | 2026-12-13 | pass |
 | Governed intent examples | `./scripts/check.sh` | 2026-12-13 | pass |
 | Boundary audit | `./scripts/check.sh` | 2026-12-13 | pass |
+
+---
+
+### EVD-05 — Data-platform v1.4 adoption follow-up
+
+- **Date:** 2026-12-13
+- **Author:** Architecture
+- **Traceability:** data-platform feedback 036; PLAN-D4-005 T-6.3
+- **Type:** adoption feedback / patch
+- **Command / Procedure:** The data-platform agent adopted v1.4.0 for the
+  Apicurio trip-event registry change:
+  - `d4.contracts.yaml` with four real contracts (JSON Schema, three `other`
+    data-product/semantic contracts);
+  - `EWP-DP-REGISTRY-01` as `completed`, with two registry relationships;
+  - `EVD-DP-REGISTRY-01` with `sidecar_sha256` and two local artifact hashes.
+
+  All three validators and `d4 diff` returned zero errors.
+
+- **Observed Result:** Adoption is green. The feedback identified three
+  field-level frictions:
+  1. evidence artifact paths resolve relative to the evidence file, which was
+     not explicit enough;
+  2. `tool_version` for a shell verifier needs a documented example;
+  3. EWP `permissions` need to be visibly declarative;
+  4. data-product `other` contracts need a documented example.
+- **Fix:** v1.4.2 adds `permissions.enforcement: declarative`, the
+  `d4 evidence record` helper, explicit path/script-verifier docs, and a
+  data-product `other` example.
+- **Proof Artifact:** the data-platform adoption artifacts under
+  `agent-comms/from-data-platform/036-d4-v1.4-adoption/`.
+- **Notes:** Structured result counts and evidence supersession/retention are
+  deferred; the data-platform agent considered the current `result` shape
+  acceptable.
+
+## Acceptance Criteria Coverage (v1.4.2 follow-up)
+
+| Criterion | Evidence IDs | Covered? |
+| :--- | :--- | :--- |
+| Evidence artifact path resolution is explicit | EVD-05 | [x] |
+| Script verifier `tool`/`tool_version` is documented | EVD-05 | [x] |
+| Permissions are visibly declarative | EVD-05 | [x] |
+| Data-product `other` contract example exists | EVD-05 | [x] |
+| `d4 evidence record` fills hashes and timestamps | EVD-05 | [x] |

@@ -15,6 +15,8 @@ specification or the compiler/linter contracts.
 | [v1.3 prospect](V-1.3-prospect.md) | Governed Intent backlog: diff, registry verify, contracts, evidence, EWPs | Implemented as v1.4 (PLAN-D4-005); evidence scanning deferred to v1.5 |
 | [v1.3/v1.4 proposal](D4-v1.3-v1.4-Proposal.md) | Pragmatic EWPs, annotations, contracts, evidence, assurance | v1.4 implements EWPs, contracts, evidence schema, and diff; annotation scan and assurance move to v1.5 |
 | Data-platform layout feedback (`agent-comms/from-data-platform/034-drawio-layout-unusable-at-scale.md`) | Draw.io layout unusable at real density | **P0 v1.3 input**; layout, views, and diagnostics take priority |
+| Data-platform v1.3 acceptance (`agent-comms/from-data-platform/035-d4-v1.3-acceptance.md`) | Label collisions and wide-theme rounding | Fixed in v1.3.1/v1.4.1; `D4-L061` added |
+| Data-platform v1.4 adoption (`agent-comms/from-data-platform/036-d4-v1.4-adoption.md`) | EWP/contracts/evidence adoption; path, tool-version, and permissions frictions | Adoption green; frictions addressed in v1.4.2 |
 
 ## Why the roadmap changed
 

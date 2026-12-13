@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.4.1
+**Status:** Definitive — v1.4.2
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.4.1` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.4.2` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1018,7 +1018,8 @@ references, constraints, contract references, tasks, acceptance criteria,
 evidence requirements, and declarative permissions. Lifecycle states are
 `draft`, `approved`, `in-progress`, `completed`, and `rejected`. Approved or
 later packages require architecture references, acceptance criteria, and
-evidence requirements. Permissions are declarative in v1.4; enforcement is
+evidence requirements. Permissions are declarative in v1.4; use
+`permissions.enforcement: declarative` to make that explicit. Enforcement is
 v1.6.
 
 **Contract references** are a standard-neutral index. A reference declares an
@@ -1029,8 +1030,10 @@ it does not parse contract contents or assess compatibility.
 
 **Evidence records** capture a validation result: subject, command, result,
 provenance (`tool`, `tool_version`, `generated_at`, optional hashes), and
-artifacts. v1.4 validates records and local artifact hashes; it does not scan
-source or generate evidence.
+artifacts. Local artifact `path` values resolve relative to the evidence file.
+v1.4 validates records and local artifact hashes; the `d4 evidence record`
+helper fills the timestamp, sidecar hash, relative paths, and hashes. v1.4 does
+not scan source or generate evidence.
 
 The governed-intent validators use the `D4-G*` diagnostic namespace:
 
@@ -1054,6 +1057,7 @@ permissions. Those are v1.5 and v1.6.
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-13 | 1.4.2 | Adoption patch: `permissions.enforcement: declarative`, `d4 evidence record` with hashes and relative paths, documented script-verifier and data-product `other` examples. No breaking schema change. |
 | 2026-12-13 | 1.4.1 | Label-placement patch: collision-aware edge-label placement, action-text truncation with full tooltips, `D4-L061` overlap errors, and sub-pixel port/waypoint rounding tolerance for wide themes. No model or schema change. |
 | 2026-12-13 | 1.4.0 | Governed Intent: Engineering Work Packages, standard-neutral contract references, evidence records with provenance, semantic sidecar diff, registry verification, and the umbrella `d4` CLI. No sidecar schema change; source scanning, contract adapters, `d4 assure`, and permission enforcement move to v1.5/v1.6 (DEC-D4-043–049). |
 | 2026-12-13 | 1.3.0 | Readable diagrams at scale: deterministic layered Draw.io layout, orthogonal waypoints and exact ports, wrapped edge labels, named `d4.views.yaml` views, `D4-L057`–`L059` readability diagnostics, and theme layout tokens. No schema change; Governed Intent moves to v1.4 (DEC-D4-037–041). |

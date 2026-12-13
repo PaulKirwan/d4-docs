@@ -71,6 +71,7 @@ python3 tools/d4.py registry verify --registry d4.registry.yaml
 python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch system.arch.yaml
 python3 tools/d4.py ewp validate --ewp docs/planning/payment.ewp.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
 python3 tools/d4.py evidence validate --evidence docs/planning/payment.evidence.yaml --arch system.arch.yaml --ewp docs/planning/payment.ewp.yaml --contracts d4.contracts.yaml
+python3 tools/d4.py evidence record --evidence docs/planning/payment.evidence.yaml --id EVD-PAY-API-01 --type test --status pass --result "12 passed" --tool pytest --tool-version 8.3.0 --arch system.arch.yaml --subject-arch SYS-PAY.CNT-API --artifact artifacts/pytest-summary.txt --append
 python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --views d4.views.yaml

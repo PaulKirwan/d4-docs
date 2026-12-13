@@ -79,10 +79,38 @@ records:
 
 Each artifact has exactly one of `path` or `uri`.
 
-- A local `path` resolves relative to the evidence file. The file must exist.
+- A local `path` resolves relative to the evidence file, **not** the repository
+  root or the process working directory. For an evidence file at
+  `docs/planning/registry.evidence.yaml`:
+  - `docs/spikes/registry.md` is `../spikes/registry.md`;
+  - `apps/ingest/trip_event.schema.json` is
+    `../../apps/ingest/trip_event.schema.json`.
 - If `sha256` is present, the validator recomputes it and fails on a mismatch.
 - An external `uri` is accepted without fetching; a non-HTTP scheme is a
   warning.
+- Use `d4 evidence record --evidence <file> --artifact <path>` to compute the
+  relative path and hash automatically.
+
+### Script verifiers
+
+`tool` is the executable or script that produced the result. `tool_version` is
+free-form; use a stable label such as a Git revision or a script revision:
+
+```yaml
+provenance:
+  tool: compose/verify-registry.sh
+  tool_version: "git:3ce4a7f"     # or "script-2026-12-13"
+  generated_at: "2026-12-13T16:36:34Z"
+  sidecar_sha256: "501a6c21020b194214ef1d90e821c1b25e12a92dc30ff3c2eeadeabd25c37aae"
+```
+
+The D4 version is not a substitute for the verifier's version unless the
+verifier is D4 itself.
+
+### Structured results
+
+`result` is free text. Include counts in a stable form when they are available,
+for example `5 passed, 0 failed`; a structured result object is deferred.
 
 ## Validation
 
@@ -101,6 +129,34 @@ python3 tools/d4.py evidence validate \
 - Duplicate record IDs fail.
 - Exit codes: `0` pass, `1` validation findings, `2` usage/configuration error.
   Use `--strict` to fail on warnings.
+
+## Recording evidence
+
+The `record` helper fills `generated_at`, `sidecar_sha256`, artifact paths
+relative to the evidence file, and artifact SHA-256 values:
+
+```bash
+python3 tools/d4.py evidence record \
+  --evidence docs/planning/registry.evidence.yaml \
+  --id EVD-DP-REGISTRY-01 \
+  --type test --status pass \
+  --result "5 passed, 0 failed" \
+  --command "bash compose/verify-registry.sh" \
+  --tool compose/verify-registry.sh \
+  --tool-version "git:3ce4a7f" \
+  --arch system.arch.yaml \
+  --subject-arch SYS-DATA-PLATFORM.CNT-KAFKA.CMP-REGISTRY \
+  --subject-ewp EWP-DP-REGISTRY-01 \
+  --subject-contract CONTRACT-DP-TRIP-EVENT-JSON \
+  --artifact docs/spikes/registry.md \
+  --artifact apps/ingest/trip_event.schema.json \
+  --append
+```
+
+Without `--append`, the helper prints a YAML record to stdout for review.
+With `--append`, it appends the record to the evidence file and validates the
+result. `--artifact` paths are resolved from the current directory and written
+relative to the evidence file.
 
 ## Diagnostics
 

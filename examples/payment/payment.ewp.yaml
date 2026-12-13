@@ -55,6 +55,7 @@ packages:
         description: OpenAPI compatibility check.
         required: true
     permissions:
+      enforcement: declarative
       repositories:
         - d4-docs
       paths:

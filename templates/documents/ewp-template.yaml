@@ -41,6 +41,7 @@ packages:
         description: "{{What evidence is required}}"
         required: true
     permissions:
+      enforcement: declarative
       repositories:
         - "{{repo}}"
       paths:

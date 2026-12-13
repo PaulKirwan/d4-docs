@@ -87,3 +87,73 @@ def test_duplicate_evidence_id_fails(tmp_path: Path) -> None:
     result = validate(path, *full_args())
     assert result.returncode == 2
     assert "duplicate evidence id" in result.stderr
+
+
+def test_record_helper_prints_yaml() -> None:
+    result = run_tool(
+        "d4_evidence.py", "record",
+        "--evidence", "/tmp/opencode/printed.evidence.yaml",
+        "--id", "EVD-TEST-01", "--type", "test", "--status", "pass",
+        "--result", "1 passed", "--tool", "pytest",
+        "--tool-version", "8.3.0",
+        "--subject-arch", "SYS-PAY.CNT-API",
+    )
+    assert result.returncode == 0, result.stderr
+    payload = yaml.safe_load(result.stdout)
+    assert payload[0]["id"] == "EVD-TEST-01"
+    assert "generated_at" in payload[0]["provenance"]
+
+
+def test_record_helper_appends_relative_artifact_and_hash(tmp_path: Path) -> None:
+    planning = tmp_path / "docs" / "planning"
+    spikes = tmp_path / "docs" / "spikes"
+    planning.mkdir(parents=True)
+    spikes.mkdir(parents=True)
+    artifact = spikes / "proof.txt"
+    artifact.write_text("proof\n", encoding="utf-8")
+    evidence = planning / "test.evidence.yaml"
+    result = run_tool(
+        "d4_evidence.py", "record",
+        "--evidence", str(evidence),
+        "--id", "EVD-TEST-02", "--type", "test", "--status", "pass",
+        "--result", "1 passed", "--tool", "pytest",
+        "--tool-version", "8.3.0",
+        "--arch", str(ARCH),
+        "--subject-arch", "SYS-PAY.CNT-API",
+        "--artifact", str(artifact),
+        "--append",
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    data = yaml.safe_load(evidence.read_text(encoding="utf-8"))
+    stored = data["records"][0]["artifacts"][0]["path"]
+    assert stored == "../spikes/proof.txt"
+    assert len(data["records"][0]["artifacts"][0]["sha256"]) == 64
+    validated = run_tool(
+        "d4_evidence.py", "validate", "--evidence", str(evidence),
+        "--arch", str(ARCH), "--json",
+    )
+    assert validated.returncode == 0, validated.stdout + validated.stderr
+
+
+def test_record_helper_requires_subject() -> None:
+    result = run_tool(
+        "d4_evidence.py", "record",
+        "--evidence", "/tmp/opencode/no-subject.evidence.yaml",
+        "--id", "EVD-TEST-03", "--type", "test", "--status", "pass",
+        "--result", "ok", "--tool", "pytest", "--tool-version", "8.3.0",
+    )
+    assert result.returncode == 2
+    assert "D4-G021" in result.stderr
+
+
+def test_record_helper_missing_artifact(tmp_path: Path) -> None:
+    result = run_tool(
+        "d4_evidence.py", "record",
+        "--evidence", str(tmp_path / "missing.evidence.yaml"),
+        "--id", "EVD-TEST-04", "--type", "test", "--status", "pass",
+        "--result", "ok", "--tool", "pytest", "--tool-version", "8.3.0",
+        "--subject-arch", "SYS-PAY.CNT-API",
+        "--artifact", str(tmp_path / "missing.txt"),
+    )
+    assert result.returncode == 2
+    assert "D4-G022" in result.stderr

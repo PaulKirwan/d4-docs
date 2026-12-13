@@ -301,6 +301,16 @@
 - [x] `v1.3.1` released on the maintenance line.
 - [x] `v1.4.1` released on main.
 
+## v1.4.2 adoption follow-up (2026-12-13)
+
+- [x] `permissions.enforcement: declarative` marker.
+- [x] `d4 evidence record` helper with timestamp, sidecar hash, relative paths,
+      and artifact hashes.
+- [x] Evidence docs for relative paths and script verifiers.
+- [x] Data-product `kind: other` example.
+- [x] EWP/evidence templates and project starter updated.
+- [x] `v1.4.2` released.
+
 ## Done definition
 
 - [x] All tasks done or explicitly deferred.

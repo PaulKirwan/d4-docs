@@ -6,6 +6,33 @@
 
 ---
 
+## 2026-12-13 — v1.4.2 adoption patch (agent)
+
+**Status after session:** v1.4.2 released
+
+### Completed
+
+- [x] `permissions.enforcement: declarative` marker in the EWP schema,
+      template, starter, and payment example.
+- [x] `d4 evidence record` helper: timestamp, sidecar hash, artifact paths
+      relative to the evidence file, and artifact SHA-256 values.
+- [x] Evidence docs and template: relative paths, script-verifier
+      `tool`/`tool_version`, and structured result examples.
+- [x] Data-product `kind: other` example in the contract guide.
+- [x] Tests for the record helper and updated goldens.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `274 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 99 files; broken links: 0`.
+
+### Release
+
+- Tag `v1.4.2`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.2>
+
+---
+
 ## 2026-12-13 — v1.4.1 label-placement patch (agent)
 
 **Status after session:** v1.4.1 released

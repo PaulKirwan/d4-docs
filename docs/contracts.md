@@ -105,3 +105,44 @@ Use `--strict` to fail on warnings.
 ODCS is one adapter, not a special case in the core model. A data contract is
 declared with `kind: odcs` and a local path or URI. v1.4 validates the reference;
 v1.5 adds ODCS document and version validation.
+
+## Data-product contracts (`other`)
+
+Data-product and data-mesh contracts are the most common non-OpenAPI case. Use
+`kind: other` and keep the owning team's file as the source of truth:
+
+```yaml
+contracts_version: "1.0"
+
+contracts:
+  - id: CONTRACT-DP-TRIPS-BY-VENDOR
+    kind: other
+    path: apps/semantic/contracts/exports.trips_by_vendor.yaml
+    version: "1"
+    owner: data-platform-team
+    description: DEC-DP-015 data-product contract for the vendor-revenue export.
+    applies_to:
+      - SYS-DATA-PLATFORM.CNT-PIPELINES.CMP-EXPORTS
+      - REL-PIPELINES-UC-10
+  - id: CONTRACT-DP-OSSIE-TRIPS
+    kind: other
+    path: apps/semantic/models/trips.ossie.yaml
+    version: "0.3.0.dev0"
+    owner: data-platform-team
+    description: Ossie semantic model for TLC trip metrics and dimensions.
+    applies_to:
+      - SYS-DATA-PLATFORM.CNT-SEMANTIC.CMP-MODELS
+```
+
+`other` is an escape hatch: v1.4 checks identity, ownership, existence, and
+architecture references, but does not validate the data-product or semantic
+model contents. A dedicated adapter can be added later without changing the
+reference model.
+
+## Path and version conventions
+
+- A local `path` is resolved relative to `d4.contracts.yaml`, not the process
+  working directory.
+- `version` is the contract owner's version string. It can be a semantic
+  version, a date, or a revision; keep it stable and meaningful to the owner.
+- External `uri` references are not fetched.

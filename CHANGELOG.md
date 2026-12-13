@@ -4,6 +4,37 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.2] — 2026-12-13
+
+**Status:** released. Tag `v1.4.2`.
+
+The v1.4.2 patch addresses the data-platform adoption feedback: evidence
+artifact paths and script-verifier versions are now documented explicitly, the
+EWP permissions block can declare that it is declarative, data-product
+contracts have a documented `other` example, and `d4 evidence record` fills the
+timestamp, sidecar hash, relative artifact paths, and artifact hashes.
+
+### Added
+
+- `permissions.enforcement: declarative` in the EWP schema, template, and
+  example. It is optional and does not change existing packages.
+- `d4 evidence record` / `d4_evidence.py record`: builds a record with
+  `generated_at`, `sidecar_sha256`, artifact paths relative to the evidence
+  file, and SHA-256 hashes; `--append` writes it to the evidence file.
+- Evidence documentation for relative artifact paths, script-verifier
+  `tool`/`tool_version` examples, and structured result counts.
+- A data-product `kind: other` example in the contract guide.
+
+### Changed
+
+- The evidence template explains path resolution and script verifiers.
+- The EWP guide and template mark permissions as declarative only.
+
+### Deferred
+
+- Structured result counts, evidence supersession, and retention policy.
+- Annotation-aware evidence scanning and `d4 assure`: v1.5.
+
 ## [1.4.1] — 2026-12-13
 
 **Status:** released. Tag `v1.4.1`.

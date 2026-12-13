@@ -1,7 +1,7 @@
 # Plan: D4 v1.4 — Governed Intent
 
 **Plan ID:** PLAN-D4-005
-**Status:** released — v1.4.1 label-placement patch published
+**Status:** released — v1.4.2 adoption patch published
 **Author:** Architecture
 **Date:** 2026-12-13
 **Parent:** [`plan-v1.3.md`](plan-v1.3.md) · [v1.3.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.0)

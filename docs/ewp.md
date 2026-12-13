@@ -65,6 +65,7 @@ packages:
         description: Unit and integration tests for duplicate requests.
         required: true
     permissions:
+      enforcement: declarative   # declarative only in v1.4
       repositories: [d4-docs]
       paths:
         allow: ["src/**", "tests/**"]
@@ -91,7 +92,7 @@ packages:
 | `tasks` | no | `T-NN` work items with status and acceptance |
 | `acceptance_criteria` | conditional | `AC-NN` criteria with a verification type |
 | `evidence_requirements` | conditional | `EVR-NN` required evidence |
-| `permissions` | no | Declarative repositories, paths, and actions |
+| `permissions` | no | Declarative repositories, paths, and actions; `enforcement: declarative` |
 | `plan_refs` | no | Tracker IDs or plan references |
 | `rejection_reason` | conditional | Required when `status: rejected` |
 
@@ -152,4 +153,6 @@ Use `--strict` to fail on warnings.
   lifecycle enforcement, action provenance, and approvals.
 
 Until then, the `permissions` block is a declaration of intent, not an
-enforcement mechanism.
+enforcement mechanism. Set `enforcement: declarative` to make that explicit to
+agents reading the file. A worker MUST NOT treat `permissions` as a runtime
+sandbox in v1.4.
