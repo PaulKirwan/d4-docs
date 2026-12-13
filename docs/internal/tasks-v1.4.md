@@ -290,6 +290,16 @@
 
 ---
 
+## v1.4.1 follow-up (2026-12-13)
+
+- [x] Collision-aware label placement (nodes and placed labels as obstacles).
+- [x] Action-text truncation with the full label in the Draw.io tooltip.
+- [x] `D4-L061` label/node and label/label overlap errors.
+- [x] Wide-theme port/waypoint rounding tolerance.
+- [x] Regression tests and regenerated goldens.
+- [x] Data-platform L3 views clean at 280/340.
+- [x] `v1.3.1` released on the maintenance line.
+
 ## Done definition
 
 - [x] All tasks done or explicitly deferred.

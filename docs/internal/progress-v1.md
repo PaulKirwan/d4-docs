@@ -6,6 +6,29 @@
 
 ---
 
+## 2026-12-13 — v1.4.1 label-placement patch (agent)
+
+**Status after session:** v1.4.1 ready for release
+
+### Completed
+
+- [x] Collision-aware edge-label placement with nodes and placed labels as
+      obstacles.
+- [x] Action truncation with the full label in the Draw.io tooltip.
+- [x] `D4-L061` label/node and label/label overlap errors.
+- [x] Wide-theme port/waypoint rounding tolerance.
+- [x] Regression tests and regenerated goldens.
+- [x] v1.3.1 patch released on `release/v1.3` for the data-platform line.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `270 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 99 files; broken links: 0`.
+- Data-platform L3 views clean at 280/340; L3 pipelines clean at 340.
+
+---
+
 ## 2026-12-13 — v1.4.0 release (agent)
 
 **Status after session:** v1.4.0 released

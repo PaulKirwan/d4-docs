@@ -88,5 +88,5 @@ are implemented, including configurable roots, themes, Zensical publishing, the
 doctor preflight, registry validation, layered Draw.io layout, named views,
 readability diagnostics, EWPs, contract references, evidence records, semantic
 diff, and registry verification.
-**v1.4.0 released 2026-12-13**. See the [changelog](../CHANGELOG.md) and the
+**v1.4.1 released 2026-12-13**. See the [changelog](../CHANGELOG.md) and the
 [conformance audit](internal/audit-v1.md).
