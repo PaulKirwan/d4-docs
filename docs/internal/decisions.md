@@ -1643,3 +1643,199 @@ Choose option 2.
 - Negative: import and contracts remain future work; v1.2 is export-only for
   interop.
 - Follow-ups: v1.3 interop spike; decide D5/D6 there.
+
+---
+
+## DEC-D4-037 — v1.3 scope and roadmap shift
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-004; `agent-comms/from-data-platform/034-drawio-layout-unusable-at-scale.md`
+
+### Context
+
+The data-platform agent upgraded to v1.1.0 and found the Draw.io views unusable
+at real density: a 25-container/117-edge L2 is 3255×1893 with labels over
+2700 px, and a 14-node L3 already has overlapping labels. The compiler uses a
+fixed 2-column/vertical-stack layout and emits no waypoints, so the
+drawio-skill validator reports a misleading clean score.
+
+The planned v1.3 Governed Intent work (EWPs, diff, contracts, evidence) is
+important but cannot ship on top of an unusable primary visual.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Keep Governed Intent as v1.3; fix layout later | Preserves strategy sequence | Ships a known-bad primary view; loses trust |
+| 2 | Make readability v1.3; shift Governed Intent to v1.4 | Fixes the blocker; focused release | Delays EWP work |
+| 3 | Split v1.3 into layout + Governed Intent | Both in one cycle | Too broad; layout is substantial |
+
+### Decision
+
+Choose option 2.
+
+- **v1.3 — Readable diagrams at scale:** layout, view scoping, readability
+  diagnostics, Draw.io waypoints, data-platform acceptance.
+- **v1.4 — Governed Intent:** EWPs, semantic diff, generic contract references,
+  evidence schema, registry verify.
+- **v1.5 — Verified Implementation:** annotation-aware scan, contract adapters,
+  `d4 assure`, basic IaC linkage.
+- **v1.6 — Governed Agent Execution.**
+- **v1.7/v2.0 — Continuous Assurance.**
+
+The 2026-12-13 strategy documents remain direction; their v1.3 prospect is
+renumbered to v1.4.
+
+### Consequences
+
+- Positive: fixes the human-facing view before adding governance features.
+- Negative: EWP/diff work moves out by one release.
+- Follow-ups: PLAN-D4-004; T-1.1–T-5.2; data-platform acceptance.
+
+---
+
+## DEC-D4-038 — Deterministic built-in layout engine
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-004 T-3.1–T-3.4
+
+### Context
+
+Draw.io output currently uses a fixed grid. The feedback asks for ELK, Graphviz,
+or Draw.io layout. The data-platform host has no Graphviz, and D4’s core promise
+is a vendored Python toolchain with no package-manager dependency. An
+external-only layout engine would not fix the reported environment.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Graphviz/ELK required | Mature layout | External dependency; absent on pilot host; version drift |
+| 2 | Built-in deterministic layered layout | Portable; no new dependency; deterministic | More code to maintain |
+| 3 | Draw.io layout engine | Native routing | Requires desktop binary; not deterministic across versions |
+
+### Decision
+
+Choose option 2.
+
+- Implement a built-in layered layout: graph construction, SCC handling, layer
+  assignment, barycenter ordering, coordinate assignment.
+- Add orthogonal routing with waypoints and ports.
+- Optional Graphviz/ELK adapters may be added later behind a capability flag;
+  they must not be required for default output.
+- Layout tokens remain themeable where safe; topology semantics are not.
+
+### Consequences
+
+- Positive: portable, deterministic, works on the pilot host.
+- Negative: layout quality must be earned through tests and iteration.
+- Follow-ups: T-3.1–T-3.4; high-density fixtures; data-platform acceptance.
+
+---
+
+## DEC-D4-039 — Separate view configuration
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-004 T-2.1–T-2.3
+
+### Context
+
+A single L2 view with 117 relationships is not useful. Teams need named views
+filtered by relationship, protocol, classification, status, or tag. Adding
+filters to `render_targets` would expand the sidecar schema and require a
+migration; duplicating the sidecar is worse.
+
+### Options
+
+| # | Option | Pros | Cons |
+| :--- | :--- | :--- | :--- |
+| 1 | Extend `render_targets` in the sidecar | One file | Schema change; migration; model/presentation coupling |
+| 2 | Separate `d4.views.yaml` | No schema change; reusable; explicit | One more artifact |
+| 3 | CLI filters only | No config | Not declarative; hard to reproduce in CI |
+
+### Decision
+
+Choose option 2.
+
+- Add a versioned `d4.views.yaml` with named views.
+- Each view references a sidecar, level/focus, format, output, include/exclude
+  filters, and optional readability budgets.
+- The compiler and `compile-all.py` render views; the linter validates them.
+- Existing `render_targets` remain unchanged.
+
+### Consequences
+
+- Positive: split dense views without changing the model; reproducible in CI.
+- Negative: view definitions must be maintained alongside render targets.
+- Follow-ups: T-2.1–T-2.3; docs; data-platform split views.
+
+---
+
+## DEC-D4-040 — Readability budgets and diagnostics
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-004 T-1.2/T-1.3, T-4.1
+
+### Context
+
+The linter checks IDs and structure but not whether a view is readable. A
+25-container/117-edge L2 passes silently. The drawio-skill validator cannot
+help because D4 emits no geometry.
+
+### Decision
+
+- Add configurable readability budgets per level/view: node count, edge count,
+  viewport size, maximum label width, maximum crossings.
+- Add diagnostics:
+  - `D4-L057` density budget exceeded.
+  - `D4-L058` label too wide or overlapping a node.
+  - `D4-L059` edge through a non-incident node or excessive crossings.
+- Defaults: warning at moderate density, error at hard density; per-view
+  overrides.
+- A dense view must be legible, split into named views, or rejected with an
+  actionable message.
+
+### Consequences
+
+- Positive: density failures become visible in CI before publication.
+- Negative: budgets need calibration; false positives must be tuned.
+- Follow-ups: fixtures, docs, data-platform thresholds.
+
+---
+
+## DEC-D4-041 — Draw.io waypoints and layout hints
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-004 T-3.2/T-3.3
+
+### Context
+
+The drawio-skill validator reports 0 crossings because D4 emits no edge
+waypoints; Draw.io invents routes at render time. If auto layout cannot reach a
+good result, teams need a reproducible way to curate layout without hand-editing
+generated artifacts.
+
+### Decision
+
+- Emit orthogonal waypoints and ports for every Draw.io edge.
+- Keep full relationship IDs in machine-readable attributes when visible labels
+  are truncated.
+- Defer hand-authored layout hints to v1.4 unless v1.3 acceptance fails.
+- If hints are added later, they must be a separate file keyed to the model hash
+  and validated by the linter; generated artifacts remain deterministic.
+
+### Consequences
+
+- Positive: validator geometry becomes meaningful; routing can be checked.
+- Negative: waypoint generation adds complexity.
+- Follow-ups: T-3.2/T-3.3/T-4.2; revisit hints after the pilot.

@@ -1,0 +1,47 @@
+# Review Inputs: 2026-12-13
+
+**Status:** Non-normative planning inputs
+**Dispositions:** [DEC-D4-037](../decisions.md#dec-d4-037--v13-scope-and-roadmap-shift)
+**Plan:** [`plan-v1.3.md`](../plan-v1.3.md)
+
+These documents are strategy and feedback inputs. They do not override the
+specification or the compiler/linter contracts.
+
+## Documents
+
+| Document | Focus | Disposition |
+| :--- | :--- | :--- |
+| [Strategic Horizons](D4_Strategic_Horizons_Agentic_Engineering.md) | Long-term governance/assurance vision, five horizons | Accepted as direction; not a release plan |
+| [v1.3 prospect](V-1.3-prospect.md) | Governed Intent backlog: diff, registry verify, contracts, evidence, EWPs | Renumbered to v1.4; evidence scanning deferred further |
+| [v1.3/v1.4 proposal](D4-v1.3-v1.4-Proposal.md) | Pragmatic EWPs, annotations, contracts, evidence, assurance | Renumbered to v1.4/v1.5; v1.3 becomes diagram readability |
+| Data-platform layout feedback (`agent-comms/from-data-platform/034-drawio-layout-unusable-at-scale.md`) | Draw.io layout unusable at real density | **P0 v1.3 input**; layout, views, and diagnostics take priority |
+
+## Why the roadmap changed
+
+The data-platform feedback is a release blocker for the primary human-facing
+view. A 25-container/117-edge L2 is structurally valid but unreadable; a 14-node
+L3 already has overlapping labels. The existing layout is a fixed grid with no
+waypoints, so the drawio-skill validator cannot see the geometry defects.
+
+v1.3 therefore becomes **Readable diagrams at scale**. The Governed Intent work
+(EWPs, diff, contracts, evidence schema) moves to v1.4; independent verification
+moves to v1.5.
+
+## Accepted direction
+
+- Architecture remains authoritative intent; discovery and annotations provide
+  evidence, not truth.
+- Agents are contributors, not authorities.
+- Evidence and provenance are first-class, but “observed” and “assured” are
+  reserved for independent evidence.
+- D4 stays independent of specific agent models and frameworks.
+- Do not build an agent orchestrator, contract registry, or general-purpose
+  scanner.
+
+## Deferred
+
+- EWPs, semantic diff, contract references, evidence schema: v1.4.
+- Annotation-aware evidence scan, contract adapters, `d4 assure`: v1.5.
+- Agent execution governance: v1.6.
+- Runtime/continuous assurance: v1.7/2.0.
+- Layout hints: v1.4 unless auto layout fails v1.3 acceptance.

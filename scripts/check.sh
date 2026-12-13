@@ -16,6 +16,7 @@ python3 -m py_compile \
   tools/d4_theme.py \
   tools/d4_doctor.py \
   tools/d4_system_map.py \
+  tools/d4_readability.py \
   tools/d4_init.py \
   scripts/check-doc-links.py \
   scripts/check-docs-nav.py \

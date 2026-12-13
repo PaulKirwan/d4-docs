@@ -6,6 +6,57 @@
 
 ---
 
+## 2026-12-13 — v1.3 Phase 1: readability fixtures and budgets (agent)
+
+**Status after session:** Phase 1 complete; view scoping next
+
+### Completed
+
+- [x] High-density L2/L3 fixtures in `tests/test_readability.py`.
+- [x] `tools/d4_readability.py` with per-level warning/hard budgets.
+- [x] `D4-L057` density diagnostic in the linter.
+- [x] Default budgets reject the 25-container/117-edge L2 shape and pass the
+      14-node L3 agents view.
+- [x] Linter contract and plan/tasks updated.
+
+### Evidence Added
+
+- `python3 -m pytest tests/test_readability.py -q` → `3 passed`.
+- `python3 -m pytest tests/ -q` → `215 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. T-2.1: `d4.views.yaml` schema/loader.
+2. T-2.2: compiler and compile-all view support.
+3. T-3.1: deterministic layered layout.
+
+---
+
+## 2026-12-13 — v1.3 re-scoped to diagram readability (agent)
+
+**Status after session:** v1.3 plan/tasks/decisions drafted; implementation
+starting with fixtures and readability budgets
+
+### Completed
+
+- [x] [`plan-v1.3.md`](plan-v1.3.md): readable diagrams at scale.
+- [x] [`tasks-v1.3.md`](tasks-v1.3.md): 15 tasks across five phases.
+- [x] [`2026-12-13/README.md`](2026-12-13/README.md): review dispositions and
+      roadmap shift.
+- [x] DEC-D4-037–041: v1.3 scope, built-in layout, view config, readability
+      budgets, waypoints.
+- [x] Governed Intent (EWPs, diff, contracts, evidence) moves to v1.4;
+      Verified Implementation to v1.5.
+
+### Next Session
+
+1. T-1.1: high-density fixtures from the data-platform shapes.
+2. T-1.2: readability budgets and defaults.
+3. T-1.3: `D4-L057` density diagnostic.
+
+---
+
 ## 2026-12-12 — v1.2.0 release (agent)
 
 **Status after session:** v1.2.0 released

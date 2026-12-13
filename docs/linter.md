@@ -238,6 +238,7 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Short annotation is ambiguous across systems | `D4-L054` | error |
 | Changed cross-system flow reported for review | `D4-L055` | warning |
 | Changed cross-system flow without review label | `D4-L056` | error (with `--fail-on-boundary`) |
+| View exceeds readability density budget | `D4-L057` | warning/error |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -335,6 +336,19 @@ header is an error.
 
 An aggregated edge is valid when every constituent `REL-*` ID appears in the
 artifact. The linter does not require a synthetic aggregate ID.
+
+### 7.2 Readability budgets
+
+A structurally valid view can still be unusable. The linter applies density
+budgets to each declared view:
+
+- `D4-L057` warns above the warning budget and fails above the hard budget.
+- Defaults: L2 warning 20 nodes/60 edges, hard 30/100; L3 warning 15/25, hard
+  25/50; viewport hard 2400×1600.
+- A dense view must be legible, split into named views, or rejected with the
+  diagnostic. Budgets are overrideable per view (v1.3 view config).
+- Geometry checks for label width/overlap and edge routing are added in v1.3
+  Phase 4.
 
 ## 8. Drift verification
 

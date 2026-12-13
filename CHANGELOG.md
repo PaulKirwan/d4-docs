@@ -4,6 +4,16 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `D4-L057` readability density budgets and high-density fixtures for L2/L3.
+
+### Changed
+
+- v1.3 scope is now diagram readability; Governed Intent moves to v1.4.
+
 ## [1.2.0] — 2026-12-12
 
 **Status:** released. Tag `v1.2.0`.

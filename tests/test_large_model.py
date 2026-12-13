@@ -118,6 +118,9 @@ def test_large_model_compiles_deterministically_and_lints_clean(
     assert second.read_bytes() == (diagrams / "L2.mmd").read_bytes()
 
     linted = run_linter("--arch", str(arch), "--json")
-    assert linted.returncode == 0, linted.stdout + linted.stderr
+    assert linted.returncode == 1, linted.stdout + linted.stderr
     payload = lint_json(linted)
-    assert payload["summary"] == {"errors": 0, "warnings": 0}
+    error_codes = {
+        d["code"] for d in payload["diagnostics"] if d["severity"] == "error"
+    }
+    assert error_codes == {"D4-L057"}

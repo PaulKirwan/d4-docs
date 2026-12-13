@@ -21,6 +21,7 @@ and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 - D4-L052 duplicate Draw.io cell ID (error)
 - D4-L053 artifact theme provenance missing or mismatched (error)
 - D4-L054 short annotation is ambiguous across systems (error)
+- D4-L057 view exceeds readability density budget (warning/error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
@@ -91,6 +92,7 @@ from d4_theme import (  # noqa: E402
     theme_sha256,
 )
 from d4_system_map import build_system_map, registry_sha256  # noqa: E402
+from d4_readability import density_findings  # noqa: E402
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
 
@@ -875,6 +877,12 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
     expected_rels: Set[str] = set()
     for edge in edges:
         expected_rels.update(edge["rel_ids"])
+
+    for severity, message in density_findings(
+        int(level) if level in (1, 2, 3) else 2,
+        len(expected_nodes), len(expected_rels),
+    ):
+        add("D4-L057", severity, f"{out_path}: {message}", path)
 
     try:
         text = artifact_text(artifact_path)

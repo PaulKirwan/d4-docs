@@ -1,7 +1,8 @@
 # Plan: D4 v1.2 — Multi-Repository Visualization and Interop
 
 **Plan ID:** PLAN-D4-003
-**Status:** complete — v1.2.0 released; interop deferred to v1.3
+**Status:** complete — v1.2.0 released; interop deferred; v1.3 is now
+[`plan-v1.3.md`](plan-v1.3.md) (diagram readability), and interop moves to v1.5+
 **Author:** Architecture
 **Date:** 2026-12-12
 **Parent:** [`plan-v1.1.md`](plan-v1.1.md) · [v1.1.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.1.0)
