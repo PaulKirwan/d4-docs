@@ -309,7 +309,7 @@
 - [x] Evidence docs for relative paths and script verifiers.
 - [x] Data-product `kind: other` example.
 - [x] EWP/evidence templates and project starter updated.
-- [x] `v1.4.2` released.
+- [x] `v1.4.2` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.2>
 
 ## Done definition
 
