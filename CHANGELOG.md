@@ -4,15 +4,51 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-13
+
+**Status:** released. Tag `v1.3.0`.
+
+The v1.3 release makes D4 diagrams usable at realistic density. Draw.io now
+uses a deterministic layered layout with orthogonal waypoints, exact ports,
+wrapped edge labels, and multi-column outer placement. Dense models can be
+split into named views without duplicating the sidecar, and the linter reports
+readability defects instead of silently accepting them.
 
 ### Added
 
-- `D4-L057` readability density budgets and high-density fixtures for L2/L3.
+- Deterministic layered layout for Draw.io: SCC condensation, longest-path
+  ranking, barycenter ordering, layer wrapping, and outer-column wrapping.
+- Orthogonal edge routing with exact source/target ports and
+  `<Array as="points">` waypoints.
+- Edge labels as positioned `edgeLabel` child cells with wrapping and
+  truncation; full relationship IDs remain visible.
+- `d4.views.yaml` named views with include/exclude filters by relationship,
+  protocol, classification, and status; compiler, `compile-all.py`, and linter
+  support.
+- `D4-L057` density budgets (nodes, relationships, viewport), `D4-L058` label
+  width/overlap, and `D4-L059` edge-through-node, non-orthogonal segment, and
+  excessive crossings.
+- Theme layout tokens: `max_layer_width`, `outer_max_height`,
+  `label_max_chars`, and `label_max_lines`.
+- High-density L2/L3 fixtures and layout tests.
+- Data-platform v1.3 pilot evidence.
 
 ### Changed
 
 - v1.3 scope is now diagram readability; Governed Intent moves to v1.4.
+- Draw.io default `gap_y` is 60 and `outside_gap` is 60; the default node size
+  and palette are unchanged.
+- Draw.io child-node geometry is relative to the boundary cell.
+- Draw.io goldens and custom-theme goldens were regenerated for the new layout.
+
+### Deferred
+
+- Hand-authored layout hints: v1.4 unless the pilot requires them.
+- Graphviz/ELK adapters: optional later; the built-in layout is the default.
+- New layout engines for Mermaid, PlantUML, and Structurizr: they keep their
+  native engines and receive density diagnostics only.
+- EWPs, semantic diff, contracts, evidence schema: v1.4.
+- Annotation-aware evidence scan, contract adapters, `d4 assure`: v1.5.
 
 ## [1.2.0] — 2026-12-12
 

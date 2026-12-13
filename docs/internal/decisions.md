@@ -1839,3 +1839,40 @@ generated artifacts.
 - Positive: validator geometry becomes meaningful; routing can be checked.
 - Negative: waypoint generation adds complexity.
 - Follow-ups: T-3.2/T-3.3/T-4.2; revisit hints after the pilot.
+
+---
+
+## DEC-D4-042 — Edge-label cells and long-ID handling
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-004 T-3.3/T-4.1/T-4.3
+
+### Context
+
+The v1.3 geometry checks need to know where an edge label is rendered. Putting
+the label on the edge cell leaves placement to Draw.io and makes overlap checks
+approximate. The data-platform also has IDs up to 47 characters
+(`SYS-DATA-PLATFORM.CNT-TELEMETRY.CMP-COLLECTOR`), which exceed a 240 px node at
+the default font size.
+
+### Decision
+
+- Emit each edge label as an `edgeLabel` child cell of the edge with a relative
+  `x` position. The compiler picks a position whose label box clears every node.
+- Keep relationship IDs visible and never split them with `<br>`; wrap only at
+  spaces. Node IDs remain in `[...]` badges.
+- Do not wrap or split ID badges. If an ID overflows, raise `layout.node_width`
+  in the project theme; do not change the ID or the sidecar.
+- Calibrate label-width checks at 6.5 px per character for the default 12 px
+  font; treat the result as a warning, not a hard error.
+- Split a dense L2 by classification into named views rather than raising the
+  global density budget.
+
+### Consequences
+
+- Positive: label placement is deterministic and geometry checks match Draw.io.
+- Positive: long IDs are handled by presentation tokens, not model changes.
+- Negative: projects with long IDs must set a wider `node_width`.
+- Follow-ups: `docs/views.md`, `docs/theming.md`, pilot evidence EVD-04/EVD-05.

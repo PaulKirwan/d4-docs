@@ -1,7 +1,8 @@
-# Diagram Themes (v1.1)
+# Diagram Themes (v1.3)
 
-**Status:** v1.1 in progress. The default theme, loader, config key, CLI
-selection, adapter application, and theme provenance are implemented.
+**Status:** v1.3 implemented. The default theme, loader, config key, CLI
+selection, adapter application, theme provenance, layered layout, and
+readability tokens are implemented.
 
 D4 ships a built-in `default` theme that reproduces the v1.0 visual contract.
 Projects can override presentation tokens to match an in-house style without
@@ -42,12 +43,17 @@ typography:
 layout:
   node_width: 260
   node_height: 104
+  gap_y: 60
+  max_layer_width: 1600
+  outer_max_height: 1200
+  label_max_chars: 36
+  label_max_lines: 5
 
 canvas:
   background: "#FFFFFF"
 ```
 
-Only `extends: default` is supported in v1.1. Arbitrary theme-to-theme
+Only `extends: default` is supported in v1.3. Arbitrary theme-to-theme
 inheritance and per-sidecar themes are deferred.
 
 ## Themeable tokens
@@ -57,12 +63,41 @@ inheritance and per-sidecar themes are deferred.
   `external`, `person_internal`, `person_external`, `deprecated`, and
   `cross_boundary`).
 - `typography` — font family, title/body/code sizes, title weight.
-- `layout` — node dimensions, gaps, boundary padding, outside column.
+- `layout` — node dimensions, gaps, boundary padding, outside column, layered
+  layout width and height caps, and edge-label wrapping:
+  - `node_width` / `node_height` — node box size.
+  - `gap_x` / `gap_y` — horizontal and vertical spacing. `gap_y` is also the
+    channel height used by edge routing and labels.
+  - `boundary_padding` — inner padding of the system/focus boundary.
+  - `outside_x` / `outside_gap` — legacy outside-column placement; the layered
+    layout uses `outside_gap` as the gap between the boundary and outer columns.
+  - `max_layer_width` — wrap a layer into extra rows above this width.
+  - `outer_max_height` — wrap outer nodes into extra columns above this height.
+  - `label_max_chars` / `label_max_lines` — edge-label wrapping and truncation.
 - `edges` — routing, rounding, sync arrow, async dash.
 - `shapes` — shape variants from a fixed enum per visual class.
 - `canvas` — background.
 
 The schema is [`schema/d4-theme.schema.json`](../schema/d4-theme.schema.json).
+
+## Layout and readability (v1.3)
+
+Draw.io output uses a deterministic layered layout:
+
+- Strongly connected components are collapsed for layer assignment; layers use
+  longest-path ranking and barycenter ordering with ID tie-breaks.
+- Over-wide layers wrap into extra rows; over-tall outer columns wrap into extra
+  columns.
+- Edges use orthogonal routes with explicit ports and waypoints. Long edges use
+  side channels; outer edges use row gaps and inter-column channels.
+- Edge labels wrap to `label_max_chars` and truncate to `label_max_lines`. The
+  full relationship IDs remain in the label and in the artifact.
+- Mermaid, PlantUML, and Structurizr keep their native layout engines. Layout
+  tokens that those renderers cannot express produce warnings.
+
+The linter checks Draw.io geometry with `D4-L058` (label width/overlap) and
+`D4-L059` (edge through a non-incident node, non-orthogonal segment, or excessive
+crossings). Density budgets are `D4-L057`; see [linter.md](linter.md).
 
 ## Validation
 

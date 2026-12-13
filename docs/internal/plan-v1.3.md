@@ -1,13 +1,13 @@
 # Plan: D4 v1.3 — Readable Diagrams at Scale
 
 **Plan ID:** PLAN-D4-004
-**Status:** in-progress — Phase 1 (fixtures/budgets) implemented; view scoping next
+**Status:** in-progress — implementation complete; release and pilot confirmation pending
 **Author:** Architecture
 **Date:** 2026-12-13
 **Parent:** [`plan-v1.2.md`](plan-v1.2.md) · [v1.2.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.2.0)
 **Spec:** SPEC-D4-001 ([`specification.md`](../specification.md))
 **Tasks:** [`tasks-v1.3.md`](tasks-v1.3.md)
-**Decisions:** DEC-D4-037–041
+**Decisions:** DEC-D4-037–042
 **Inputs:**
 `agent-comms/from-data-platform/034-drawio-layout-unusable-at-scale.md` ·
 [`Strategic Horizons`](2026-12-13/D4_Strategic_Horizons_Agentic_Engineering.md) ·
@@ -85,7 +85,7 @@ Make D4’s generated diagrams usable at realistic density:
 
 ## 5. Phases
 
-### Phase 1 — Reproduce and budget (High)
+### Phase 1 — Reproduce and budget (High) — **done**
 
 **Problem:** the failure is not covered by fixtures, and there is no explicit
 readability contract.
@@ -104,7 +104,7 @@ agents, and L3 telemetry shapes; `D4-L057` enforces the defaults.
 **Verification:** high-density fixtures fail for the intended reason; normal
 views pass; budgets are documented and overrideable.
 
-### Phase 2 — View scoping (High)
+### Phase 2 — View scoping (High) — **done**
 
 **Problem:** a 25-container/117-edge L2 is not one useful view. Teams need
 named, filtered views without duplicating the sidecar.
@@ -120,7 +120,7 @@ named, filtered views without duplicating the sidecar.
 **Verification:** data-platform can split L2 into a primary data-flow view and a
 telemetry view; existing render targets still compile.
 
-### Phase 3 — Deterministic layout (High)
+### Phase 3 — Deterministic layout (High) — **done**
 
 **Problem:** fixed grid placement ignores topology.
 
@@ -137,7 +137,7 @@ telemetry view; existing render targets still compile.
 **Verification:** 14-node L3 has no label overlaps; high-density L2 uses layers
 or is split; output is byte-identical across runs.
 
-### Phase 4 — Validation and pilot (High)
+### Phase 4 — Validation and pilot (High) — **evidence done; agent confirmation pending**
 
 **Problem:** geometry and readability are not independently checked, and the
 pilot has not accepted the result.
@@ -151,7 +151,7 @@ pilot has not accepted the result.
 
 **Verification:** data-platform accepts the result; no manual diagram editing.
 
-### Phase 5 — Release (Medium)
+### Phase 5 — Release (Medium) — **docs done; release pending**
 
 - Update compiler/linter/theming/quick-reference/skill.
 - Update goldens and determinism tests.
@@ -166,6 +166,7 @@ pilot has not accepted the result.
 | D3 | Separate `d4.views.yaml`; no sidecar schema change | accepted — DEC-D4-039 |
 | D4 | Readability budgets and diagnostics | accepted — DEC-D4-040 |
 | D5 | Emit Draw.io waypoints/ports; defer layout hints | accepted — DEC-D4-041 |
+| D6 | Edge labels are positioned child cells; long IDs use a wider node | accepted — DEC-D4-042 |
 
 ## 7. Risks
 

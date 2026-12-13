@@ -60,6 +60,6 @@ def density_findings(level: int, node_count: int, edge_count: int,
     if width is not None and height is not None:
         if width > budget["hard_width"] or height > budget["hard_height"]:
             findings.append(("error",
-                             f"view is {width}×{height}; hard viewport budget is "
+                             f"view is {int(width)}×{int(height)}; hard viewport budget is "
                              f"{budget['hard_width']}×{budget['hard_height']}"))
     return findings

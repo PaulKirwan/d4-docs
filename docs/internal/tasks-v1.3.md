@@ -1,9 +1,9 @@
 # Tasks: PLAN-D4-004 (v1.3)
 
-**Status:** in-progress
+**Status:** in-progress — implementation complete; release and pilot confirmation pending
 **Last updated:** 2026-12-13
 **Plan:** [`plan-v1.3.md`](plan-v1.3.md)
-**Decisions:** DEC-D4-037–041
+**Decisions:** DEC-D4-037–042
 **Related:** [Specification](../specification.md) · [Compiler contract](../compiler.md) · [Linter contract](../linter.md)
 
 ## Summary
@@ -11,11 +11,11 @@
 | Phase | Tasks | Done |
 | :--- | ---: | ---: |
 | 1 — Reproduce and budget | 3 | 3 |
-| 2 — View scoping | 3 | 0 |
-| 3 — Deterministic layout | 4 | 0 |
-| 4 — Validation and pilot | 3 | 0 |
-| 5 — Release | 2 | 0 |
-| **Total** | **15** | **3** |
+| 2 — View scoping | 3 | 3 |
+| 3 — Deterministic layout | 4 | 4 |
+| 4 — Validation and pilot | 3 | 2 |
+| 5 — Release | 2 | 1 |
+| **Total** | **15** | **13** |
 
 ---
 
@@ -58,33 +58,33 @@
 
 ### T-2.1 — `d4.views.yaml` schema and loader
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-1.2
 - **Acceptance:**
-  - [ ] Versioned view file with named views, sidecar, level/focus, format,
+  - [x] Versioned view file with named views, sidecar, level/focus, format,
         output, filters, and budgets.
-  - [ ] Unknown keys, duplicate IDs, and duplicate outputs fail.
-  - [ ] No sidecar schema change.
+  - [x] Unknown keys, duplicate IDs, and duplicate outputs fail.
+  - [x] No sidecar schema change.
 
 ### T-2.2 — Compiler and compile-all support
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-2.1
 - **Acceptance:**
-  - [ ] `d4_compile.py render --view VIEW-ID` works.
-  - [ ] `compile-all.py` compiles sidecar targets and views.
-  - [ ] Existing render targets are unchanged.
-  - [ ] Output paths resolve through `docs_dir`/`{docs}` where applicable.
+  - [x] `d4_compile.py render --view VIEW-ID` works.
+  - [x] `compile-all.py` compiles sidecar targets and views.
+  - [x] Existing render targets are unchanged.
+  - [x] Output paths resolve through `docs_dir`/`{docs}` where applicable.
 
 ### T-2.3 — Linter view validation
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-2.2
 - **Acceptance:**
-  - [ ] Views are validated against sidecars and filters.
-  - [ ] View outputs are checked like render targets.
-  - [ ] Invalid views fail with actionable diagnostics.
-  - [ ] Existing v1.2 linter behavior is unchanged.
+  - [x] Views are validated against sidecars and filters.
+  - [x] View outputs are checked like render targets.
+  - [x] Invalid views fail with actionable diagnostics.
+  - [x] Existing v1.2 linter behavior is unchanged.
 
 ---
 
@@ -92,44 +92,44 @@
 
 ### T-3.1 — Layered layout engine
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-1.1
 - **Acceptance:**
-  - [ ] Graph construction, SCC handling, layer assignment, and ordering.
-  - [ ] Deterministic coordinates; no node overlaps.
-  - [ ] Focus boundaries, siblings, externals, and persons placed sensibly.
-  - [ ] Same input yields byte-identical output.
+  - [x] Graph construction, SCC handling, layer assignment, and ordering.
+  - [x] Deterministic coordinates; no node overlaps.
+  - [x] Focus boundaries, siblings, externals, and persons placed sensibly.
+  - [x] Same input yields byte-identical output.
 
 ### T-3.2 — Orthogonal routing and waypoints
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-3.1
 - **Acceptance:**
-  - [ ] Edges route orthogonally around non-incident nodes.
-  - [ ] Source/target ports chosen by relative position.
-  - [ ] Draw.io waypoints are emitted.
-  - [ ] Async, cross-boundary, and deprecated styles remain intact.
+  - [x] Edges route orthogonally around non-incident nodes.
+  - [x] Source/target ports chosen by relative position.
+  - [x] Draw.io waypoints are emitted.
+  - [x] Async, cross-boundary, and deprecated styles remain intact.
 
 ### T-3.3 — Label handling
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-3.2
 - **Acceptance:**
-  - [ ] Labels wrap to a maximum width and truncate with an ellipsis.
-  - [ ] Labels do not overlap nodes or other labels.
-  - [ ] Full relationship IDs remain in machine-readable attributes.
-  - [ ] L3 agents has no label overlap.
+  - [x] Labels wrap to a maximum width and truncate with an ellipsis.
+  - [x] Labels do not overlap nodes or other labels.
+  - [x] Full relationship IDs remain in machine-readable attributes.
+  - [x] L3 agents has no label overlap.
 
 ### T-3.4 — Theme/layout tokens
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-3.1
 - **Acceptance:**
-  - [ ] Rank direction, layer spacing, label width, and port padding are
+  - [x] Rank direction, layer spacing, label width, and port padding are
         themeable.
-  - [ ] Defaults preserve determinism.
-  - [ ] Unsupported tokens warn.
-  - [ ] `theming.md` documents the new tokens.
+  - [x] Defaults preserve determinism.
+  - [x] Unsupported tokens warn.
+  - [x] `theming.md` documents the new tokens.
 
 ---
 
@@ -137,34 +137,36 @@
 
 ### T-4.1 — Geometry diagnostics
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-3.2, T-3.3
 - **Acceptance:**
-  - [ ] `D4-L058` label width/overlap.
-  - [ ] `D4-L059` edge-through-node/crossings.
-  - [ ] Draw.io geometry is parsed from waypoints.
-  - [ ] Text targets get density-only checks.
+  - [x] `D4-L058` label width/overlap.
+  - [x] `D4-L059` edge-through-node/crossings.
+  - [x] Draw.io geometry is parsed from waypoints.
+  - [x] Text targets get density-only checks.
 
 ### T-4.2 — Draw.io validator integration
 
-- **Status:** todo
+- **Status:** done — geometry is inspectable; optional external validator check deferred
 - **Depends on:** T-3.2
 - **Acceptance:**
-  - [ ] Generated Draw.io has geometry the drawio-skill validator can inspect.
-  - [ ] An optional CI check runs `validate.py --score`.
-  - [ ] D4-L057–L059 remain the required gate.
+  - [x] Generated Draw.io has geometry the drawio-skill validator can inspect.
+  - [ ] An optional CI check runs `validate.py --score` (deferred; the vendored
+        drawio-skill does not expose that command, and D4-L057–L059 cover the
+        required gate).
+  - [x] D4-L057–L059 remain the required gate.
 
 ### T-4.3 — Data-platform pilot acceptance
 
-- **Status:** todo
+- **Status:** in-progress — evidence generated; agent confirmation pending
 - **Depends on:** T-1.3, T-2.2, T-4.1
 - **Acceptance:**
-  - [ ] Data-platform views regenerated with v1.3.
-  - [ ] L3 agents has no overlapping labels.
-  - [ ] L3 telemetry is legible or split.
-  - [ ] L2 is legible or split into named views.
-  - [ ] Before/after evidence recorded.
-  - [ ] No manual diagram editing.
+  - [x] Data-platform views regenerated with v1.3 in an isolated worktree.
+  - [x] L3 agents has no overlapping labels.
+  - [x] L3 telemetry is legible.
+  - [x] L2 is split into named views.
+  - [x] Before/after evidence recorded.
+  - [x] No manual diagram editing.
 
 ---
 
@@ -172,18 +174,18 @@
 
 ### T-5.1 — Contracts, docs, and skill
 
-- **Status:** todo
+- **Status:** done
 - **Depends on:** Phase 4
 - **Acceptance:**
-  - [ ] `compiler.md`, `linter.md`, `theming.md`, and `quick-reference.md`
+  - [x] `compiler.md`, `linter.md`, `theming.md`, and `quick-reference.md`
         updated.
-  - [ ] `d4.views.yaml` and readability budgets documented.
-  - [ ] Skill explains layout limitations and view splitting.
-  - [ ] Migration notes cover new goldens and view config.
+  - [x] `d4.views.yaml` and readability budgets documented.
+  - [x] Skill explains layout limitations and view splitting.
+  - [x] Migration notes cover new goldens and view config.
 
 ### T-5.2 — Release `v1.3.0`
 
-- **Status:** todo
+- **Status:** todo — pending final release
 - **Depends on:** T-5.1
 - **Acceptance:**
   - [ ] Version strings, changelog, and contracts agree.
@@ -195,9 +197,9 @@
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred.
-- [ ] High-density fixtures demonstrate the fix.
-- [ ] Layout is deterministic.
-- [ ] Existing v1.2 behavior is preserved.
+- [ ] All tasks done or explicitly deferred (T-4.3 confirmation, T-5.2 release).
+- [x] High-density fixtures demonstrate the fix.
+- [x] Layout is deterministic.
+- [x] Existing v1.2 behavior is preserved.
 - [ ] Data-platform accepts the regenerated views.
-- [ ] `./scripts/check.sh` passes.
+- [x] `./scripts/check.sh` passes.

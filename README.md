@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release:** [v1.2.0](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.2.0)
+**Current release:** [v1.3.0](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.0)
 
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
@@ -54,6 +54,7 @@ harness wrappers.
 - [Upgrading an existing project](docs/upgrading.md)
 - [Quick reference](docs/quick-reference.md)
 - [Diagram themes](docs/theming.md)
+- [Named views](docs/views.md)
 - [Publishing docs with Zensical](docs/publishing.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [D4 v1.0 specification](docs/specification.md)
@@ -141,6 +142,7 @@ determinism, the full gate, and Structurizr CLI validation.
 - [v1.2 tasks](docs/internal/tasks-v1.2.md)
 - [v1.3 plan](docs/internal/plan-v1.3.md)
 - [v1.3 tasks](docs/internal/tasks-v1.3.md)
+- [v1.3 pilot evidence](docs/internal/pilot-data-platform-v1.3.md)
 - [Review inputs (2026-12-13)](docs/internal/2026-12-13/README.md)
 - [Tasks](docs/internal/tasks-v1.md)
 - [Progress log](docs/internal/progress-v1.md)

@@ -83,3 +83,30 @@ Structurizr is supported in v1.0.
 - Use `docs/` as the canonical documentation path.
 - Structurizr is supported in v1.0; see the compiler contract.
 - Historical mentions of DDDD belong only in this migration note.
+
+## 7. v1.3 diagram readability migration
+
+v1.3 changes Draw.io presentation, not the sidecar schema (`1.0`). Existing
+sidecars remain valid.
+
+- **Regenerate every `.drawio` artifact.** The layered layout, exact ports,
+  waypoints, and `edgeLabel` child cells are intentional output changes. Do not
+  hand-merge old geometry.
+- **Expect new linter findings.** `D4-L057` density, `D4-L058` label
+  width/overlap, and `D4-L059` edge routing may fail views that previously
+  passed. Split dense views with [`d4.views.yaml`](../views.md) rather than
+  suppressing the diagnostics.
+- **Review custom themes.** The default `gap_y` is now 60 and `outside_gap` is
+  60. Themes that set these tokens keep their values; themes that relied on the
+  old defaults inherit the new ones. The new `max_layer_width`,
+  `outer_max_height`, `label_max_chars`, and `label_max_lines` tokens are
+  optional.
+- **Long IDs may need a wider node.** If an ID badge overflows, set
+  `layout.node_width` (for example `340`) in the project theme. This is a
+  presentation token; the model is unchanged.
+- **Other renderers are unchanged.** Mermaid, PlantUML, and Structurizr keep
+  their native layout engines. Their artifacts only change if the theme hash
+  changes.
+- **Named views are additive.** `d4.views.yaml` is a separate versioned file;
+  existing `render_targets` continue to compile. `compile-all.py --views`
+  compiles both.

@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v1.2.0
+**Status:** Definitive — v1.3.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -42,6 +42,7 @@ python3 d4_linter.py \
   [--registry path/to/d4.registry.yaml] \
   [--no-registry] \
   [--system-map path/to/system-map.mmd] \
+  [--views path/to/d4.views.yaml] \
   [--json]
 ```
 
@@ -63,6 +64,10 @@ Rules:
 - `--system-map` validates a registry-level system-map artifact against the
   loaded registry. It checks the `registry-sha256` header, expected systems, and
   expected `SYS-ID/REL-ID` edges using `D4-L020` and `D4-L040`–`L043`.
+- `--views` loads `d4.views.yaml` and validates every named view as a render
+  target over its filtered model. A view that references an unloaded sidecar is
+  `D4-L060`. If `--views` is omitted, the linter discovers the file next to the
+  sidecar(s).
 - `--schema` defaults to `schema/d4-arch.schema.json` relative to the repository
   root, not the current working directory.
 - Render-target `output` paths resolve relative to the sidecar. A v1.1 path
@@ -239,6 +244,9 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Changed cross-system flow reported for review | `D4-L055` | warning |
 | Changed cross-system flow without review label | `D4-L056` | error (with `--fail-on-boundary`) |
 | View exceeds readability density budget | `D4-L057` | warning/error |
+| Label is wider than its box or overlaps a node | `D4-L058` | warning |
+| Edge route passes through a non-incident node or view has excessive crossings | `D4-L059` | error/warning |
+| View references a sidecar that is not loaded | `D4-L060` | error |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -347,8 +355,10 @@ budgets to each declared view:
   25/50; viewport hard 2400×1600.
 - A dense view must be legible, split into named views, or rejected with the
   diagnostic. Budgets are overrideable per view (v1.3 view config).
-- Geometry checks for label width/overlap and edge routing are added in v1.3
-  Phase 4.
+- `D4-L058` warns when a node or edge label is wider than its box or overlaps a
+  node. `D4-L059` fails when an edge segment passes through a non-incident node
+  and warns above 40 edge crossings. Both are computed from Draw.io geometry
+  (ports and waypoints); text targets get density checks only.
 
 ## 8. Drift verification
 

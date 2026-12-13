@@ -61,15 +61,27 @@ Tests: `Test_REL_<SRC>_<TGT>_<NN>_<Behaviour>`.
 
 ```bash
 python3 scripts/compile-all.py --arch system.arch.yaml
+python3 scripts/compile-all.py --arch system.arch.yaml --views d4.views.yaml
 python3 tools/d4_compile.py render --arch system.arch.yaml --target mermaid --level 2 --out docs/architecture/L2.mmd
+python3 tools/d4_compile.py render --arch system.arch.yaml --target drawio --level 2 --view VIEW-L2-DATAFLOW --views d4.views.yaml --out docs/architecture/L2-dataflow.drawio
 python3 tools/d4_compile.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
 python3 tools/d4_compile.py system-map --registry d4.registry.yaml --target mermaid --out docs/architecture/system-map.mmd
 python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml
+python3 d4_linter.py --arch system.arch.yaml --views d4.views.yaml
 # d4.config.yaml supplies the default roots; --src/--tests/--iac override it.
 ```
 
 These commands run from a scaffolded project; `d4_init.py` vendors the tools and schema.
+
+## Readability
+
+- Draw.io uses a deterministic layered layout with orthogonal waypoints.
+- Split a dense view with [`d4.views.yaml`](views.md); do not duplicate the sidecar.
+- `D4-L057` density budgets, `D4-L058` label width/overlap, and `D4-L059`
+  edge-through-node/crossings are reported by the linter.
+- A 14-node L3 view should have no overlapping labels; a 25-container/100+-edge
+  L2 view should be split or accepted only if it remains legible.
 
 ## Never
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Traceability & Drift Linter — v1.2.0.
+"""D4 Traceability & Drift Linter — v1.3.0.
 
 Implements docs/linter.md and
 specification.md §5: validates sidecar models against the JSON Schema,
@@ -22,6 +22,9 @@ and boundary findings) are recorded in linter.md §5a and DEC-D4-015:
 - D4-L053 artifact theme provenance missing or mismatched (error)
 - D4-L054 short annotation is ambiguous across systems (error)
 - D4-L057 view exceeds readability density budget (warning/error)
+- D4-L058 label is wider than its box or overlaps a node (warning)
+- D4-L059 edge route passes through a non-incident node or view has excessive crossings (error/warning)
+- D4-L060 view definition references a sidecar that is not loaded (error)
 - D4-L030 changed cross-boundary flow without security label (error)
 - D4-L031 changed cross-boundary flow reported for review (advisory)
 - D4-L032 boundary-audit input failure (bad --base-ref / --changed-files)
@@ -48,7 +51,7 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
 
@@ -93,6 +96,13 @@ from d4_theme import (  # noqa: E402
 )
 from d4_system_map import build_system_map, registry_sha256  # noqa: E402
 from d4_readability import density_findings  # noqa: E402
+from d4_views import (  # noqa: E402
+    ViewError,
+    discover_views,
+    filter_model,
+    load_views,
+)
+from d4_geometry import canvas_size, geometry_findings  # noqa: E402
 
 DEFAULT_SCHEMA = "schema/d4-arch.schema.json"
 
@@ -397,6 +407,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="ignore an auto-discovered d4.registry.yaml")
     parser.add_argument("--system-map", default=None,
                         help="validate a registry-level system-map artifact")
+    parser.add_argument("--views", default=None,
+                        help="path to d4.views.yaml (default: next to sidecar)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -451,6 +463,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
     docs_dir = config.docs_dir if config is not None else DEFAULT_DOCS_DIR
     project_root = os.path.dirname(config.path) if config is not None else None
+
+    try:
+        views_path = args.views
+        if views_path is None:
+            views_path = discover_views(arch_paths)
+        views = load_views(views_path) if views_path else None
+    except ViewError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.registry and args.no_registry:
         print("error: --registry and --no-registry are mutually exclusive",
@@ -741,6 +762,28 @@ def main(argv: Optional[List[str]] = None) -> int:
             validate_target(model, target, path, add, args, theme,
                             docs_dir, project_root)
 
+    if views is not None:
+        model_by_path = {
+            os.path.abspath(path): model for path, model in sidecars
+        }
+        for view in views.views.values():
+            sidecar_key = os.path.abspath(str(view.sidecar))
+            model = model_by_path.get(sidecar_key)
+            if model is None:
+                add("D4-L060", "error",
+                    f"view {view.id!r} references a sidecar that is not "
+                    f"loaded: {view.sidecar}", str(view.sidecar))
+                continue
+            filtered = filter_model(model, view)
+            target = {
+                "format": view.format,
+                "output": view.output,
+                "zoom_level": view.level,
+                "focus": view.focus,
+            }
+            validate_target(filtered, target, str(view.sidecar), add, args,
+                            theme, docs_dir, project_root, view.budget)
+
     if args.system_map:
         validate_system_map(args.system_map, registry, sidecars, add)
 
@@ -853,7 +896,8 @@ def check_drawio_structure(artifact_path: str, out_path: str, path: str,
 def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
                     add, args, theme: Dict[str, Any],
                     docs_dir: str = DEFAULT_DOCS_DIR,
-                    project_root: Optional[str] = None) -> None:
+                    project_root: Optional[str] = None,
+                    budget_override: Optional[Dict[str, Any]] = None) -> None:
     out_path = target.get("output", "")
     fmt = target.get("format", "")
     level = target.get("zoom_level")
@@ -878,9 +922,17 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
     for edge in edges:
         expected_rels.update(edge["rel_ids"])
 
+    canvas_width = canvas_height = None
+    if fmt == "drawio":
+        try:
+            canvas_width, canvas_height = canvas_size(artifact_path)
+        except (OSError, ET.ParseError):
+            canvas_width = canvas_height = None
     for severity, message in density_findings(
         int(level) if level in (1, 2, 3) else 2,
         len(expected_nodes), len(expected_rels),
+        canvas_width, canvas_height,
+        override=budget_override,
     ):
         add("D4-L057", severity, f"{out_path}: {message}", path)
 
@@ -898,6 +950,8 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
 
     if fmt == "drawio":
         check_drawio_structure(artifact_path, out_path, path, add)
+        for code, severity, message in geometry_findings(artifact_path):
+            add(code, severity, f"{out_path}: {message}", artifact_path)
 
     if fmt == "structurizr":
         for identifier in duplicate_dsl_declarations(text):

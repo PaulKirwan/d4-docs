@@ -2,7 +2,7 @@
 
 **Status:** Non-normative planning inputs
 **Dispositions:** [DEC-D4-037](../decisions.md#dec-d4-037--v13-scope-and-roadmap-shift)
-**Plan:** [`plan-v1.3.md`](../plan-v1.3.md)
+**Plan:** [`plan-v1.3.md`](../plan-v1.3.md) · **Evidence:** [`pilot-data-platform-v1.3.md`](../pilot-data-platform-v1.3.md)
 
 These documents are strategy and feedback inputs. They do not override the
 specification or the compiler/linter contracts.

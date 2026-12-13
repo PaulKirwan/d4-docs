@@ -6,6 +6,49 @@
 
 ---
 
+## 2026-12-13 — v1.3 layered layout, views, and geometry checks (agent)
+
+**Status after session:** implementation complete; v1.3.0 release pending
+
+### Completed
+
+- [x] `tools/d4_layout.py`: deterministic layered layout (SCC condensation,
+      longest-path ranking, barycenter ordering, layer wrapping, outer columns).
+- [x] `tools/d4_compile.py`: Draw.io uses the layout, exact ports, orthogonal
+      waypoints, wrapped edge labels as `edgeLabel` child cells, and
+      position-aware label placement.
+- [x] `tools/d4_views.py` + `schema/d4-views.schema.json`: named, filtered
+      views via `d4.views.yaml`; compiler, `compile-all.py`, and linter support.
+- [x] `tools/d4_geometry.py`: Draw.io geometry parsing, `D4-L058` label
+      width/overlap, `D4-L059` edge-through-node/non-orthogonal/crossings, and
+      viewport measurement for `D4-L057`.
+- [x] Theme tokens: `max_layer_width`, `outer_max_height`, `label_max_chars`,
+      `label_max_lines`; `gap_y` default 60.
+- [x] Goldens regenerated for the new layout; theme goldens regenerated for the
+      expanded default theme.
+- [x] Docs: `views.md`, `theming.md`, `compiler.md`, `linter.md`,
+      `quick-reference.md`, `skills/d4/SKILL.md`.
+- [x] Pilot evidence: `docs/internal/pilot-data-platform-v1.3.md`.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `230 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 89 files; broken links: 0`.
+- Data-platform isolated worktree (`3ce4a7f`): L2 2080×1696 (split required),
+  L3 telemetry 1460×1176, L3 agents 1800×856; split views 1780×1216 and
+  1780×1056; no node overlaps or edge-through-node segments.
+- Wide theme (`node_width: 340`): L3 telemetry 1760×1176, L3 agents 2400×856;
+  `D4-L058`/`D4-L059` clean.
+
+### Next Session
+
+1. Send the v1.3 compiler and pilot evidence to the data-platform agent.
+2. Confirm acceptance, tag `v1.3.0`, and publish the release.
+3. Update the release record and close PLAN-D4-004.
+
+---
+
 ## 2026-12-13 — v1.3 Phase 1: readability fixtures and budgets (agent)
 
 **Status after session:** Phase 1 complete; view scoping next

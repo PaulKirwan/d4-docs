@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v1.2.0
+**Status:** Definitive — v1.3.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -37,6 +37,8 @@ python3 tools/d4_compile.py render \
   [--config path/to/d4.config.yaml] \
   [--no-config] \
   [--theme path/to/d4.theme.yaml] \
+  [--view VIEW-ID] \
+  [--views path/to/d4.views.yaml] \
   [--json]
 
 # Generate tickets
@@ -64,6 +66,10 @@ Rules:
   (`theme-name`/`theme-sha256`) is tracked as T-5.4.
 - The compiler MUST NOT read `render_targets` to decide what to compile; that is
   the linter’s job. It compiles exactly the requested target/level/focus.
+- `--view` renders a named view from `d4.views.yaml` (see
+  [views.md](views.md)). The compiler filters the model before rendering; the
+  view’s level, format, and focus must match the render arguments.
+  `--views` defaults to `d4.views.yaml` next to the sidecar.
 - Exit codes: `0` success, `2` validation/usage error, `3` unsupported
   target/level/focus, `4` I/O error.
 - `--json` emits a machine-readable diagnostic object on failure and a summary on
@@ -196,7 +202,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/1.1.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/1.3.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -226,11 +232,15 @@ flowchart TD
   - L2: `SYS` boundary cell parent `1`; containers parent the boundary.
   - L3: focus `CNT` boundary parent `1`; focus components parent the boundary;
     sibling containers, `EXT`, and `PER` parent `1`.
-- Geometry: deterministic grid. Boundary origin `(40,40)`, padding `40`, node
-  width `240`, height `100`, horizontal gap `40`, vertical gap `40`; contained
-  nodes two per row. Outside nodes are one column at `x=680`, sorted by ID,
-  starting at `y=40`, spacing `140`. Edge geometry is source/target centered with
-  `edgeStyle=orthogonalEdgeStyle;rounded=1;`.
+- Geometry (v1.3): deterministic layered layout. The compiler assigns layers by
+  longest path over the SCC condensation, orders with barycenter sweeps, and
+  wraps over-wide layers. Boundary and node boxes use theme `layout` tokens.
+  Contained nodes are children of the boundary with coordinates relative to it;
+  outer nodes are absolute and may wrap into multiple columns.
+- Edges carry explicit ports and waypoints. Every segment is axis-aligned.
+  Edge-label cells are children of the edge with a relative `x` chosen to clear
+  all node boxes. The compiler does not emit a `modified` timestamp or any
+  environment-dependent attribute.
 
 ### 7.2 Styles
 
@@ -257,7 +267,15 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 - Async edge: `dashed=1;endArrow=open;endFill=0;`.
 - Cross-boundary: `strokeColor=#DC2626;strokeWidth=2;` plus `🔒` in the label.
 - Edge label style: `edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];`.
-- Draw.io manual layout is not supported in v1.0; a generated `.drawio` is a
+- Edge labels are child cells of the edge with `x` set to a relative position on
+  the route. The compiler chooses a position whose label box clears every node.
+- Edges emit `exitX`/`exitY` and `entryX`/`entryY` ports and orthogonal
+  `<Array as="points">` waypoints. Long edges route through side channels;
+  boundary crossings route through row gaps and inter-column channels.
+- Node labels wrap inside their fixed-width boxes. Edge labels wrap to
+  `layout.label_max_chars` and truncate to `layout.label_max_lines`; every
+  relationship ID remains visible.
+- Draw.io manual layout is not supported in v1.3; a generated `.drawio` is a
   build product and MUST NOT be hand-edited. Manual presentation copies belong
   outside the tracked artifact path.
 
