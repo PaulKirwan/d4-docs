@@ -1,7 +1,7 @@
 # Plan: D4 v1.3 — Readable Diagrams at Scale
 
 **Plan ID:** PLAN-D4-004
-**Status:** in-progress — implementation complete; release and pilot confirmation pending
+**Status:** released — v1.3.0 published; data-platform confirmation pending
 **Author:** Architecture
 **Date:** 2026-12-13
 **Parent:** [`plan-v1.2.md`](plan-v1.2.md) · [v1.2.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.2.0)
@@ -151,7 +151,7 @@ pilot has not accepted the result.
 
 **Verification:** data-platform accepts the result; no manual diagram editing.
 
-### Phase 5 — Release (Medium) — **docs done; release pending**
+### Phase 5 — Release (Medium) — **done**
 
 - Update compiler/linter/theming/quick-reference/skill.
 - Update goldens and determinism tests.

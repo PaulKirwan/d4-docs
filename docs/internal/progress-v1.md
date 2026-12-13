@@ -6,6 +6,30 @@
 
 ---
 
+## 2026-12-13 — v1.3.0 release (agent)
+
+**Status after session:** v1.3.0 released; data-platform confirmation pending
+
+### Completed
+
+- [x] Tag `v1.3.0` and GitHub Release:
+      <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.0>.
+- [x] Main CI green:
+      <https://github.com/PaulKirwan/d4-docs/actions/runs/49115452968>.
+- [x] Release notes state the layout changes, views, diagnostics, pilot
+      evidence, compatibility, and deferred work.
+- [x] `CHANGELOG.md`, spec, manifest, schema description, compiler/linter
+      status, and tooling pin all report `1.3.0`.
+- [x] T-5.2 marked done; T-4.3 remains open for data-platform confirmation.
+
+### Next Session
+
+1. Send the v1.3 compiler and pilot evidence to the data-platform agent.
+2. Confirm acceptance and close T-4.3.
+3. Begin v1.4 Governed Intent planning.
+
+---
+
 ## 2026-12-13 — v1.3 layered layout, views, and geometry checks (agent)
 
 **Status after session:** implementation complete; v1.3.0 release pending

@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-004 (v1.3)
 
-**Status:** in-progress — implementation complete; release and pilot confirmation pending
+**Status:** released — v1.3.0 published; data-platform confirmation pending
 **Last updated:** 2026-12-13
 **Plan:** [`plan-v1.3.md`](plan-v1.3.md)
 **Decisions:** DEC-D4-037–042
@@ -14,8 +14,8 @@
 | 2 — View scoping | 3 | 3 |
 | 3 — Deterministic layout | 4 | 4 |
 | 4 — Validation and pilot | 3 | 2 |
-| 5 — Release | 2 | 1 |
-| **Total** | **15** | **13** |
+| 5 — Release | 2 | 2 |
+| **Total** | **15** | **14** |
 
 ---
 
@@ -185,19 +185,19 @@
 
 ### T-5.2 — Release `v1.3.0`
 
-- **Status:** todo — pending final release
+- **Status:** done — tag and GitHub Release published
 - **Depends on:** T-5.1
 - **Acceptance:**
-  - [ ] Version strings, changelog, and contracts agree.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
-  - [ ] Release notes state fixed and deferred items.
+  - [x] Version strings, changelog, and contracts agree.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
+  - [x] Release notes state fixed and deferred items.
 
 ---
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred (T-4.3 confirmation, T-5.2 release).
+- [ ] All tasks done or explicitly deferred (T-4.3 confirmation).
 - [x] High-density fixtures demonstrate the fix.
 - [x] Layout is deterministic.
 - [x] Existing v1.2 behavior is preserved.
