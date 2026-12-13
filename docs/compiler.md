@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v1.3.1
+**Status:** Definitive — v1.3.2
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -202,7 +202,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/1.3.1" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/1.3.2" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"

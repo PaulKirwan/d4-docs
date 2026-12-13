@@ -205,6 +205,16 @@
 - [x] Full gate and goldens regenerated.
 - [ ] Data-platform agent confirms acceptance.
 
+## v1.3.2 renderer-mapping follow-up (2026-12-13)
+
+- [x] Correct the mxGraph edge-label `x` mapping (`x = 2 * ratio - 1`).
+- [x] Decode the same mapping in `d4_geometry` (`ratio = (x + 1) / 2`).
+- [x] Add a mapping regression test.
+- [x] Verify exported SVG label boxes are collision-free.
+- [x] Record renderer-mapping evidence.
+- [x] Regenerate goldens.
+- [ ] `v1.3.2` released.
+
 ## Done definition
 
 - [ ] All tasks done or explicitly deferred (T-4.3 confirmation, T-5.2 release).

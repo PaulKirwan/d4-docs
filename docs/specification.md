@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.3.1
+**Status:** Definitive — v1.3.2
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.3.1` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.3.2` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1005,6 +1005,7 @@ and audited before use. Re-audit on update and record the new pin/date together.
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-13 | 1.3.2 | Renderer-mapping patch: mxGraph edge-label `x` uses `[-1,1]`; the compiler writes `2*ratio-1`, the linter decodes `(x+1)/2`, and `D4-L061` now matches the Draw.io renderer. No model or schema change. |
 | 2026-12-13 | 1.3.1 | Label-placement patch: collision-aware edge-label placement, action-text truncation with full tooltips, `D4-L061` overlap errors, and sub-pixel port/waypoint rounding tolerance for wide themes. No model or schema change. |
 | 2026-12-13 | 1.3.0 | Readable diagrams at scale: deterministic layered Draw.io layout, orthogonal waypoints and exact ports, wrapped edge labels, named `d4.views.yaml` views, `D4-L057`–`L059` readability diagnostics, and theme layout tokens. No schema change; Governed Intent moves to v1.4 (DEC-D4-037–041). |
 | 2026-12-12 | 1.2.0 | System-scoped EXT/PER identity, qualified annotations and root mapping, registry-level Mermaid system map, cross-system boundary audit, and a 20-system scale test. Interop remains export-only; import/contracts deferred to v1.3 (DEC-D4-036). |

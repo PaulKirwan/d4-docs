@@ -145,3 +145,26 @@ def test_geometry_tolerates_fractional_port_rounding(tmp_path: Path) -> None:
         finding[0] == "D4-L059" and "non-orthogonal" in finding[2]
         for finding in findings
     )
+
+
+def test_edge_label_position_uses_mxgraph_range(tmp_path: Path) -> None:
+    artifact = tmp_path / "positions.drawio"
+    artifact.write_text(
+        """<mxfile><diagram><mxGraphModel><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="a" vertex="1" parent="1"><mxGeometry x="100" y="100" width="100" height="50" as="geometry"/></mxCell>
+<mxCell id="b" vertex="1" parent="1"><mxGeometry x="500" y="100" width="100" height="50" as="geometry"/></mxCell>
+<mxCell id="e0" edge="1" parent="1" source="a" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e0-l" value="zero" style="edgeLabel;" vertex="1" parent="e0"><mxGeometry x="0" relative="1" as="geometry"/></mxCell>
+<mxCell id="e1" edge="1" parent="1" source="a" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e1-l" value="half" style="edgeLabel;" vertex="1" parent="e1"><mxGeometry x="0.5" relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" edge="1" parent="1" source="a" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2-l" value="minus" style="edgeLabel;" vertex="1" parent="e2"><mxGeometry x="-0.5" relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>""",
+        encoding="utf-8",
+    )
+    _, edges = parse_drawio(artifact)
+    positions = {edge.id: edge.label_position for edge in edges}
+    assert positions["e0"] == 0.5
+    assert positions["e1"] == 0.75
+    assert positions["e2"] == 0.25

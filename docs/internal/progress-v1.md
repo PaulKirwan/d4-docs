@@ -6,6 +6,35 @@
 
 ---
 
+## 2026-12-13 — v1.3.2 renderer mapping fix (agent)
+
+**Status after session:** v1.3.2 ready for release
+
+### Completed
+
+- [x] Compiler writes edge-label `mxGeometry x` in the mxGraph `[-1, 1]`
+      convention (`x = 2 * ratio - 1`).
+- [x] `d4_geometry` decodes `ratio = (x + 1) / 2`, so `D4-L061` matches the
+      Draw.io renderer.
+- [x] Regression test for `x=-0.5/0/0.5` → 25%/50%/75%.
+- [x] Exported-SVG ground truth: old L3 telemetry 13 label/label + 3
+      label/node overlaps; fixed views 0 + 0.
+- [x] Payment and theme goldens regenerated.
+- [x] Evidence: `pilot-data-platform-v1.3.2.md`.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `236 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- L3 agents/telemetry and L3 pipelines: 0 `D4-L061` at `node_width: 340`.
+
+### Next Session
+
+1. Tag `v1.3.2` and publish the release.
+2. Ask the data-platform agent to re-run acceptance.
+
+---
+
 ## 2026-12-13 — v1.3.1 label-placement patch (agent)
 
 **Status after session:** v1.3.1 released; data-platform confirmation pending
