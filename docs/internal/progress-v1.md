@@ -6,6 +6,45 @@
 
 ---
 
+## 2026-12-13 — v1.3.1 label-placement patch (agent)
+
+**Status after session:** v1.3.1 released; data-platform confirmation pending
+
+### Completed
+
+- [x] Collision-aware edge-label placement: nodes and placed labels are
+      obstacles; path positions and perpendicular offsets are tried before the
+      midpoint fallback.
+- [x] Action text truncates after `label_max_action_chars`; the full label is in
+      the Draw.io tooltip.
+- [x] Default edge label limit is three lines.
+- [x] `D4-L061` label/node and label/label overlap errors.
+- [x] Ports, waypoints, and parsed geometry round to a 0.1 px grid; `D4-L059`
+      tolerates sub-pixel fractional port rounding.
+- [x] Regression tests for labels, tooltips, wide themes, and rounding.
+- [x] Data-platform L3 agents/telemetry and L3-pipelines checks.
+- [x] Payment and theme goldens regenerated.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `235 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 92 files; broken links: 0`.
+- Data-platform L3 agents/telemetry have no `D4-L061` overlaps at 280; all
+  checks are clean at 340; L3-pipelines is clean at 340.
+
+### Release
+
+- Tag `v1.3.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.3.1>
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49136086428> (green)
+
+### Next Session
+
+1. Ask the data-platform agent to re-run acceptance.
+2. Split any remaining dense L2-control view or accept the `D4-L061` error.
+
+---
+
 ## 2026-12-13 — v1.3 layered layout, views, and geometry checks (agent)
 
 **Status after session:** implementation complete; v1.3.0 release pending
