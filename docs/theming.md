@@ -47,7 +47,8 @@ layout:
   max_layer_width: 1600
   outer_max_height: 1200
   label_max_chars: 36
-  label_max_lines: 5
+  label_max_lines: 3
+  label_max_action_chars: 72
 
 canvas:
   background: "#FFFFFF"
@@ -73,7 +74,10 @@ inheritance and per-sidecar themes are deferred.
     layout uses `outside_gap` as the gap between the boundary and outer columns.
   - `max_layer_width` — wrap a layer into extra rows above this width.
   - `outer_max_height` — wrap outer nodes into extra columns above this height.
-  - `label_max_chars` / `label_max_lines` — edge-label wrapping and truncation.
+  - `label_max_chars` / `label_max_lines` — edge-label line width and maximum
+    lines.
+  - `label_max_action_chars` — maximum action/protocol text before ellipsis; the
+    full text remains in the Draw.io tooltip.
 - `edges` — routing, rounding, sync arrow, async dash.
 - `shapes` — shape variants from a fixed enum per visual class.
 - `canvas` — background.
@@ -90,14 +94,18 @@ Draw.io output uses a deterministic layered layout:
   columns.
 - Edges use orthogonal routes with explicit ports and waypoints. Long edges use
   side channels; outer edges use row gaps and inter-column channels.
-- Edge labels wrap to `label_max_chars` and truncate to `label_max_lines`. The
-  full relationship IDs remain in the label and in the artifact.
+- Edge labels wrap to `label_max_chars`, are limited to `label_max_lines`, and
+  ellipsize the action text after `label_max_action_chars`. The full relationship
+  IDs and the full label remain in the artifact and the Draw.io tooltip.
+- Label placement treats nodes and previously placed labels as obstacles and
+  tries perpendicular offsets before falling back to the midpoint.
 - Mermaid, PlantUML, and Structurizr keep their native layout engines. Layout
   tokens that those renderers cannot express produce warnings.
 
-The linter checks Draw.io geometry with `D4-L058` (label width/overlap) and
-`D4-L059` (edge through a non-incident node, non-orthogonal segment, or excessive
-crossings). Density budgets are `D4-L057`; see [linter.md](linter.md).
+The linter checks Draw.io geometry with `D4-L058` (label width), `D4-L061`
+(label/node or label/label overlap), and `D4-L059` (edge through a non-incident
+node, non-orthogonal segment, or excessive crossings). Density budgets are
+`D4-L057`; see [linter.md](linter.md).
 
 ## Validation
 

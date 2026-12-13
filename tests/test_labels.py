@@ -1,0 +1,147 @@
+"""Label placement, truncation, and wide-theme geometry tests (v1.3.1)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+
+from conftest import REPO_ROOT, run_compile
+
+import sys
+
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+sys.path.insert(0, str(REPO_ROOT / "tests"))
+
+from d4_geometry import geometry_findings, parse_drawio  # noqa: E402
+from test_readability import l3_model  # noqa: E402
+
+
+def wide_theme(tmp_path: Path, width: int) -> Path:
+    path = tmp_path / f"wide-{width}.theme.yaml"
+    path.write_text(
+        "theme_version: \"1.0\"\n"
+        f"name: wide-{width}\n"
+        "extends: default\n"
+        "layout:\n"
+        f"  node_width: {width}\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def compile_model(tmp_path: Path, model: dict, level: int,
+                  focus: str | None = None,
+                  theme: Path | None = None) -> Path:
+    arch = tmp_path / "system.arch.yaml"
+    arch.write_text(yaml.safe_dump(model, sort_keys=False), encoding="utf-8")
+    out = tmp_path / f"L{level}.drawio"
+    args = [
+        "render", "--arch", str(arch), "--target", "drawio",
+        "--level", str(level), "--out", str(out),
+    ]
+    if focus:
+        args += ["--focus", focus]
+    if theme:
+        args += ["--theme", str(theme)]
+    result = run_compile(*args)
+    assert result.returncode == 0, result.stderr
+    return out
+
+
+def long_label_model() -> dict:
+    return {
+        "schema_version": "1.0",
+        "system": {
+            "id": "SYS-LABEL",
+            "name": "Label Test",
+            "containers": [
+                {"id": "SYS-LABEL.CNT-A", "name": "A", "type": "service",
+                 "status": "planned"},
+                {"id": "SYS-LABEL.CNT-B", "name": "B", "type": "service",
+                 "status": "planned"},
+            ],
+            "relationships": [{
+                "id": "REL-A-B-01",
+                "source": "SYS-LABEL.CNT-A",
+                "target": "SYS-LABEL.CNT-B",
+                "label": (
+                    "This is a deliberately very long relationship action "
+                    "label that must be truncated for readability"
+                ),
+                "status": "planned",
+            }],
+        },
+    }
+
+
+def test_long_label_is_truncated_with_full_tooltip(tmp_path: Path) -> None:
+    out = compile_model(tmp_path, long_label_model(), 2)
+    text = out.read_text(encoding="utf-8")
+    assert "…" in text
+    assert "tooltip=" in text
+    assert "deliberately very long relationship action" in text
+
+
+def test_l3_agents_wide_theme_has_no_label_overlaps(tmp_path: Path) -> None:
+    for width in (280, 340):
+        out = compile_model(
+            tmp_path, l3_model(9, 4), 3, "SYS-L3.CNT-C00",
+            wide_theme(tmp_path, width),
+        )
+        findings = geometry_findings(out)
+        errors = [finding for finding in findings
+                  if finding[0] == "D4-L061"]
+        assert errors == [], (width, errors)
+
+
+def test_wide_theme_has_no_non_orthogonal_error(tmp_path: Path) -> None:
+    out = compile_model(
+        tmp_path, l3_model(9, 4), 3, "SYS-L3.CNT-C00",
+        wide_theme(tmp_path, 340),
+    )
+    findings = geometry_findings(out)
+    assert not any(
+        finding[0] == "D4-L059" and "non-orthogonal" in finding[2]
+        for finding in findings
+    )
+
+
+def test_label_offset_is_parsed(tmp_path: Path) -> None:
+    artifact = tmp_path / "offset.drawio"
+    artifact.write_text(
+        """<mxfile><diagram><mxGraphModel><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="a" vertex="1" parent="1"><mxGeometry x="0" y="0" width="100" height="50" as="geometry"/></mxCell>
+<mxCell id="b" vertex="1" parent="1"><mxGeometry x="300" y="0" width="100" height="50" as="geometry"/></mxCell>
+<mxCell id="e" edge="1" parent="1" source="a" target="b" style="exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+  <mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e-label" value="label" style="edgeLabel;" vertex="1" parent="e">
+  <mxGeometry x="0.5" relative="1" as="geometry"><mxPoint x="12" y="-8" as="offset"/></mxGeometry>
+</mxCell>
+</root></mxGraphModel></diagram></mxfile>""",
+        encoding="utf-8",
+    )
+    _, edges = parse_drawio(artifact)
+    assert edges[0].label_offset == (12.0, -8.0)
+
+
+def test_geometry_tolerates_fractional_port_rounding(tmp_path: Path) -> None:
+    artifact = tmp_path / "rounding.drawio"
+    artifact.write_text(
+        """<mxfile><diagram><mxGraphModel><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="a" vertex="1" parent="1"><mxGeometry x="1600" y="380" width="340" height="60" as="geometry"/></mxCell>
+<mxCell id="b" vertex="1" parent="1"><mxGeometry x="2000" y="380" width="340" height="60" as="geometry"/></mxCell>
+<mxCell id="e" edge="1" parent="1" source="a" target="b" style="exitX=0.676471;exitY=0.4339;entryX=0;entryY=0.4339;">
+  <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1940" y="406.034"/><mxPoint x="2000" y="406.034"/></Array></mxGeometry>
+</mxCell>
+</root></mxGraphModel></diagram></mxfile>""",
+        encoding="utf-8",
+    )
+    findings = geometry_findings(artifact)
+    assert not any(
+        finding[0] == "D4-L059" and "non-orthogonal" in finding[2]
+        for finding in findings
+    )

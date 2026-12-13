@@ -268,13 +268,16 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 - Cross-boundary: `strokeColor=#DC2626;strokeWidth=2;` plus `🔒` in the label.
 - Edge label style: `edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];`.
 - Edge labels are child cells of the edge with `x` set to a relative position on
-  the route. The compiler chooses a position whose label box clears every node.
+  the route and an optional perpendicular `mxPoint as="offset"`. The compiler
+  treats nodes and previously placed labels as obstacles, tries path positions and
+  offsets, and falls back to the midpoint only when no clear position exists.
 - Edges emit `exitX`/`exitY` and `entryX`/`entryY` ports and orthogonal
   `<Array as="points">` waypoints. Long edges route through side channels;
   boundary crossings route through row gaps and inter-column channels.
 - Node labels wrap inside their fixed-width boxes. Edge labels wrap to
-  `layout.label_max_chars` and truncate to `layout.label_max_lines`; every
-  relationship ID remains visible.
+  `layout.label_max_chars`, are limited to `layout.label_max_lines`, and ellipsize
+  the action text after `layout.label_max_action_chars`; every relationship ID
+  remains visible and the full label is stored in the Draw.io `tooltip`.
 - Draw.io manual layout is not supported in v1.3; a generated `.drawio` is a
   build product and MUST NOT be hand-edited. Manual presentation copies belong
   outside the tracked artifact path.

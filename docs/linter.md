@@ -247,6 +247,7 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Label is wider than its box or overlaps a node | `D4-L058` | warning |
 | Edge route passes through a non-incident node or view has excessive crossings | `D4-L059` | error/warning |
 | View references a sidecar that is not loaded | `D4-L060` | error |
+| Label placement overlaps a node or another label | `D4-L061` | error |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -355,10 +356,12 @@ budgets to each declared view:
   25/50; viewport hard 2400×1600.
 - A dense view must be legible, split into named views, or rejected with the
   diagnostic. Budgets are overrideable per view (v1.3 view config).
-- `D4-L058` warns when a node or edge label is wider than its box or overlaps a
-  node. `D4-L059` fails when an edge segment passes through a non-incident node
-  and warns above 40 edge crossings. Both are computed from Draw.io geometry
-  (ports and waypoints); text targets get density checks only.
+- `D4-L058` warns when a node or edge label is wider than its box.
+- `D4-L061` fails when an edge label overlaps a node or another edge label.
+- `D4-L059` fails when an edge segment passes through a non-incident node or is
+  not orthogonal, and warns above 40 edge crossings.
+- All three are computed from Draw.io geometry (ports, waypoints, label offsets);
+  text targets get density checks only.
 
 ## 8. Drift verification
 
