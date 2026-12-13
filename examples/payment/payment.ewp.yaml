@@ -1,0 +1,70 @@
+ewp_version: "1.0"
+
+packages:
+  - id: EWP-PAY-API-01
+    title: Harden payment authorization idempotency
+    status: approved
+    owner: payments-team
+    created: 2026-12-13
+    updated: 2026-12-13
+    intent: |
+      Make payment authorization idempotent across client retries and PSP
+      timeouts, without changing the public API shape or expanding PCI scope.
+    architecture:
+      systems:
+        - SYS-PAY
+      containers:
+        - SYS-PAY.CNT-API
+        - SYS-PAY.CNT-LEDGER
+      components:
+        - SYS-PAY.CNT-API.CMP-ROUTER
+        - SYS-PAY.CNT-API.CMP-WEBHOOK
+      relationships:
+        - REL-API-LEDGER-01
+        - REL-API-STRIPE-01
+    constraints:
+      - No change to the public API shape.
+      - PCI-DSS scope must not expand.
+      - The ledger remains the source of truth for settled payments.
+    contracts:
+      - CONTRACT-PAYMENTS-OPENAPI
+      - CONTRACT-PAYMENT-AUTHORIZED
+    tasks:
+      - id: T-01
+        title: Add idempotency-key handling
+        status: todo
+        acceptance: Duplicate authorization requests return the original result.
+      - id: T-02
+        title: Add contract and integration tests
+        status: todo
+        acceptance: Tests cover duplicate requests and PSP timeouts.
+    acceptance_criteria:
+      - id: AC-01
+        text: Duplicate authorization requests are idempotent.
+        verification: test
+      - id: AC-02
+        text: The OpenAPI contract remains compatible.
+        verification: contract
+    evidence_requirements:
+      - id: EVR-01
+        type: test
+        description: Unit and integration tests for duplicate requests.
+        required: true
+      - id: EVR-02
+        type: contract
+        description: OpenAPI compatibility check.
+        required: true
+    permissions:
+      repositories:
+        - d4-docs
+      paths:
+        allow:
+          - examples/payment/src/**
+          - examples/payment/tests/**
+        deny:
+          - "**/secrets/**"
+      actions:
+        allow: [read, write, run-tests]
+        deny: [deploy, delete]
+    plan_refs:
+      - PROJ-1042

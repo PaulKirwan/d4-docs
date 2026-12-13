@@ -4,6 +4,57 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] — 2026-12-13
+
+**Status:** released. Tag `v1.4.0`.
+
+The v1.4 release adds the Governed Intent layer: bounded Engineering Work
+Packages, a standard-neutral contract reference index, provenance-carrying
+evidence records, deterministic semantic diff, registry verification, and a
+single `d4` CLI. It validates intent and evidence; it does not scan source or
+enforce agent permissions.
+
+### Added
+
+- `schema/d4-ewp.schema.json` and `tools/d4_ewp.py`: EWP lifecycle, architecture
+  references, contract references, tasks, acceptance criteria, evidence
+  requirements, and declarative permissions.
+- `schema/d4-contracts.schema.json` and `tools/d4_contracts.py`: generic
+  references for OpenAPI, AsyncAPI, JSON Schema, ODCS, Protobuf, and other
+  contracts.
+- `schema/d4-evidence.schema.json` and `tools/d4_evidence.py`: records with
+  subject, command, result, provenance, and local or external artifacts.
+- `tools/d4_diff.py`: deterministic semantic sidecar diff with text/JSON output
+  and exit codes `0`/`1`/`2`.
+- `tools/d4_registry_verify.py`: system identity, global node identity, and
+  cross-system reference checks.
+- `tools/d4.py`: umbrella CLI delegating to the compiler, linter, and new
+  validators.
+- `D4-G*` diagnostics for governed-intent validation.
+- Payment example EWP, contract index, contract files, evidence record, and
+  proof artifact.
+- EWP, contracts, evidence, diff, and registry-verification guides.
+- Document templates and project-starter examples for EWPs, contracts, and
+  evidence.
+- Tests for EWP, contracts, evidence, diff, registry verify, and the umbrella
+  CLI.
+
+### Changed
+
+- The specification now defines the governed-intent artifact family in §9.4.
+- The default tooling manifest vendors the new tools and schemas.
+- The full gate validates the payment EWP, contract index, evidence record,
+  semantic diff, and registry fixture.
+
+### Deferred
+
+- Annotation-aware evidence scanning and declared-vs-observed reporting: v1.5.
+- Contract adapters, content parsing, and compatibility checks: v1.5.
+- `d4 assure` orchestration and basic IaC linkage: v1.5.
+- Agent capability profiles, execution boundaries, lifecycle enforcement,
+  action provenance, and approvals: v1.6.
+- Runtime evidence and continuous assurance: v1.7/v2.0.
+
 ## [1.3.0] — 2026-12-13
 
 **Status:** released. Tag `v1.3.0`.

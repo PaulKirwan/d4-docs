@@ -1,0 +1,46 @@
+# Example Engineering Work Package. Replace SYS-EXAMPLE and the paths after
+# scaffolding, then validate with:
+#   python3 tools/d4.py ewp validate --ewp docs/planning/example.ewp.yaml \
+#     --arch system.arch.yaml --contracts d4.contracts.yaml
+ewp_version: "1.0"
+
+packages:
+  - id: EWP-EXAMPLE-API-01
+    title: Example bounded change
+    status: draft
+    owner: platform-team
+    created: 2026-12-13
+    updated: 2026-12-13
+    intent: |
+      Describe the bounded change, its constraints, and what must be verified.
+    architecture:
+      systems: [SYS-EXAMPLE]
+      containers: [SYS-EXAMPLE.CNT-API]
+      components: []
+      relationships: []
+    constraints:
+      - Do not change the public API shape.
+    contracts:
+      - CONTRACT-EXAMPLE-OPENAPI
+    tasks:
+      - id: T-01
+        title: Implement the change
+        status: todo
+        acceptance: The change is implemented and tested.
+    acceptance_criteria:
+      - id: AC-01
+        text: The example operation remains compatible.
+        verification: contract
+    evidence_requirements:
+      - id: EVR-01
+        type: contract
+        description: Contract reference validates.
+        required: true
+    permissions:
+      repositories: [example]
+      paths:
+        allow: ["src/**", "tests/**"]
+        deny: ["**/secrets/**"]
+      actions:
+        allow: [read, write, run-tests]
+        deny: [deploy, delete]

@@ -1876,3 +1876,217 @@ the default font size.
 - Positive: long IDs are handled by presentation tokens, not model changes.
 - Negative: projects with long IDs must set a wider `node_width`.
 - Follow-ups: `docs/views.md`, `docs/theming.md`, pilot evidence EVD-04/EVD-05.
+
+---
+
+## DEC-D4-043 — v1.4 scope and roadmap position
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-005; `docs/internal/2026-12-13/V-1.3-prospect.md`
+
+### Context
+
+v1.3 was re-scoped to diagram readability. The original Governed Intent work —
+EWPs, semantic diff, contract references, evidence, registry verification — was
+deferred to v1.4. v1.3 is now released, so the deferred scope can proceed on a
+usable visual foundation.
+
+### Decision
+
+- **v1.4 — Governed Intent:** EWPs, contract references, evidence schema,
+  semantic diff, registry verify, and the umbrella CLI.
+- **v1.5 — Verified Implementation:** annotation-aware evidence scan, contract
+  adapters/compatibility, `d4 assure`, basic IaC linkage.
+- **v1.6 — Governed Agent Execution.**
+- **v1.7/v2.0 — Continuous Assurance.**
+
+v1.4 is specification and deterministic validation, not an agent execution
+engine or a general-purpose scanner.
+
+### Consequences
+
+- Positive: the assurance chain gets its artifact model before scanning.
+- Negative: implementation evidence remains declared/annotated-only in v1.4.
+- Follow-ups: PLAN-D4-005; T-1.1–T-6.5.
+
+---
+
+## DEC-D4-044 — Engineering Work Packages are a separate artifact
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-005 T-2.1–T-2.4
+
+### Context
+
+An EWP needs to reference architecture, contracts, acceptance criteria, evidence
+requirements, and declarative permissions. Adding these fields to `.arch.yaml`
+would expand the frozen sidecar schema and mix the model with work management.
+
+### Decision
+
+- EWPs live in a separate versioned `*.ewp.yaml` file.
+- An EWP references stable D4 identities (`SYS-*`, `CNT-*`, `CMP-*`, `REL-*`)
+  and contract IDs.
+- The lifecycle is `draft` → `approved` → `in-progress` → `completed` or
+  `rejected`.
+- Permissions are declarative only; v1.4 does not enforce them.
+- The sidecar schema remains `1.0`.
+
+### Consequences
+
+- Positive: no schema migration; EWPs can evolve independently.
+- Negative: a project has one more artifact to maintain.
+- Follow-ups: T-2.1–T-2.4; v1.6 lifecycle enforcement.
+
+---
+
+## DEC-D4-045 — Standard-neutral contract references
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-005 T-3.1–T-3.3
+
+### Context
+
+Architecture elements need to point at OpenAPI, AsyncAPI, JSON Schema, ODCS,
+and future contract standards without D4 reimplementing those standards or
+becoming a contract registry.
+
+### Decision
+
+- Add a separate `d4.contracts.yaml` with generic contract references.
+- Each reference has an ID, kind, local path or external URI, version, owner,
+  description, and optional `applies_to` architecture IDs.
+- v1.4 validates existence, identity, ownership, and architecture references.
+- v1.4 does not parse contract contents or assess compatibility; adapters are
+  v1.5.
+
+### Consequences
+
+- Positive: one integration model for every contract standard.
+- Negative: compatibility checks wait for v1.5.
+- Follow-ups: T-3.1–T-3.3; v1.5 adapters.
+
+---
+
+## DEC-D4-046 — Evidence records and provenance
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-005 T-4.1–T-4.3
+
+### Context
+
+Validation results are currently ephemeral. Later assurance needs a common
+record of what was checked, against which model or EWP, by which tool, with what
+result and artifacts.
+
+### Decision
+
+- Add a separate `*.evidence.yaml` with versioned evidence records.
+- A record carries an ID, type, status, subject references, command, result,
+  provenance (`tool`, `tool_version`, optional hashes, `generated_at`), and
+  artifacts (local path or external URI, optional SHA-256).
+- v1.4 validates the records and local artifact hashes; it does not scan source
+  or generate evidence.
+- External URIs are accepted without fetching.
+
+### Consequences
+
+- Positive: every validator can emit a provenance-carrying record.
+- Negative: evidence authoring is still manual in v1.4.
+- Follow-ups: T-4.1–T-4.3; v1.5 scan and `d4 assure`.
+
+---
+
+## DEC-D4-047 — Semantic diff semantics and exit codes
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-005 T-5.1–T-5.2
+
+### Context
+
+Architecture changes need a deterministic, CI-friendly comparison that is
+semantic rather than a textual YAML diff.
+
+### Decision
+
+- `d4 diff` compares two validated sidecars by stable ID.
+- It reports added, removed, and changed entities, plus changed fields and
+  render targets.
+- Output is sorted by kind, ID, and field; JSON is stable.
+- Exit codes: `0` no diff, `1` diff, `2` validation/usage error.
+- A textual YAML diff is not part of the contract.
+
+### Consequences
+
+- Positive: CI can gate on architectural change without parsing prose.
+- Negative: comments and formatting changes are intentionally invisible.
+- Follow-ups: T-5.1–T-5.2; registry diff later if needed.
+
+---
+
+## DEC-D4-048 — Umbrella CLI delegates to first-class tools
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-005 T-1.2
+
+### Context
+
+D4 now has a compiler, linter, doctor, system map, views, and several new
+validators. A single command surface improves adoption, but replacing the
+existing tools would break scripts and CI.
+
+### Decision
+
+- Add `tools/d4.py` as a thin umbrella CLI.
+- It delegates to `d4_compile.py`, `d4_linter.py`, and the new validators.
+- Existing tools remain directly usable with unchanged contracts.
+- The umbrella contains no validation logic of its own.
+
+### Consequences
+
+- Positive: one documented entry point without a rewrite.
+- Negative: two ways to invoke the same command.
+- Follow-ups: T-1.2–T-1.3; docs and skill updates.
+
+---
+
+## DEC-D4-049 — `D4-G*` diagnostic codes
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-005 T-1.1
+
+### Context
+
+`D4-E*` is the compiler namespace and `D4-L*` is the linter namespace. The new
+governed-intent validators need stable codes without colliding with either.
+
+### Decision
+
+- Governed-intent validators use `D4-G*`.
+- Initial ranges:
+  - `D4-G001`–`D4-G009`: EWP structure and lifecycle.
+  - `D4-G010`–`D4-G019`: architecture and contract references.
+  - `D4-G020`–`D4-G029`: evidence records.
+  - `D4-G030`–`D4-G039`: diff.
+  - `D4-G040`–`D4-G049`: registry verification.
+- Codes are documented in the relevant guide and in `docs/specification.md`.
+
+### Consequences
+
+- Positive: namespaces remain unambiguous.
+- Negative: another prefix to learn.
+- Follow-ups: T-1.1; docs.

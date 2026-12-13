@@ -18,6 +18,23 @@ SCHEMA = REPO_ROOT / "schema" / "d4-arch.schema.json"
 NEGATIVE = REPO_ROOT / "tests" / "fixtures" / "negative"
 LINTER = REPO_ROOT / "d4_linter.py"
 COMPILER = REPO_ROOT / "tools" / "d4_compile.py"
+D4 = REPO_ROOT / "tools" / "d4.py"
+
+
+def run_tool(name: str, *args: str) -> subprocess.CompletedProcess:
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(REPO_ROOT / "tools")
+    return subprocess.run(
+        [sys.executable, str(REPO_ROOT / "tools" / name), *args],
+        capture_output=True, text=True, env=env, cwd=str(REPO_ROOT))
+
+
+def run_d4(*args: str) -> subprocess.CompletedProcess:
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(REPO_ROOT / "tools")
+    return subprocess.run(
+        [sys.executable, str(D4), *args],
+        capture_output=True, text=True, env=env, cwd=str(REPO_ROOT))
 
 
 def run_linter(*args: str, env: dict | None = None) -> subprocess.CompletedProcess:

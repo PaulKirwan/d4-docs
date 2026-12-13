@@ -1,0 +1,26 @@
+# Example evidence record. Replace the example IDs after scaffolding and
+# validate with:
+#   python3 tools/d4.py evidence validate \
+#     --evidence docs/planning/example.evidence.yaml \
+#     --ewp docs/planning/example.ewp.yaml --contracts d4.contracts.yaml
+evidence_version: "1.0"
+
+records:
+  - id: EVD-EXAMPLE-API-01
+    type: manual
+    status: pass
+    subject:
+      ewp:
+        - EWP-EXAMPLE-API-01
+      contracts:
+        - CONTRACT-EXAMPLE-OPENAPI
+    command: python3 tools/d4.py contracts validate --contracts d4.contracts.yaml
+    result: Example evidence record.
+    provenance:
+      tool: d4
+      tool_version: "1.4.0"
+      generated_at: "2026-12-13T13:00:00Z"
+    artifacts:
+      - path: artifacts/example.txt
+        sha256: bf924636d6c1fbba903d18e316630ef0297f09d1db09e8d1ca98cfae63a060cb
+        description: Example artifact

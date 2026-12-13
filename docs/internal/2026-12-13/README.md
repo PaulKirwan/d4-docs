@@ -1,8 +1,8 @@
 # Review Inputs: 2026-12-13
 
 **Status:** Non-normative planning inputs
-**Dispositions:** [DEC-D4-037](../decisions.md#dec-d4-037--v13-scope-and-roadmap-shift)
-**Plan:** [`plan-v1.3.md`](../plan-v1.3.md) · **Evidence:** [`pilot-data-platform-v1.3.md`](../pilot-data-platform-v1.3.md)
+**Dispositions:** [DEC-D4-037](../decisions.md#dec-d4-037--v13-scope-and-roadmap-shift) · [DEC-D4-043](../decisions.md#dec-d4-043--v14-scope-and-roadmap-position)
+**Plans:** [`plan-v1.3.md`](../plan-v1.3.md) · [`plan-v1.4.md`](../plan-v1.4.md) · **Evidence:** [`pilot-data-platform-v1.3.md`](../pilot-data-platform-v1.3.md)
 
 These documents are strategy and feedback inputs. They do not override the
 specification or the compiler/linter contracts.
@@ -12,8 +12,8 @@ specification or the compiler/linter contracts.
 | Document | Focus | Disposition |
 | :--- | :--- | :--- |
 | [Strategic Horizons](D4_Strategic_Horizons_Agentic_Engineering.md) | Long-term governance/assurance vision, five horizons | Accepted as direction; not a release plan |
-| [v1.3 prospect](V-1.3-prospect.md) | Governed Intent backlog: diff, registry verify, contracts, evidence, EWPs | Renumbered to v1.4; evidence scanning deferred further |
-| [v1.3/v1.4 proposal](D4-v1.3-v1.4-Proposal.md) | Pragmatic EWPs, annotations, contracts, evidence, assurance | Renumbered to v1.4/v1.5; v1.3 becomes diagram readability |
+| [v1.3 prospect](V-1.3-prospect.md) | Governed Intent backlog: diff, registry verify, contracts, evidence, EWPs | Implemented as v1.4 (PLAN-D4-005); evidence scanning deferred to v1.5 |
+| [v1.3/v1.4 proposal](D4-v1.3-v1.4-Proposal.md) | Pragmatic EWPs, annotations, contracts, evidence, assurance | v1.4 implements EWPs, contracts, evidence schema, and diff; annotation scan and assurance move to v1.5 |
 | Data-platform layout feedback (`agent-comms/from-data-platform/034-drawio-layout-unusable-at-scale.md`) | Draw.io layout unusable at real density | **P0 v1.3 input**; layout, views, and diagnostics take priority |
 
 ## Why the roadmap changed
@@ -40,8 +40,8 @@ moves to v1.5.
 
 ## Deferred
 
-- EWPs, semantic diff, contract references, evidence schema: v1.4.
+- EWPs, semantic diff, contract references, evidence schema: **v1.4, in progress**.
 - Annotation-aware evidence scan, contract adapters, `d4 assure`: v1.5.
 - Agent execution governance: v1.6.
 - Runtime/continuous assurance: v1.7/2.0.
-- Layout hints: v1.4 unless auto layout fails v1.3 acceptance.
+- Layout hints: deferred beyond v1.4; the v1.3 pilot did not require them.

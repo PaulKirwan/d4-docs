@@ -20,6 +20,13 @@ python3 -m py_compile \
   tools/d4_views.py \
   tools/d4_layout.py \
   tools/d4_geometry.py \
+  tools/d4.py \
+  tools/d4_governed.py \
+  tools/d4_ewp.py \
+  tools/d4_contracts.py \
+  tools/d4_evidence.py \
+  tools/d4_diff.py \
+  tools/d4_registry_verify.py \
   tools/d4_init.py \
   scripts/check-doc-links.py \
   scripts/check-docs-nav.py \
@@ -37,6 +44,25 @@ python3 scripts/compile-all.py --arch examples/payment/system.arch.yaml --check
 
 echo "==> Compiler determinism"
 python3 scripts/check-determinism.py --arch examples/payment/system.arch.yaml
+
+echo "==> Governed intent examples"
+python3 tools/d4.py contracts validate \
+  --contracts examples/payment/d4.contracts.yaml \
+  --arch examples/payment/system.arch.yaml --json >/dev/null
+python3 tools/d4.py ewp validate \
+  --ewp examples/payment/payment.ewp.yaml \
+  --arch examples/payment/system.arch.yaml \
+  --contracts examples/payment/d4.contracts.yaml --json >/dev/null
+python3 tools/d4.py evidence validate \
+  --evidence examples/payment/payment.evidence.yaml \
+  --arch examples/payment/system.arch.yaml \
+  --ewp examples/payment/payment.ewp.yaml \
+  --contracts examples/payment/d4.contracts.yaml --json >/dev/null
+python3 tools/d4.py diff \
+  --before examples/payment/system.arch.yaml \
+  --after examples/payment/system.arch.yaml >/dev/null
+python3 tools/d4.py registry verify \
+  --registry tests/fixtures/system-map/d4.registry.yaml --json >/dev/null
 
 echo "==> Positive linter example"
 python3 d4_linter.py \

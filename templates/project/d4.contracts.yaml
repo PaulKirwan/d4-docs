@@ -1,0 +1,16 @@
+# D4 contract references (contracts_version 1.0).
+#
+# Replace the example IDs and paths with your own contracts. v1.4 validates
+# identity, existence, ownership, and architecture references only; contract
+# compatibility checks are v1.5.
+contracts_version: "1.0"
+
+contracts:
+  - id: CONTRACT-EXAMPLE-OPENAPI
+    kind: openapi
+    path: docs/planning/contracts/example.openapi.yaml
+    version: "1.0.0"
+    owner: platform-team
+    description: Example contract reference for a new project.
+    applies_to:
+      - SYS-EXAMPLE.CNT-API

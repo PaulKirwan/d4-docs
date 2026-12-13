@@ -16,6 +16,9 @@ template, replace `{{placeholders}}`, and keep the structure.
 | Plan | [`plan-template.md`](plan-template.md) | Turning an approved spec into an execution plan |
 | Tasks | [`tasks-template.md`](tasks-template.md) | Breaking a plan into verifiable units of work |
 | Evidence | [`evidence-template.md`](evidence-template.md) | Recording objective proof that criteria are met |
+| Engineering Work Package | [`ewp-template.yaml`](ewp-template.yaml) | Defining a bounded, traceable unit of engineering work |
+| Contract References | [`contracts-template.yaml`](contracts-template.yaml) | Declaring external interface, event, data, or schema contracts |
+| Evidence Record | [`evidence-record-template.yaml`](evidence-record-template.yaml) | Recording a reproducible validation result with provenance |
 | Decision Log | [`decision-log-template.md`](decision-log-template.md) | Capturing a decision with options and consequences (append-only) |
 | Progress Log | [`progress-log-template.md`](progress-log-template.md) | Session-by-session status while executing a plan |
 | Pull Request | [`pull-request-template.md`](pull-request-template.md) | PR descriptions that satisfy the D4 CI gates |

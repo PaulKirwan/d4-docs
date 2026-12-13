@@ -1,6 +1,6 @@
 # D4 Diagramming Skills and Tooling Reference
 
-**Status:** Definitive — v1.3.0
+**Status:** Definitive — v1.4.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last audited:** 2026-12-05
@@ -135,7 +135,7 @@ Structurizr output is supported by the built-in adapter.
 | Role | Deterministic `.arch.yaml` → Mermaid/Draw.io/PlantUML/Structurizr/Markdown/tickets |
 | Repository | this repository |
 | License | repository license |
-| Pin | repository release tag `v1.3.0` |
+| Pin | repository release tag `v1.4.0` |
 | Runtime | Python 3.11+, PyYAML, jsonschema |
 | Risk | Internal; reviewed with the spec and tests |
 
@@ -173,9 +173,23 @@ Adoption gate:
 - [ ] Tested against the D4 reference example.
 - [ ] Rollback path documented.
 
-## 5. Using the compiler and linter
+## 5. Using the D4 CLI
 
-Once the implementation plan lands:
+The individual tools remain first-class. `tools/d4.py` is a thin umbrella that
+delegates to them:
+
+```bash
+python3 tools/d4.py render --arch system.arch.yaml --target mermaid --level 2 --out docs/architecture/L2.mmd
+python3 tools/d4.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
+python3 tools/d4.py lint --arch system.arch.yaml --config d4.config.yaml
+python3 tools/d4.py diff --before /tmp/base/system.arch.yaml --after system.arch.yaml
+python3 tools/d4.py registry verify --registry d4.registry.yaml
+python3 tools/d4.py ewp validate --ewp docs/planning/payment.ewp.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
+python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch system.arch.yaml
+python3 tools/d4.py evidence validate --evidence docs/planning/payment.evidence.yaml --arch system.arch.yaml --ewp docs/planning/payment.ewp.yaml --contracts d4.contracts.yaml
+```
+
+The direct forms remain available:
 
 ```bash
 # Validate the reference model

@@ -1,0 +1,50 @@
+contracts_version: "1.0"
+
+contracts:
+  - id: CONTRACT-PAYMENTS-OPENAPI
+    kind: openapi
+    path: contracts/payments.openapi.yaml
+    version: "1.2.0"
+    owner: payments-team
+    description: Public payment authorization and capture API.
+    applies_to:
+      - SYS-PAY.CNT-API
+      - REL-API-STRIPE-01
+
+  - id: CONTRACT-PAYMENTS-EVENTS
+    kind: asyncapi
+    path: contracts/payments.asyncapi.yaml
+    version: "1.2.0"
+    owner: payments-team
+    description: Payment lifecycle events published to the event bus.
+    applies_to:
+      - SYS-PAY.CNT-EVENTS
+      - REL-API-EVENTS-01
+
+  - id: CONTRACT-PAYMENT-AUTHORIZED
+    kind: json-schema
+    path: contracts/payment-authorized.schema.json
+    version: "1.0.0"
+    owner: payments-team
+    description: Payload schema for the payments.authorized event.
+    applies_to:
+      - SYS-PAY.CNT-EVENTS
+
+  - id: CONTRACT-PAYMENT-METRICS
+    kind: odcs
+    path: contracts/payment-metrics.odcs.yaml
+    version: "1.0.0"
+    owner: data-platform-team
+    description: Payment metrics data contract.
+    applies_to:
+      - SYS-PAY.CNT-LEDGER
+
+  - id: CONTRACT-STRIPE-API
+    kind: openapi
+    uri: https://example.com/contracts/stripe.openapi.yaml
+    version: "2026-01-01"
+    owner: payments-team
+    description: External PSP contract reference; D4 does not fetch it.
+    applies_to:
+      - EXT-STRIPE
+      - REL-API-STRIPE-01

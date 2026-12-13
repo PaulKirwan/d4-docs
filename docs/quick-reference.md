@@ -62,10 +62,15 @@ Tests: `Test_REL_<SRC>_<TGT>_<NN>_<Behaviour>`.
 ```bash
 python3 scripts/compile-all.py --arch system.arch.yaml
 python3 scripts/compile-all.py --arch system.arch.yaml --views d4.views.yaml
-python3 tools/d4_compile.py render --arch system.arch.yaml --target mermaid --level 2 --out docs/architecture/L2.mmd
-python3 tools/d4_compile.py render --arch system.arch.yaml --target drawio --level 2 --view VIEW-L2-DATAFLOW --views d4.views.yaml --out docs/architecture/L2-dataflow.drawio
-python3 tools/d4_compile.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
-python3 tools/d4_compile.py system-map --registry d4.registry.yaml --target mermaid --out docs/architecture/system-map.mmd
+python3 tools/d4.py render --arch system.arch.yaml --target mermaid --level 2 --out docs/architecture/L2.mmd
+python3 tools/d4.py render --arch system.arch.yaml --target drawio --level 2 --view VIEW-L2-DATAFLOW --views d4.views.yaml --out docs/architecture/L2-dataflow.drawio
+python3 tools/d4.py tickets --arch system.arch.yaml --out docs/planning/tickets.md
+python3 tools/d4.py system-map --registry d4.registry.yaml --target mermaid --out docs/architecture/system-map.mmd
+python3 tools/d4.py diff --before /tmp/base/system.arch.yaml --after system.arch.yaml
+python3 tools/d4.py registry verify --registry d4.registry.yaml
+python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch system.arch.yaml
+python3 tools/d4.py ewp validate --ewp docs/planning/payment.ewp.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
+python3 tools/d4.py evidence validate --evidence docs/planning/payment.evidence.yaml --arch system.arch.yaml --ewp docs/planning/payment.ewp.yaml --contracts d4.contracts.yaml
 python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --views d4.views.yaml
@@ -73,6 +78,20 @@ python3 d4_linter.py --arch system.arch.yaml --views d4.views.yaml
 ```
 
 These commands run from a scaffolded project; `d4_init.py` vendors the tools and schema.
+
+## Governed intent
+
+- **EWP** (`*.ewp.yaml`): bounded work with architecture/contract references,
+  acceptance criteria, evidence requirements, and declarative permissions.
+- **Contracts** (`d4.contracts.yaml`): standard-neutral references to OpenAPI,
+  AsyncAPI, JSON Schema, ODCS, Protobuf, or other contracts.
+- **Evidence** (`*.evidence.yaml`): provenance-carrying validation records.
+- **Diff**: semantic sidecar comparison; exit `0` no change, `1` change, `2`
+  error.
+- **Registry verify**: system identity and cross-system reference integrity.
+
+v1.4 validates these artifacts; source scanning, contract compatibility, and
+`d4 assure` are v1.5. Permission enforcement is v1.6.
 
 ## Readability
 

@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info:
+  title: Payment API
+  version: 1.2.0
+  description: Public payment authorization and capture API.
+paths:
+  /payments:
+    post:
+      summary: Authorize a payment
+      operationId: authorizePayment
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Payment authorized
+        "409":
+          description: Duplicate authorization

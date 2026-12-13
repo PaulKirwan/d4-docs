@@ -1,0 +1,20 @@
+asyncapi: 2.6.0
+info:
+  title: Payment Events
+  version: 1.2.0
+  description: Payment lifecycle events published to the event bus.
+channels:
+  payments.authorized:
+    publish:
+      operationId: publishPaymentAuthorized
+      message:
+        payload:
+          type: object
+          required: [payment_id, amount, currency]
+          properties:
+            payment_id:
+              type: string
+            amount:
+              type: number
+            currency:
+              type: string

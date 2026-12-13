@@ -110,3 +110,35 @@ sidecars remain valid.
 - **Named views are additive.** `d4.views.yaml` is a separate versioned file;
   existing `render_targets` continue to compile. `compile-all.py --views`
   compiles both.
+
+## 8. v1.4 Governed Intent migration
+
+v1.4 adds separate artifacts and validators. The `.arch.yaml` sidecar schema
+remains `1.0`; existing models, diagrams, and tickets do not need migration.
+
+- **New artifacts:** `*.ewp.yaml`, `d4.contracts.yaml`, and `*.evidence.yaml`.
+  They are versioned independently and validated by `d4 ewp`, `d4 contracts`,
+  and `d4 evidence`.
+- **New CLI:** `tools/d4.py` is a thin umbrella over the existing tools. Direct
+  calls to `d4_compile.py`, `d4_linter.py`, and `d4_doctor.py` remain supported.
+- **EWPs:** start with `draft`; move to `approved` only when architecture
+  references, acceptance criteria, and evidence requirements are present.
+  `completed` should have a passing evidence record. Permissions are declarative
+  in v1.4; enforcement is v1.6.
+- **Contracts:** add a `d4.contracts.yaml` with generic references. v1.4 checks
+  existence, identity, ownership, and architecture references; it does not parse
+  contract contents or assess compatibility.
+- **Evidence:** add `*.evidence.yaml` records with subject, command, result,
+  provenance, and artifacts. Local artifact hashes are verified; external URIs
+  are accepted without fetching.
+- **Diff:** `d4 diff --before <sidecar> --after <sidecar>` exits `0` for no
+  change, `1` for a change, and `2` for an error. Comments and formatting are
+  invisible.
+- **Registry verify:** `d4 registry verify --registry d4.registry.yaml` checks
+  system identity, global node identity, and cross-system references.
+- **Upgrade:** run `tools/d4_init.py --update <target>` to vendor the new tools
+  and schemas, then add the artifacts. The project starter includes example
+  `d4.contracts.yaml`, EWP, and evidence files.
+- **Deferred:** annotation-aware source scanning, contract adapters and
+  compatibility checks, `d4 assure`, and IaC linkage are v1.5. Agent execution
+  boundaries and permission enforcement are v1.6.

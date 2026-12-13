@@ -6,6 +6,50 @@
 
 ---
 
+## 2026-12-13 — v1.4 Governed Intent implementation (agent)
+
+**Status after session:** implementation complete; release pending
+
+### Completed
+
+- [x] `tools/d4_governed.py`: shared YAML/schema/architecture loading and
+      `D4-G*` diagnostics.
+- [x] `tools/d4.py`: umbrella CLI for render, tickets, system-map, lint, diff,
+      registry verify, EWP, contracts, and evidence.
+- [x] `schema/d4-ewp.schema.json` + `tools/d4_ewp.py`: lifecycle, architecture
+      and contract references, acceptance criteria, evidence requirements, and
+      declarative permissions.
+- [x] `schema/d4-contracts.schema.json` + `tools/d4_contracts.py`: generic
+      OpenAPI/AsyncAPI/JSON Schema/ODCS/Protobuf/other references.
+- [x] `schema/d4-evidence.schema.json` + `tools/d4_evidence.py`: provenance,
+      subjects, artifacts, and local SHA-256 checks.
+- [x] `tools/d4_diff.py`: deterministic semantic diff with exit codes `0/1/2`.
+- [x] `tools/d4_registry_verify.py`: system identity, global node identity, and
+      cross-system references.
+- [x] Payment example EWP, contract index, contract files, evidence record, and
+      proof artifact.
+- [x] Docs: `ewp.md`, `contracts.md`, `evidence.md`, `diff.md`,
+      `registry-verify.md`; spec §9.4; tooling, quick reference, skill, and
+      migration updates.
+- [x] Templates and project-starter examples.
+- [x] Data-platform EWP pilot evidence.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `265 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 98 files; broken links: 0`.
+- Data-platform isolated worktree: EWP, contracts, and evidence validate with
+  zero errors; semantic diff and registry verify tests cover the negative paths.
+
+### Next Session
+
+1. Tag `v1.4.0`, publish the release, and confirm CI.
+2. Send the EWP/contract/evidence shapes to the data-platform agent.
+3. Begin v1.5 Verified Implementation planning.
+
+---
+
 ## 2026-12-13 — v1.3.0 release (agent)
 
 **Status after session:** v1.3.0 released; data-platform confirmation pending

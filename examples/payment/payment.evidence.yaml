@@ -1,0 +1,44 @@
+evidence_version: "1.0"
+
+records:
+  - id: EVD-PAY-API-01
+    type: test
+    status: pass
+    subject:
+      architecture:
+        - SYS-PAY.CNT-API
+        - REL-API-LEDGER-01
+      ewp:
+        - EWP-PAY-API-01
+      contracts:
+        - CONTRACT-PAYMENTS-OPENAPI
+    command: python3 -m pytest examples/payment/tests -q
+    result: 12 passed in 0.42s
+    provenance:
+      tool: pytest
+      tool_version: "8.3.0"
+      generated_at: "2026-12-13T13:00:00Z"
+      sidecar_sha256: 280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112
+      environment:
+        python: "3.12"
+    artifacts:
+      - path: artifacts/pytest-summary.txt
+        sha256: fc30d26ada60bec61e79b63f1c59762130172be6e3b6f57fcf5a73cfbb9a2cce
+        description: Pytest summary
+    notes: Recorded from the payment reference fixture.
+
+  - id: EVD-PAY-CONTRACT-01
+    type: contract
+    status: pass
+    subject:
+      architecture:
+        - SYS-PAY.CNT-API
+      contracts:
+        - CONTRACT-PAYMENTS-OPENAPI
+    command: python3 tools/d4.py contracts validate --contracts examples/payment/d4.contracts.yaml --arch examples/payment/system.arch.yaml
+    result: 5 contracts, 0 errors
+    provenance:
+      tool: d4
+      tool_version: "1.4.0"
+      generated_at: "2026-12-13T13:05:00Z"
+    notes: Contract reference validation only; compatibility checks are v1.5.

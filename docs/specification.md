@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.3.0
+**Status:** Definitive — v1.4.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.3.0` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.4.0` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1001,10 +1001,60 @@ is **not approved**: no declared license, duplicate `mermaid-diagrams` name, bro
 installer pattern. Any external skill MUST be pinned, vendored, license-checked,
 and audited before use. Re-audit on update and record the new pin/date together.
 
+### 9.4 Governed intent artifacts
+
+D4 v1.4 adds three separately versioned artifacts. They reference stable D4
+identities but do not extend the `.arch.yaml` sidecar; the sidecar schema
+remains `1.0`.
+
+| Artifact | File | Version key | Contract |
+| :--- | :--- | :--- | :--- |
+| Engineering Work Package | `*.ewp.yaml` | `ewp_version: "1.0"` | [`ewp.md`](ewp.md) |
+| Contract references | `d4.contracts.yaml` | `contracts_version: "1.0"` | [`contracts.md`](contracts.md) |
+| Evidence records | `*.evidence.yaml` | `evidence_version: "1.0"` | [`evidence.md`](evidence.md) |
+
+**Engineering Work Packages** express a bounded change: intent, architecture
+references, constraints, contract references, tasks, acceptance criteria,
+evidence requirements, and declarative permissions. Lifecycle states are
+`draft`, `approved`, `in-progress`, `completed`, and `rejected`. Approved or
+later packages require architecture references, acceptance criteria, and
+evidence requirements. Permissions are declarative in v1.4; enforcement is
+v1.6.
+
+**Contract references** are a standard-neutral index. A reference declares an
+ID, kind (`openapi`, `asyncapi`, `json-schema`, `odcs`, `protobuf`, `other`), a
+local path or external URI, a version, an owner, and optional `applies_to`
+architecture IDs. v1.4 validates existence, identity, ownership, and references;
+it does not parse contract contents or assess compatibility.
+
+**Evidence records** capture a validation result: subject, command, result,
+provenance (`tool`, `tool_version`, `generated_at`, optional hashes), and
+artifacts. v1.4 validates records and local artifact hashes; it does not scan
+source or generate evidence.
+
+The governed-intent validators use the `D4-G*` diagnostic namespace:
+
+| Range | Validator |
+| :--- | :--- |
+| `D4-G000` | Shared YAML, schema, or architecture-sidecar load error |
+| `D4-G001`–`D4-G009` | EWP |
+| `D4-G010`–`D4-G019` | Contract references |
+| `D4-G020`–`D4-G029` | Evidence |
+| `D4-G030`–`D4-G039` | Semantic diff |
+| `D4-G040`–`D4-G049` | Registry verification |
+
+`d4 diff` and `d4 registry verify` are deterministic tools, not artifacts. Diff
+exit codes are `0` (no change), `1` (change), and `2` (error). Registry verify
+exit codes are `0` (pass), `1` (findings), and `2` (load error).
+
+v1.4 deliberately does not scan source code, parse contracts, or enforce agent
+permissions. Those are v1.5 and v1.6.
+
 ## 10. Changelog
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-13 | 1.4.0 | Governed Intent: Engineering Work Packages, standard-neutral contract references, evidence records with provenance, semantic sidecar diff, registry verification, and the umbrella `d4` CLI. No sidecar schema change; source scanning, contract adapters, `d4 assure`, and permission enforcement move to v1.5/v1.6 (DEC-D4-043–049). |
 | 2026-12-13 | 1.3.0 | Readable diagrams at scale: deterministic layered Draw.io layout, orthogonal waypoints and exact ports, wrapped edge labels, named `d4.views.yaml` views, `D4-L057`–`L059` readability diagnostics, and theme layout tokens. No schema change; Governed Intent moves to v1.4 (DEC-D4-037–041). |
 | 2026-12-12 | 1.2.0 | System-scoped EXT/PER identity, qualified annotations and root mapping, registry-level Mermaid system map, cross-system boundary audit, and a 20-system scale test. Interop remains export-only; import/contracts deferred to v1.3 (DEC-D4-036). |
 | 2026-12-12 | 1.1.0 | Adoption release: configurable roots and documentation root, theme model with provenance, Zensical publishing guide/nav validation, doctor preflight, registry validation for cross-system targets, and Draw.io structural checks. Cross-system visualization and interop are deferred to v1.2 (DEC-D4-032). |

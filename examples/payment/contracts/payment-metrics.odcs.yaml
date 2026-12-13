@@ -1,0 +1,20 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: payment-metrics
+name: Payment Metrics
+version: 1.0.0
+status: active
+domain: payments
+description: Payment authorization and settlement metrics.
+schema:
+  - name: payment_metrics
+    properties:
+      - name: payment_id
+        logicalType: string
+        required: true
+      - name: authorized_amount
+        logicalType: number
+        required: true
+      - name: currency
+        logicalType: string
+        required: true
