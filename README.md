@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release:** [v1.4.4](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.4)
+**Current release:** [v1.5.0](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.5.0)
 
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
@@ -146,6 +146,9 @@ determinism, the full gate, and Structurizr CLI validation.
 - [v1.4 plan](docs/internal/plan-v1.4.md)
 - [v1.4 tasks](docs/internal/tasks-v1.4.md)
 - [v1.4.4 SVG/boundary evidence](docs/internal/pilot-data-platform-v1.4.4.md)
+- [v1.5 plan](docs/internal/plan-v1.5.md)
+- [v1.5 tasks](docs/internal/tasks-v1.5.md)
+- [v1.5 pilot evidence](docs/internal/pilot-data-platform-v1.5.md)
 - [v1.4 pilot evidence](docs/internal/pilot-data-platform-v1.4.md)
 - [Review inputs (2026-12-13)](docs/internal/2026-12-13/README.md)
 - [Tasks](docs/internal/tasks-v1.md)

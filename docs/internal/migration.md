@@ -142,3 +142,31 @@ remains `1.0`; existing models, diagrams, and tickets do not need migration.
 - **Deferred:** annotation-aware source scanning, contract adapters and
   compatibility checks, `d4 assure`, and IaC linkage are v1.5. Agent execution
   boundaries and permission enforcement are v1.6.
+
+## 9. v1.5 Verified Implementation migration
+
+v1.5 adds verification tools and one new optional artifact. The `.arch.yaml`
+sidecar schema remains `1.0`; v1.4 EWPs, contracts, and evidence remain valid.
+
+- **New commands:** `d4 evidence scan` (also `d4 scan`), `d4 assure`,
+  `d4 evidence index`, `d4 contracts validate --check-content`,
+  `d4 contracts compat`, and `d4 exceptions validate`.
+- **Scan:** reads `@arch-id`/`@arch-rel`, Terraform `ArchID`/`arch_id`,
+  Kubernetes `d4.io/arch-id`, Compose `d4.arch-id`, and `Test_REL_*` names. It
+  is read-only and reports missing/ghost IDs, `code_refs` gaps, and IaC
+  linkage. Add annotations or tags to fix findings, not model edits.
+- **Assurance:** `d4 assure` runs the requested sections and emits one JSON
+  report with provenance. Use `--strict` to fail on warnings and `--out` to
+  publish the report as a CI artifact.
+- **Contract content:** `--check-content` parses local JSON Schema, OpenAPI,
+  AsyncAPI, and ODCS files. `d4 contracts compat` reports basic structural
+  breaking changes; it is not a full semantic contract linter.
+- **Exceptions:** add a separate `*.exceptions.yaml` with owner, reason,
+  approver, and expiry. Expired exceptions do not suppress findings.
+- **Evidence index:** `d4 evidence index` summarizes records by status/type and
+  subject counts.
+- **Upgrade:** run `tools/d4_init.py --update <target>` to vendor the new tools
+  and exceptions schema, then add the scan/assure steps to CI. Keep
+  `d4_linter.py` in the pipeline; the scan complements it.
+- **Deferred:** full AST analysis, runtime drift, SBOM/graph analysis, and agent
+  execution enforcement.

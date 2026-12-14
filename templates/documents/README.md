@@ -19,6 +19,7 @@ template, replace `{{placeholders}}`, and keep the structure.
 | Engineering Work Package | [`ewp-template.yaml`](ewp-template.yaml) | Defining a bounded, traceable unit of engineering work |
 | Contract References | [`contracts-template.yaml`](contracts-template.yaml) | Declaring external interface, event, data, or schema contracts |
 | Evidence Record | [`evidence-record-template.yaml`](evidence-record-template.yaml) | Recording a reproducible validation result with provenance |
+| Exceptions | [`exceptions-template.yaml`](exceptions-template.yaml) | Recording a time-bounded accepted deviation |
 | Decision Log | [`decision-log-template.md`](decision-log-template.md) | Capturing a decision with options and consequences (append-only) |
 | Progress Log | [`progress-log-template.md`](progress-log-template.md) | Session-by-session status while executing a plan |
 | Pull Request | [`pull-request-template.md`](pull-request-template.md) | PR descriptions that satisfy the D4 CI gates |

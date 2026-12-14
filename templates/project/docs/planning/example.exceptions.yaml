@@ -1,0 +1,12 @@
+# Example exception. Replace SYS-EXAMPLE and the finding before use.
+exceptions_version: "1.0"
+
+exceptions:
+  - id: EXC-EXAMPLE-01
+    finding: D4-G054
+    subject: SYS-EXAMPLE.CNT-API
+    owner: platform-team
+    reason: The example container is linked through its parent module tag.
+    created: 2026-12-14
+    expires: 2027-01-14
+    approved_by: architecture

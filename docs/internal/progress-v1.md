@@ -6,6 +6,43 @@
 
 ---
 
+## 2026-12-14 — v1.5 Verified Implementation (agent)
+
+**Status after session:** implementation and pilot complete; v1.5.0 release pending
+
+### Completed
+
+- [x] `tools/d4_scan.py`: annotation-aware declared-vs-annotated scan,
+      missing/ghost/code-ref findings, and Terraform/Kubernetes/Compose linkage.
+- [x] `tools/d4_contract_adapters.py`: JSON Schema, OpenAPI, AsyncAPI, and ODCS
+      parsing plus basic structural compatibility.
+- [x] `d4 contracts validate --check-content` and `d4 contracts compat`.
+- [x] `tools/d4_assure.py`: one report across scan, contracts, EWP, evidence,
+      diff, and registry, with provenance and stable sections.
+- [x] `d4 evidence index` and `d4 exceptions validate`.
+- [x] Expiring `*.exceptions.yaml` with `d4 assure --exceptions`.
+- [x] Guides: `scan.md`, `assure.md`, `contract-compatibility.md`; spec §9.5,
+      quick reference, skill, migration notes, templates, and starter examples.
+- [x] Tests: scan, contract content/compatibility, assurance, exceptions, and
+      IaC linkage.
+- [x] Data-platform pilot: 0 missing/ghost annotations; 52 IaC-linked, 35
+      unlinked warnings; assurance pass.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `297 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 107 files; broken links: 0`.
+- Data-platform pilot: `docs/internal/pilot-data-platform-v1.5.md`.
+
+### Next Session
+
+1. Tag `v1.5.0`, publish the release, and confirm CI.
+2. Ask the data-platform agent to run the scan/assure workflow.
+3. Plan v1.5.1 edge-aware label placement and v1.6 agent execution.
+
+---
+
 ## 2026-12-13 — SVG export and boundary-title guidance (agent)
 
 **Status after session:** v1.4.4 boundary style confirmed; SVG flags documented

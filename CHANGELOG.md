@@ -4,6 +4,45 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] — 2026-12-14
+
+**Status:** released. Tag `v1.5.0`.
+
+The v1.5 release closes the loop between declared architecture and the
+implementation trail. It adds an annotation-aware evidence scan, basic IaC
+linkage, contract content and compatibility checks, a unified `d4 assure`
+report with provenance, an evidence index, and time-bounded exceptions.
+
+### Added
+
+- `d4 evidence scan` / `d4 scan`: declared-vs-annotated coverage, missing/ghost
+  IDs, `code_refs` checks, and Terraform/Kubernetes/Compose linkage.
+- `d4 assure`: one report across scan, contracts, EWP, evidence, diff, and
+  registry sections, with `assurance_version: "1.0"` and provenance.
+- Contract content adapters for JSON Schema, OpenAPI, AsyncAPI, and ODCS.
+- `d4 contracts validate --check-content` and `d4 contracts compat`.
+- `d4 evidence index`.
+- `schema/d4-exceptions.schema.json`, `d4 exceptions validate`, and
+  `d4 assure --exceptions` with expiry enforcement.
+- Guides: `docs/scan.md`, `docs/assure.md`, and
+  `docs/contract-compatibility.md`.
+- Scan, assurance, contract-content, IaC-linkage, and exception tests.
+
+### Changed
+
+- The specification defines scan, assurance, exceptions, and contract
+  compatibility in §9.5.
+- The default manifest and full gate include the new tools and schemas.
+- The project starter includes an exceptions example.
+
+### Deferred
+
+- Full AST/source architecture recovery.
+- Runtime evidence, drift detection, and continuous assurance.
+- SBOM, vulnerability, licence, and graph analysis.
+- Agent capability profiles, execution boundaries, and permission enforcement.
+- Edge-aware label placement: v1.5.1.
+
 ## [1.4.4] — 2026-12-13
 
 **Status:** released. Tag `v1.4.4`.

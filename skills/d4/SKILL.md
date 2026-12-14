@@ -183,7 +183,36 @@ Test_REL_<SRC>_<TGT>_<NN>_<Behaviour>
 
 Only `active` entities require annotations.
 
-### 7. Run the linter
+### 7. Verify the implementation trail
+
+Scan the annotation and IaC trail before the linter:
+
+```bash
+python3 tools/d4.py evidence scan \
+  --arch system.arch.yaml --src src --tests tests --iac iac --json
+```
+
+- `missing` means an active declared element has no `@arch-id`/`ArchID`/
+  Kubernetes/Compose tag.
+- `ghost` means an annotation points at an undeclared ID.
+- `code_refs.missing` means a declared source path does not exist.
+- `iac.unlinked` means an active container/component has no supported IaC tag.
+
+For a single assurance report across scan, contracts, EWP, evidence, diff, and
+registry checks:
+
+```bash
+python3 tools/d4.py assure \
+  --arch system.arch.yaml --src src --tests tests --iac iac \
+  --contracts d4.contracts.yaml \
+  --ewp docs/planning/payment.ewp.yaml \
+  --evidence docs/planning/payment.evidence.yaml --json
+```
+
+Use `d4 exceptions validate` for time-bounded accepted deviations. The scan is
+read-only; fix findings by adding annotations/tags, not by editing the model.
+
+### 8. Run the linter
 
 ```bash
 python3 d4_linter.py \
@@ -202,7 +231,7 @@ Fix diagnostics before declaring the work done:
 - `D4-E005`/`L006` — level/focus mismatch.
 - `D4-L030` — cross-boundary change needs security review.
 
-### 8. Record the documentation
+### 9. Record the documentation
 
 For non-trivial work, update:
 

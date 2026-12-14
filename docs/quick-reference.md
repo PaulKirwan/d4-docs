@@ -72,6 +72,11 @@ python3 tools/d4.py contracts validate --contracts d4.contracts.yaml --arch syst
 python3 tools/d4.py ewp validate --ewp docs/planning/payment.ewp.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
 python3 tools/d4.py evidence validate --evidence docs/planning/payment.evidence.yaml --arch system.arch.yaml --ewp docs/planning/payment.ewp.yaml --contracts d4.contracts.yaml
 python3 tools/d4.py evidence record --evidence docs/planning/payment.evidence.yaml --id EVD-PAY-API-01 --type test --status pass --result "12 passed" --tool pytest --tool-version 8.3.0 --arch system.arch.yaml --subject-arch SYS-PAY.CNT-API --artifact artifacts/pytest-summary.txt --append
+python3 tools/d4.py evidence index --evidence docs/planning/payment.evidence.yaml
+python3 tools/d4.py evidence scan --arch system.arch.yaml --src src --tests tests --iac iac
+python3 tools/d4.py contracts compat --before old/openapi.yaml --after new/openapi.yaml --kind openapi
+python3 tools/d4.py exceptions validate --exceptions docs/planning/exceptions.yaml
+python3 tools/d4.py assure --arch system.arch.yaml --src src --tests tests --iac iac --contracts d4.contracts.yaml --ewp docs/planning/payment.ewp.yaml --evidence docs/planning/payment.evidence.yaml
 python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --views d4.views.yaml
@@ -91,8 +96,19 @@ These commands run from a scaffolded project; `d4_init.py` vendors the tools and
   error.
 - **Registry verify**: system identity and cross-system reference integrity.
 
-v1.4 validates these artifacts; source scanning, contract compatibility, and
-`d4 assure` are v1.5. Permission enforcement is v1.6.
+v1.4 validates these artifacts. v1.5 adds annotation-aware scan, basic contract
+content/compatibility, evidence index, exceptions, and `d4 assure`. Permission
+enforcement is v1.6.
+
+## Verification
+
+- `d4 evidence scan` compares declared architecture with `@arch-id`/`@arch-rel`,
+  Terraform/Kubernetes/Compose tags, and test names.
+- `d4 assure` produces one report across scan, contracts, EWP, evidence, diff,
+  and registry checks.
+- `D4-G050`–`D4-G055` scan findings; `D4-G070`–`D4-G077` contract content;
+  `D4-G080`/`D4-G081` exceptions.
+- Scan and assurance are read-only; they never modify the sidecar or source.
 
 ## Readability
 

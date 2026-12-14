@@ -1,0 +1,18 @@
+exceptions_version: "1.0"
+exceptions:
+  - id: EXC-PAY-01
+    finding: D4-G052
+    subject: SYS-PAY.CNT-API.CMP-ROUTER
+    owner: payments-team
+    reason: The reference fixture's router source path is illustrative.
+    created: 2026-12-14
+    expires: 2027-01-14
+    approved_by: architecture
+  - id: EXC-PAY-02
+    finding: D4-G054
+    subject: SYS-PAY.CNT-API.CMP-ROUTER
+    owner: payments-team
+    reason: The router shares the API container's Terraform tag.
+    created: 2026-12-14
+    expires: 2027-01-14
+    approved_by: architecture

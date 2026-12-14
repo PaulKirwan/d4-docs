@@ -27,6 +27,10 @@ python3 -m py_compile \
   tools/d4_evidence.py \
   tools/d4_diff.py \
   tools/d4_registry_verify.py \
+  tools/d4_scan.py \
+  tools/d4_assure.py \
+  tools/d4_contract_adapters.py \
+  tools/d4_exceptions.py \
   tools/d4_init.py \
   scripts/check-doc-links.py \
   scripts/check-docs-nav.py \
@@ -63,6 +67,24 @@ python3 tools/d4.py diff \
   --after examples/payment/system.arch.yaml >/dev/null
 python3 tools/d4.py registry verify \
   --registry tests/fixtures/system-map/d4.registry.yaml --json >/dev/null
+python3 tools/d4.py contracts validate \
+  --contracts examples/payment/d4.contracts.yaml \
+  --arch examples/payment/system.arch.yaml --check-content --json >/dev/null
+python3 tools/d4.py evidence scan \
+  --arch examples/payment/system.arch.yaml \
+  --src examples/payment/src --tests examples/payment/tests \
+  --iac examples/payment/iac --json >/dev/null
+python3 tools/d4.py assure \
+  --arch examples/payment/system.arch.yaml \
+  --src examples/payment/src --tests examples/payment/tests \
+  --iac examples/payment/iac \
+  --contracts examples/payment/d4.contracts.yaml \
+  --ewp examples/payment/payment.ewp.yaml \
+  --evidence examples/payment/payment.evidence.yaml --json >/dev/null
+python3 tools/d4.py evidence index \
+  --evidence examples/payment/payment.evidence.yaml --json >/dev/null
+python3 tools/d4.py exceptions validate \
+  --exceptions tests/fixtures/exceptions/payment.exceptions.yaml --json >/dev/null
 
 echo "==> Positive linter example"
 python3 d4_linter.py \

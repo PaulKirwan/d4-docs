@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.4.4
+**Status:** Definitive — v1.5.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.4.4` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.5.0` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1050,13 +1050,59 @@ The governed-intent validators use the `D4-G*` diagnostic namespace:
 exit codes are `0` (no change), `1` (change), and `2` (error). Registry verify
 exit codes are `0` (pass), `1` (findings), and `2` (load error).
 
-v1.4 deliberately does not scan source code, parse contracts, or enforce agent
-permissions. Those are v1.5 and v1.6.
+v1.4 deliberately did not scan source code, parse contracts, or enforce agent
+permissions. v1.5 adds the scan, contract content/compatibility, and assurance
+layers; permission enforcement remains v1.6.
+
+### 9.5 Verification and assurance (v1.5)
+
+**Annotation-aware scan.** `d4 evidence scan` (also `d4 scan`) discovers
+architectural IDs in source, tests, and selected IaC. It compares declared
+active containers/components/relationships with annotated IDs, reports missing
+and ghost IDs, checks `code_refs` existence, and reports basic IaC linkage.
+Discovery patterns are documented in [`scan.md`](scan.md). The scan is
+read-only and never modifies the sidecar or source.
+
+**IaC linkage.** The scan recognizes Terraform `ArchID`/`arch_id` tags,
+Kubernetes `d4.io/arch-id` labels/annotations, and Compose `d4.arch-id` labels.
+Unlinked active elements are warnings by default and errors with
+`--strict-iac`.
+
+**Contract content and compatibility.** `d4 contracts validate
+--check-content` parses local JSON Schema, OpenAPI, AsyncAPI, and ODCS
+documents. `d4 contracts compat` reports basic structural breaking changes
+(removed paths/channels/properties, new required properties, type changes, and
+enum narrowing). External `$ref` resolution and full semantic equivalence are
+out of scope. See [`contract-compatibility.md`](contract-compatibility.md).
+
+**Unified assurance.** `d4 assure` runs the requested scan, contract, EWP,
+evidence, diff, and registry sections and emits one report with
+`assurance_version: "1.0"`, `status`, `generated_at`, `sections`, `summary`, and
+`provenance`. Exit codes are `0` pass, `1` findings, `2` usage/load error. The
+report is deterministic apart from `generated_at` and external command outputs.
+See [`assure.md`](assure.md).
+
+**Exceptions.** A separate `*.exceptions.yaml` records time-bounded accepted
+deviations with an owner, reason, approver, and expiry. `d4 assure
+--exceptions` moves matching findings to an `exceptions` section. Expired
+exceptions do not suppress findings and are reported as errors. Exceptions
+never modify the model or evidence records.
+
+| Range | Validator |
+| :--- | :--- |
+| `D4-G050`–`D4-G059` | Annotation scan |
+| `D4-G060`–`D4-G069` | Assurance orchestration |
+| `D4-G070`–`D4-G079` | Contract content/compatibility |
+| `D4-G080`–`D4-G089` | Exceptions |
+
+v1.5 still does not perform full AST analysis, runtime drift detection, SBOM or
+graph analysis, or agent execution enforcement.
 
 ## 10. Changelog
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-14 | 1.5.0 | Verified Implementation: annotation-aware evidence scan, declared-vs-annotated coverage, basic IaC linkage, contract content adapters and structural compatibility, unified `d4 assure` report, evidence index, and expiring exceptions. No sidecar schema change; runtime/agent execution remains later work. |
 | 2026-12-13 | 1.4.4 | Boundary-label patch: Draw.io boundary cells set `verticalAlign=top`, so the system/container title no longer sits across the first row of child nodes and edges. No model or schema change. |
 | 2026-12-13 | 1.4.3 | Renderer-mapping patch: mxGraph edge-label `x` uses `[-1,1]`; the compiler writes `2*ratio-1`, the linter decodes `(x+1)/2`, and `D4-L061` now matches the Draw.io renderer. No model or schema change. |
 | 2026-12-13 | 1.4.2 | Adoption patch: `permissions.enforcement: declarative`, `d4 evidence record` with hashes and relative paths, documented script-verifier and data-product `other` examples. No breaking schema change. |

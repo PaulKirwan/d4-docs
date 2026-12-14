@@ -2090,3 +2090,188 @@ governed-intent validators need stable codes without colliding with either.
 - Positive: namespaces remain unambiguous.
 - Negative: another prefix to learn.
 - Follow-ups: T-1.1; docs.
+
+---
+
+## DEC-D4-050 — v1.5 scope and roadmap position
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-006
+
+### Context
+
+v1.4 delivered Governed Intent: EWPs, contract references, evidence records,
+diff, and registry verification. The next step is independent verification of
+the implementation trail, not agent execution.
+
+### Decision
+
+- **v1.5 — Verified Implementation:** annotation-aware evidence scan,
+  declared-vs-annotated reporting, basic IaC linkage, contract content adapters
+  and structural compatibility, `d4 assure`, and evidence index/exceptions.
+- **v1.6 — Governed Agent Execution.**
+- **v1.7/v2.0 — Continuous Assurance.**
+
+v1.5 does not attempt full AST analysis, runtime drift, SBOM, or agent runtime
+enforcement.
+
+### Consequences
+
+- Positive: CI can compare declared architecture with the annotation/IaC trail.
+- Negative: coverage is only as good as the annotations; deep discovery remains
+  later work.
+- Follow-ups: PLAN-D4-006; T-1.1–T-6.4.
+
+---
+
+## DEC-D4-051 — Annotation scan reuses linter discovery
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-006 T-1.1–T-1.4
+
+### Context
+
+The linter already discovers `@arch-id`, `@arch-rel`, `ArchID` tags, and test
+names. A second scanner would drift from the linter and produce different
+findings for the same repository.
+
+### Decision
+
+- `tools/d4_scan.py` reuses the linter's discovery functions and regexes.
+- The scan is read-only: it never edits the sidecar, source, or IaC.
+- Missing/ghost findings are reported with the same ID semantics as the linter.
+- The scan adds code-ref and IaC-linkage reporting, which the linter does not
+  own.
+
+### Consequences
+
+- Positive: one discovery model; consistent findings.
+- Negative: the scan depends on the linter module; refactors must keep both in
+  sync.
+- Follow-ups: T-1.1–T-1.4; shared tests.
+
+---
+
+## DEC-D4-052 — Contract compatibility is structural and basic
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-006 T-3.1–T-3.4
+
+### Context
+
+Full semantic compatibility for OpenAPI, AsyncAPI, JSON Schema, and ODCS is a
+specialist problem. D4 should catch obvious breaking changes without pretending
+to be a complete contract linter.
+
+### Decision
+
+- Add standard-specific adapters that parse the supported documents.
+- `d4 contracts compat` reports structural breaking changes:
+  removed paths/channels/properties, new required properties, type changes, and
+  enum narrowing.
+- Adapters do not resolve external `$ref` graphs or validate every standard
+  keyword.
+- `other` contracts remain reference-only.
+- Findings are labelled as basic compatibility, not full semantic equivalence.
+
+### Consequences
+
+- Positive: useful CI gate without reimplementing contract standards.
+- Negative: some breaking changes will be missed; specialist tools remain in
+  the pipeline.
+- Follow-ups: T-3.1–T-3.4; document limitations.
+
+---
+
+## DEC-D4-053 — `d4 assure` is an orchestrator with a stable report
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-006 T-4.1–T-4.4
+
+### Context
+
+Teams run scan, contracts, EWP, evidence, diff, and registry checks separately.
+A single report with provenance is needed for CI and review, but duplicating
+validator logic would create drift.
+
+### Decision
+
+- `tools/d4_assure.py` calls the shared loaders/validators and collects their
+  findings.
+- The report uses `assurance_version: "1.0"` with `status`, `generated_at`,
+  `tool`, `tool_version`, `sections`, `summary`, and `provenance`.
+- Exit codes: `0` pass, `1` findings, `2` usage/load error.
+- The report is deterministic; only `generated_at` and external command outputs
+  vary.
+- `d4 assure` remains a thin orchestrator; individual tools stay first-class.
+
+### Consequences
+
+- Positive: one CI gate and one report.
+- Negative: the report schema must evolve carefully.
+- Follow-ups: T-4.1–T-4.4; docs.
+
+---
+
+## DEC-D4-054 — Exceptions are a separate, expiring artifact
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-006 T-5.1–T-5.3
+
+### Context
+
+Some findings are accepted deviations. Silently suppressing them loses the
+audit trail; embedding exceptions in the sidecar expands the frozen schema.
+
+### Decision
+
+- Add a separate `*.exceptions.yaml` with ID, finding code, subject, owner,
+  reason, created, expires, and approver.
+- `d4 assure --exceptions` moves matching findings to an `exceptions` section.
+- Expired exceptions do not suppress findings and are reported as errors.
+- Exceptions never modify the architecture model or evidence records.
+
+### Consequences
+
+- Positive: explicit, time-bounded deviations with an audit trail.
+- Negative: another artifact to maintain.
+- Follow-ups: T-5.1–T-5.3; docs.
+
+---
+
+## DEC-D4-055 — Edge-aware label placement is v1.5.1
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** data-platform feedback 040; PLAN-D4-006
+
+### Context
+
+The data-platform requested label placement that avoids other edges' segments,
+so removing portal navigation from a dense L2 view does not create a label
+collision. This is a layout refinement, not part of the Verified Implementation
+theme.
+
+### Decision
+
+- Keep the current node/label obstacle model in v1.5.0.
+- Implement edge-segment obstacles in a v1.5.1 patch if the data-platform needs
+  it for the L2-control split.
+- `D4-L061` remains the gate in the meantime.
+
+### Consequences
+
+- Positive: v1.5 stays focused on assurance.
+- Negative: dense-view label placement remains limited until v1.5.1.
+- Follow-ups: v1.5.1; data-platform L2-control split.
