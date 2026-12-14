@@ -66,6 +66,7 @@ Implementation history is kept separately and is not required to use D4:
 - [v1.5 plan](internal/plan-v1.5.md)
 - [v1.5 tasks](internal/tasks-v1.5.md)
 - [v1.5 pilot evidence](internal/pilot-data-platform-v1.5.md)
+- [v1.5.1 edge-aware label evidence](internal/pilot-data-platform-v1.5.1.md)
 - [v1.4 pilot evidence](internal/pilot-data-platform-v1.4.md)
 - [Review inputs (2026-12-13)](internal/2026-12-13/README.md)
 - [Tasks](internal/tasks-v1.md)
@@ -95,5 +96,5 @@ are implemented, including configurable roots, themes, Zensical publishing, the
 doctor preflight, registry validation, layered Draw.io layout, named views,
 readability diagnostics, EWPs, contract references, evidence records, semantic
 diff, and registry verification.
-**v1.5.0 released 2026-12-14**. See the [changelog](../CHANGELOG.md) and the
+**v1.5.1 released 2026-12-14**. See the [changelog](../CHANGELOG.md) and the
 [conformance audit](internal/audit-v1.md).

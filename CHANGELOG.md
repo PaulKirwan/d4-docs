@@ -4,6 +4,29 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] — 2026-12-14
+
+**Status:** released. Tag `v1.5.1`.
+
+The v1.5.1 patch makes Draw.io edge-label placement edge-aware. Labels now
+avoid other edges' segments as well as nodes and previously placed labels,
+which lets dense views drop navigation edges without introducing a label
+collision.
+
+### Fixed
+
+- Edge-label placement treats other edges' segments as obstacles (6 px margin).
+- A two-pass search prefers edge-free positions, then falls back to
+  node/label-clear positions, so edge-line avoidance never regresses label
+  overlap clearance.
+- The data-platform L2-control view without the ten portal navigation edges is
+  now clean (no `D4-L061`, no crossing warning).
+- Draw.io and theme goldens were regenerated.
+
+### Added
+
+- Regression test for label placement around another edge's segment.
+
 ## [1.5.0] — 2026-12-14
 
 **Status:** released. Tag `v1.5.0`.

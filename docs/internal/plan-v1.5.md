@@ -1,7 +1,7 @@
 # Plan: D4 v1.5 — Verified Implementation
 
 **Plan ID:** PLAN-D4-006
-**Status:** released — v1.5.0 published
+**Status:** v1.5.0 released; v1.5.1 edge-aware label placement in progress
 **Author:** Architecture
 **Date:** 2026-12-14
 **Parent:** [`plan-v1.4.md`](plan-v1.4.md) · [v1.4.4 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.4)

@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-006 (v1.5)
 
-**Status:** released — v1.5.0 published
+**Status:** v1.5.0 released; v1.5.1 edge-aware label patch in progress
 **Last updated:** 2026-12-14
 **Plan:** [`plan-v1.5.md`](plan-v1.5.md)
 **Decisions:** DEC-D4-050–055
@@ -266,6 +266,16 @@
   - [x] Release notes state added, changed, and deferred items.
 
 ---
+
+## v1.5.1 edge-aware label placement (2026-12-14)
+
+- [x] Treat other edges' segments as label obstacles.
+- [x] Two-pass placement: edge-free preferred, node/label-clear fallback.
+- [x] Regression test for edge-segment avoidance.
+- [x] Data-platform L2-control without portal navigation is clean.
+- [x] Regenerate Draw.io and theme goldens.
+- [x] Record v1.5.1 evidence.
+- [ ] `v1.5.1` released.
 
 ## Done definition
 

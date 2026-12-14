@@ -51,4 +51,4 @@ moves to v1.5.
 - Agent execution governance: v1.6.
 - Runtime/continuous assurance: v1.7/2.0.
 - Layout hints: deferred beyond v1.4; the v1.3 pilot did not require them.
-- Edge-aware label placement (avoid other edges' segments): v1.5.
+- Edge-aware label placement (avoid other edges' segments): implemented in v1.5.1.

@@ -168,3 +168,20 @@ def test_edge_label_position_uses_mxgraph_range(tmp_path: Path) -> None:
     assert positions["e0"] == 0.5
     assert positions["e1"] == 0.75
     assert positions["e2"] == 0.25
+
+
+def test_label_avoids_other_edge_segments() -> None:
+    from types import SimpleNamespace
+    from d4_compile import choose_label_position
+
+    route = SimpleNamespace(
+        source_port=(0, 100), points=((200, 100),), target_port=(200, 100))
+    layout = SimpleNamespace(nodes={}, boundary=None)
+    ratio, dx, dy = choose_label_position(
+        route, layout, 40, 20, [], [(100, 60, 100, 140)])
+    x, y = 200 * ratio, 100.0
+    cx, cy = x + dx, y + dy
+    left, top = cx - 20, cy - 10
+    right, bottom = cx + 20, cy + 10
+    assert not (left < 100 < right and top < 140 and bottom > 60)
+    assert choose_label_position(route, layout, 40, 20) == (0.5, 0.0, 0.0)

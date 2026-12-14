@@ -97,8 +97,9 @@ Draw.io output uses a deterministic layered layout:
 - Edge labels wrap to `label_max_chars`, are limited to `label_max_lines`, and
   ellipsize the action text after `label_max_action_chars`. The full relationship
   IDs and the full label remain in the artifact and the Draw.io tooltip.
-- Label placement treats nodes and previously placed labels as obstacles and
-  tries perpendicular offsets before falling back to the midpoint.
+- Label placement treats nodes, previously placed labels, and other edges'
+  segments as obstacles and tries perpendicular offsets before falling back to
+  the midpoint.
 - Mermaid, PlantUML, and Structurizr keep their native layout engines. Layout
   tokens that those renderers cannot express produce warnings.
 

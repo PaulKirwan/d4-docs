@@ -6,6 +6,37 @@
 
 ---
 
+## 2026-12-14 — v1.5.1 edge-aware label placement (agent)
+
+**Status after session:** v1.5.1 ready for release
+
+### Completed
+
+- [x] Edge-label placement now treats other edges' segments as obstacles
+      (6 px margin).
+- [x] Two-pass search: prefer edge-free positions, then node/label-clear
+      positions; never regress `D4-L061` clearance.
+- [x] Regression test for label placement around another edge's segment.
+- [x] Data-platform L2-control without the ten portal navigation edges is clean
+      (v1.5.0 had 1 `D4-L061`; v1.5.1 has 0 findings).
+- [x] Existing L3 views and payment example remain clean.
+- [x] Draw.io and theme goldens regenerated.
+- [x] Evidence: `pilot-data-platform-v1.5.1.md`.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `298 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 109 files; broken links: 0`.
+
+### Next Session
+
+1. Tag `v1.5.1` and publish the release.
+2. Ask the data-platform agent to drop portal navigation from L2-control.
+3. Begin v1.6 Governed Agent Execution planning.
+
+---
+
 ## 2026-12-14 — v1.5 Verified Implementation (agent)
 
 **Status after session:** v1.5.0 released

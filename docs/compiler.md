@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v1.5.0
+**Status:** Definitive — v1.5.1
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -202,7 +202,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/1.5.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/1.5.1" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -275,9 +275,10 @@ drawing it across the first row of children and their edges.
   `[-1, 1]`: `-1` is the source, `0` is the midpoint, and `1` is the target. The
   compiler converts its internal `[0, 1]` path ratio with `x = 2 * ratio - 1`.
   An optional `mxPoint as="offset"` carries a pixel offset from that point.
-- The compiler treats nodes and previously placed labels as obstacles, tries
-  path positions and offsets, and falls back to the midpoint only when no clear
-  position exists.
+- The compiler treats nodes, previously placed labels, and other edges' segments
+  as obstacles, tries path positions and offsets, and prefers an edge-free
+  position before falling back to a node/label-clear one. It falls back to the
+  midpoint only when no clear position exists.
 - Edges emit `exitX`/`exitY` and `entryX`/`entryY` ports and orthogonal
   `<Array as="points">` waypoints. Long edges route through side channels;
   boundary crossings route through row gaps and inter-column channels.
