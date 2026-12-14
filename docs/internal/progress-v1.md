@@ -8,7 +8,7 @@
 
 ## 2026-12-14 — v1.5 Verified Implementation (agent)
 
-**Status after session:** implementation and pilot complete; v1.5.0 release pending
+**Status after session:** v1.5.0 released
 
 ### Completed
 
@@ -35,11 +35,16 @@
 - `python3 scripts/check-doc-links.py` → `checked 107 files; broken links: 0`.
 - Data-platform pilot: `docs/internal/pilot-data-platform-v1.5.md`.
 
+### Release
+
+- Tag `v1.5.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.5.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49229900677> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49229903287> (green)
+
 ### Next Session
 
-1. Tag `v1.5.0`, publish the release, and confirm CI.
-2. Ask the data-platform agent to run the scan/assure workflow.
-3. Plan v1.5.1 edge-aware label placement and v1.6 agent execution.
+1. Ask the data-platform agent to run the scan/assure workflow.
+2. Plan v1.5.1 edge-aware label placement and v1.6 agent execution.
 
 ---
 

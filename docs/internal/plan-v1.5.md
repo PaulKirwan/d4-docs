@@ -1,7 +1,7 @@
 # Plan: D4 v1.5 — Verified Implementation
 
 **Plan ID:** PLAN-D4-006
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v1.5.0 published
 **Author:** Architecture
 **Date:** 2026-12-14
 **Parent:** [`plan-v1.4.md`](plan-v1.4.md) · [v1.4.4 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.4.4)
@@ -162,7 +162,7 @@ break fails with the right section; the report is stable.
 **Verification:** the index is stable; an expired exception is reported, not
 accepted.
 
-### Phase 6 — Docs, pilot, release (Medium) — **pilot done; release pending**
+### Phase 6 — Docs, pilot, release (Medium) — **done**
 
 **Changes:**
 

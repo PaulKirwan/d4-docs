@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-006 (v1.5)
 
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v1.5.0 published
 **Last updated:** 2026-12-14
 **Plan:** [`plan-v1.5.md`](plan-v1.5.md)
 **Decisions:** DEC-D4-050–055
@@ -15,8 +15,8 @@
 | 3 — Contract content and compatibility | 4 | 4 |
 | 4 — `d4 assure` | 4 | 4 |
 | 5 — Evidence index and exceptions | 3 | 3 |
-| 6 — Docs, pilot, release | 4 | 3 |
-| **Total** | **22** | **21** |
+| 6 — Docs, pilot, release | 4 | 4 |
+| **Total** | **22** | **22** |
 
 ---
 
@@ -256,14 +256,14 @@
 
 ### T-6.4 — Release `v1.5.0`
 
-- **Status:** todo — pending release
+- **Status:** done — tag and GitHub Release published
 - **Depends on:** T-6.1–T-6.3
 - **Acceptance:**
-  - [ ] Version strings, changelog, spec, manifest, and schema descriptions
+  - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `1.5.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
-  - [ ] Release notes state added, changed, and deferred items.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
+  - [x] Release notes state added, changed, and deferred items.
 
 ---
 
