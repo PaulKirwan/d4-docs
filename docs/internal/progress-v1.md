@@ -8,7 +8,7 @@
 
 ## 2026-12-14 — v1.5.1 edge-aware label placement (agent)
 
-**Status after session:** v1.5.1 ready for release
+**Status after session:** v1.5.1 released
 
 ### Completed
 
@@ -29,11 +29,16 @@
 - `./scripts/check.sh` → `All D4 checks passed.`
 - `python3 scripts/check-doc-links.py` → `checked 109 files; broken links: 0`.
 
+### Release
+
+- Tag `v1.5.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.5.1>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49412779678> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49412783014> (green)
+
 ### Next Session
 
-1. Tag `v1.5.1` and publish the release.
-2. Ask the data-platform agent to drop portal navigation from L2-control.
-3. Begin v1.6 Governed Agent Execution planning.
+1. Ask the data-platform agent to drop portal navigation from L2-control.
+2. Begin v1.6 Governed Agent Execution planning.
 
 ---
 

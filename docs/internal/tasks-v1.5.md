@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-006 (v1.5)
 
-**Status:** v1.5.0 released; v1.5.1 edge-aware label patch in progress
+**Status:** v1.5.1 released — edge-aware label placement
 **Last updated:** 2026-12-14
 **Plan:** [`plan-v1.5.md`](plan-v1.5.md)
 **Decisions:** DEC-D4-050–055
@@ -275,7 +275,7 @@
 - [x] Data-platform L2-control without portal navigation is clean.
 - [x] Regenerate Draw.io and theme goldens.
 - [x] Record v1.5.1 evidence.
-- [ ] `v1.5.1` released.
+- [x] `v1.5.1` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.5.1>
 
 ## Done definition
 
