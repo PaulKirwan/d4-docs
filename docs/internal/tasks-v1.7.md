@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-008 (v1.7)
 
-**Status:** v1.7.0 released; v1.7.1 adoption fixes in progress
+**Status:** v1.7.1 released — Continuous Assurance and adoption fixes
 **Last updated:** 2026-12-15
 **Plan:** [`plan-v1.7.md`](plan-v1.7.md)
 **Decisions:** DEC-D4-063–068
@@ -245,7 +245,7 @@
       template; record data-platform feedback in pilot evidence.
 - [x] Regenerate `1.7.1` reference goldens and bump version strings.
 - [x] Full gate passes.
-- [ ] `v1.7.1` released.
+- [x] `v1.7.1` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.7.1>
 
 ## Done definition
 

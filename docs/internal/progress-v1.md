@@ -8,7 +8,7 @@
 
 ## 2026-12-15 — v1.7.1 adoption patch (agent)
 
-**Status after session:** implementation and verification complete; v1.7.1 release pending
+**Status after session:** v1.7.1 released
 
 ### Completed
 
@@ -32,10 +32,16 @@
 - `python3 scripts/check-doc-links.py` → `checked 120 files; broken links: 0`.
 - Regenerated payment, theme, and system-map goldens at generator `1.7.1`.
 
+### Release
+
+- Tag `v1.7.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.7.1>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49598656728> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49598661953> (green)
+
 ### Next Session
 
-1. Tag `v1.7.1` and publish the release; reply to data-platform to drop the
-   local linter normalization patch.
+1. Ask data-platform to drop the local linter normalization patch and re-run
+   the execution/assurance checks on v1.7.1.
 2. Begin v2.0 consolidation planning.
 
 ---
