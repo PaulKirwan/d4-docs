@@ -31,6 +31,8 @@ python3 -m py_compile \
   tools/d4_assure.py \
   tools/d4_contract_adapters.py \
   tools/d4_exceptions.py \
+  tools/d4_agents.py \
+  tools/d4_execute.py \
   tools/d4_init.py \
   scripts/check-doc-links.py \
   scripts/check-docs-nav.py \
@@ -80,11 +82,23 @@ python3 tools/d4.py assure \
   --iac examples/payment/iac \
   --contracts examples/payment/d4.contracts.yaml \
   --ewp examples/payment/payment.ewp.yaml \
-  --evidence examples/payment/payment.evidence.yaml --json >/dev/null
+  --evidence examples/payment/payment.evidence.yaml \
+  --agents examples/payment/d4.agents.yaml \
+  --execution examples/payment/payment.execution.yaml --json >/dev/null
 python3 tools/d4.py evidence index \
   --evidence examples/payment/payment.evidence.yaml --json >/dev/null
 python3 tools/d4.py exceptions validate \
   --exceptions tests/fixtures/exceptions/payment.exceptions.yaml --json >/dev/null
+python3 tools/d4.py agents validate \
+  --agents examples/payment/d4.agents.yaml --json >/dev/null
+python3 tools/d4.py execute validate \
+  --execution examples/payment/payment.execution.yaml \
+  --agents examples/payment/d4.agents.yaml \
+  --ewp examples/payment/payment.ewp.yaml --json >/dev/null
+python3 tools/d4.py execute check \
+  --execution examples/payment/payment.execution.yaml \
+  --agents examples/payment/d4.agents.yaml \
+  --ewp examples/payment/payment.ewp.yaml --today 2026-12-15 --json >/dev/null
 
 echo "==> Positive linter example"
 python3 d4_linter.py \

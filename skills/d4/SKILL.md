@@ -212,7 +212,58 @@ python3 tools/d4.py assure \
 Use `d4 exceptions validate` for time-bounded accepted deviations. The scan is
 read-only; fix findings by adding annotations/tags, not by editing the model.
 
-### 8. Run the linter
+### 8. Check governed execution
+
+Define an agent profile in `d4.agents.yaml` and an execution request in
+`*.execution.yaml`:
+
+```yaml
+agents_version: "1.0"
+agents:
+  - id: AGENT-PAY-BUILDER
+    name: Payment Builder
+    owner: payments-team
+    capabilities: [read, write, run-tests]
+    repositories: [d4-docs]
+    paths:
+      allow: ["src/**", "tests/**"]
+      deny: ["**/secrets/**"]
+    actions:
+      allow: [read, write, run-tests]
+      deny: [deploy, delete, network]
+    approvals:
+      required_for: [deploy]
+      approvers: [architecture]
+```
+
+```yaml
+execution_version: "1.0"
+requests:
+  - id: RUN-PAY-API-01
+    ewp: EWP-PAY-API-01
+    agent: AGENT-PAY-BUILDER
+    status: requested
+    actions:
+      - type: write
+        paths: ["src/router/engine.go"]
+      - type: run-tests
+        command: "python3 -m pytest tests -q"
+```
+
+Run the pre-flight check before acting:
+
+```bash
+python3 tools/d4.py execute check \
+  --execution docs/planning/payment.execution.yaml \
+  --agents d4.agents.yaml --ewp docs/planning/payment.ewp.yaml
+```
+
+The check never runs commands. The EWP must be `approved` or `in-progress`;
+high-impact actions need approved, unexpired approvals. Move the EWP through its
+lifecycle with `d4 ewp transition`; completed transitions require passing
+evidence.
+
+### 9. Run the linter
 
 ```bash
 python3 d4_linter.py \
@@ -231,7 +282,7 @@ Fix diagnostics before declaring the work done:
 - `D4-E005`/`L006` — level/focus mismatch.
 - `D4-L030` — cross-boundary change needs security review.
 
-### 9. Record the documentation
+### 10. Record the documentation
 
 For non-trivial work, update:
 

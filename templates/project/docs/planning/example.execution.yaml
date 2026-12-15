@@ -1,0 +1,20 @@
+# Example execution request. Replace EWP-EXAMPLE-API-01 and paths after
+# scaffolding. `d4 execute check` never runs the commands.
+execution_version: "1.0"
+
+requests:
+  - id: RUN-EXAMPLE-01
+    ewp: EWP-EXAMPLE-API-01
+    agent: AGENT-EXAMPLE
+    status: requested
+    actions:
+      - type: write
+        paths:
+          - src/example.py
+        status: pending
+      - type: run-tests
+        command: python3 -m pytest tests -q
+        status: pending
+    approvals: []
+    evidence: []
+    notes: Example pre-flight request.

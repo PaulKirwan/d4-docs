@@ -20,6 +20,8 @@ and linter are implemented and covered by `tests/` and
    - [Annotation scan](docs/scan.md)
    - [Unified assurance](docs/assure.md)
    - [Contract compatibility](docs/contract-compatibility.md)
+   - [Agent profiles](docs/agents.md)
+   - [Execution requests](docs/execution.md)
 4. Delivery context:
    - [Implementation plan](docs/internal/plan-v1.md)
    - [v1.0.0 release-hardening plan](docs/internal/plan-v1.0-hardening.md)
@@ -36,6 +38,9 @@ and linter are implemented and covered by `tests/` and
    - [v1.5 tasks](docs/internal/tasks-v1.5.md)
    - [v1.5 pilot evidence](docs/internal/pilot-data-platform-v1.5.md)
    - [v1.5.1 edge-aware label evidence](docs/internal/pilot-data-platform-v1.5.1.md)
+   - [v1.6 plan](docs/internal/plan-v1.6.md)
+   - [v1.6 tasks](docs/internal/tasks-v1.6.md)
+   - [v1.6 pilot evidence](docs/internal/pilot-data-platform-v1.6.md)
    - [Review inputs (2026-12-13)](docs/internal/2026-12-13/README.md)
    - [Tasks](docs/internal/tasks-v1.md)
    - [Conformance audit](docs/internal/audit-v1.md)

@@ -23,12 +23,14 @@ from typing import List, Optional, Sequence
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import d4_agents  # noqa: E402
 import d4_assure  # noqa: E402
 import d4_compile  # noqa: E402
 import d4_contracts  # noqa: E402
 import d4_diff  # noqa: E402
 import d4_evidence  # noqa: E402
 import d4_ewp  # noqa: E402
+import d4_execute  # noqa: E402
 import d4_exceptions  # noqa: E402
 import d4_linter  # noqa: E402
 import d4_registry_verify  # noqa: E402
@@ -55,6 +57,9 @@ Usage:
   d4 assure --arch <sidecar> [--src <root>] ... [--json]
   d4 contracts compat --before <file> --after <file> --kind <kind>
   d4 exceptions validate --exceptions <file>
+  d4 agents validate --agents <file>
+  d4 execute validate --execution <file> --agents <file> --ewp <file>
+  d4 execute check --execution <file> --agents <file> --ewp <file>
   d4 --version
 
 Run `d4 <command> --help` for command-specific options.
@@ -103,6 +108,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return d4_assure.main(rest)
     if command == "exceptions":
         return d4_exceptions.main(rest)
+    if command == "agents":
+        return d4_agents.main(rest)
+    if command == "execute":
+        return d4_execute.main(rest)
 
     print(f"error: unknown command {command!r}", file=sys.stderr)
     print(HELP, file=sys.stderr)

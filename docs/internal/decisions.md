@@ -2275,3 +2275,218 @@ theme.
 - Positive: v1.5 stays focused on assurance.
 - Negative: dense-view label placement remains limited until v1.5.1.
 - Follow-ups: v1.5.1; data-platform L2-control split.
+
+---
+
+## DEC-D4-056 — v1.6 scope is governed execution, not a runtime
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-007
+
+### Context
+
+v1.5 verifies the implementation trail. The next governance step is to define
+what an agent may do with an approved EWP, without D4 becoming an agent runtime,
+sandbox, or model manager.
+
+### Decision
+
+- **v1.6 — Governed Agent Execution:** agent profiles, execution requests,
+  pre-flight checks, approvals, EWP lifecycle transitions, and action
+  provenance.
+- D4 does not run commands or agents, manage models/prompts, inject secrets, or
+  enforce a runtime sandbox.
+- Runtime evidence and continuous assurance remain v1.7+.
+
+### Consequences
+
+- Positive: explicit, auditable boundaries before an agent acts.
+- Negative: enforcement depends on the execution wrapper honoring the check.
+- Follow-ups: PLAN-D4-007; T-1.1–T-6.4.
+
+---
+
+## DEC-D4-057 — Agent profiles are a separate artifact
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-007 T-1.1–T-1.4
+
+### Context
+
+Agent capabilities, paths, actions, and approvers are not architecture model
+data. Adding them to `.arch.yaml` would expand the frozen sidecar schema and
+couple the model to a specific agent.
+
+### Decision
+
+- Add a separate `d4.agents.yaml` with `agents_version: "1.0"`.
+- Each agent carries `id`, `name`, `owner`, `capabilities`, `repositories`,
+  `paths`, `actions`, `approvals`, and an optional informational `model`.
+- Agent profiles are declarative and do not grant runtime access.
+- The sidecar schema remains `1.0`.
+
+### Consequences
+
+- Positive: no model migration; one profile can be reused across EWPs.
+- Negative: another versioned artifact.
+- Follow-ups: T-1.1–T-1.4; examples/docs.
+
+---
+
+## DEC-D4-058 — Execution requests carry embedded approvals
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-007 T-2.1–T-2.4
+
+### Context
+
+An execution request needs to bind an agent, EWP, actions, paths, approvals, and
+outcomes. A separate approval file adds indirection; embedding approvals in the
+request keeps the decision and its scope together.
+
+### Decision
+
+- Add a separate `*.execution.yaml` with `execution_version: "1.0"`.
+- A request references an EWP and an agent, lists actions and paths, and carries
+  approvals with `id`, `approver`, `status`, `scope`, `created`, `expires`, and
+  `note`.
+- Only approved, unexpired, scoped approvals are valid.
+- The execution request records action status/result and evidence references;
+  it does not execute commands.
+
+### Consequences
+
+- Positive: one auditable request per unit of agent work.
+- Negative: approvals are self-asserted records, not an identity system.
+- Follow-ups: T-2.1–T-2.4; approval expiry/scope checks.
+
+---
+
+## DEC-D4-059 — Pre-flight checks never execute commands
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-007 T-3.1–T-3.4
+
+### Context
+
+D4 should govern whether an action is allowed, not perform the action. Running
+commands would require sandboxing, secrets, and runtime policy that belong to
+the execution environment.
+
+### Decision
+
+- `d4 execute check` validates the request against the EWP and agent boundaries
+  and approvals.
+- It reports allowed/denied actions and findings; it never executes the
+  `command` field.
+- The execution wrapper is responsible for enforcing the check and recording the
+  outcome.
+- Evidence remains the proof of what actually happened.
+
+### Consequences
+
+- Positive: portable, safe, deterministic pre-flight.
+- Negative: enforcement is only as good as the wrapper.
+- Follow-ups: T-3.1–T-3.4; docs must state the boundary.
+
+---
+
+## DEC-D4-060 — EWP transitions are validated and audited
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-007 T-4.1–T-4.4
+
+### Context
+
+The EWP status was a free field. Governed execution needs an explicit lifecycle
+and an audit trail of who moved a package between states.
+
+### Decision
+
+- Add an optional `transitions` list to the EWP schema.
+- `d4 ewp transition` updates the EWP status and appends a transition record
+  with `from`, `to`, `actor`, `at`, `reason`, and optional `approval`.
+- Allowed transitions:
+  - `draft` → `approved` / `rejected`
+  - `approved` → `in-progress` / `rejected`
+  - `in-progress` → `completed` / `rejected`
+- `rejected` requires a reason; `completed` requires passing evidence when
+  supplied.
+- `d4 ewp validate` checks the latest transition matches the status.
+- The command rewrites YAML and does not preserve comments; document it.
+
+### Consequences
+
+- Positive: explicit lifecycle and audit trail.
+- Negative: YAML rewrite loses comments.
+- Follow-ups: T-4.1–T-4.4; examples.
+
+---
+
+## DEC-D4-061 — Effective permission is the intersection
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-007 T-3.1
+
+### Context
+
+Both the agent profile and the EWP declare permissions. If either is treated as
+sufficient, an agent could exceed the work package or the work package could
+grant more than the agent is allowed.
+
+### Decision
+
+- An action and path must be allowed by **both** the agent profile and the EWP.
+- A deny in either boundary wins.
+- The check reports which boundary denied the action.
+- Effective permissions are never broader than either boundary.
+
+### Consequences
+
+- Positive: least privilege; no silent escalation.
+- Negative: authors must keep two permission blocks aligned.
+- Follow-ups: T-3.1; docs/examples.
+
+---
+
+## DEC-D4-062 — High-impact actions require scoped, expiring approvals
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-007 T-2.3/T-3.2
+
+### Context
+
+Some actions (deploy, delete, network) are too risky to authorize with a generic
+write permission. Approvals need scope and expiry so they cannot be reused
+indefinitely.
+
+### Decision
+
+- `deploy`, `delete`, and `network` require an approved approval scoped to the
+  action.
+- Agent/EWP `approvals.required_for` can add more actions.
+- Approvals have an expiry; expired approvals do not authorize.
+- Approval identity is an approver string; D4 does not provide an identity
+  provider.
+- The assurance report distinguishes accepted approvals from missing/expired
+  ones.
+
+### Consequences
+
+- Positive: explicit high-impact gates with an audit trail.
+- Negative: approvals are declarative, not cryptographically verified.
+- Follow-ups: T-2.3/T-3.2; docs and tests.

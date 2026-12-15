@@ -1,0 +1,22 @@
+# Example agent profile. Replace AGENT-EXAMPLE and the paths after scaffolding.
+agents_version: "1.0"
+
+agents:
+  - id: AGENT-EXAMPLE
+    name: Example Builder
+    owner: platform-team
+    capabilities: [read, write, run-tests, run-lint]
+    repositories:
+      - example
+    paths:
+      allow:
+        - src/**
+        - tests/**
+      deny:
+        - "**/secrets/**"
+    actions:
+      allow: [read, write, run-tests, run-lint]
+      deny: [deploy, delete, network]
+    approvals:
+      required_for: [deploy, delete]
+      approvers: [architecture]

@@ -76,7 +76,11 @@ python3 tools/d4.py evidence index --evidence docs/planning/payment.evidence.yam
 python3 tools/d4.py evidence scan --arch system.arch.yaml --src src --tests tests --iac iac
 python3 tools/d4.py contracts compat --before old/openapi.yaml --after new/openapi.yaml --kind openapi
 python3 tools/d4.py exceptions validate --exceptions docs/planning/exceptions.yaml
-python3 tools/d4.py assure --arch system.arch.yaml --src src --tests tests --iac iac --contracts d4.contracts.yaml --ewp docs/planning/payment.ewp.yaml --evidence docs/planning/payment.evidence.yaml
+python3 tools/d4.py assure --arch system.arch.yaml --src src --tests tests --iac iac --contracts d4.contracts.yaml --ewp docs/planning/payment.ewp.yaml --evidence docs/planning/payment.evidence.yaml --agents d4.agents.yaml --execution docs/planning/payment.execution.yaml
+python3 tools/d4.py agents validate --agents d4.agents.yaml
+python3 tools/d4.py execute validate --execution docs/planning/payment.execution.yaml --agents d4.agents.yaml --ewp docs/planning/payment.ewp.yaml
+python3 tools/d4.py execute check --execution docs/planning/payment.execution.yaml --agents d4.agents.yaml --ewp docs/planning/payment.ewp.yaml
+python3 tools/d4.py ewp transition --ewp docs/planning/payment.ewp.yaml --id EWP-PAY-API-01 --to in-progress --actor AGENT-PAY-BUILDER
 python3 tools/d4_doctor.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --config d4.config.yaml
 python3 d4_linter.py --arch system.arch.yaml --views d4.views.yaml
@@ -99,6 +103,18 @@ These commands run from a scaffolded project; `d4_init.py` vendors the tools and
 v1.4 validates these artifacts. v1.5 adds annotation-aware scan, basic contract
 content/compatibility, evidence index, exceptions, and `d4 assure`. Permission
 enforcement is v1.6.
+
+## Governed execution
+
+- **Agent profile** (`d4.agents.yaml`): capabilities, repositories, paths,
+  actions, and approval requirements. Declarative only.
+- **Execution request** (`*.execution.yaml`): EWP + agent + actions + paths +
+  approvals + evidence. `d4 execute check` is a pre-flight boundary check; it
+  never runs commands.
+- Effective permission is the intersection of the agent and EWP boundaries; a
+  deny in either wins.
+- `deploy`, `delete`, and `network` require approved, unexpired approvals.
+- EWP lifecycle transitions are audited; completed requires passing evidence.
 
 ## Verification
 

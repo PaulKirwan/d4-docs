@@ -18,6 +18,8 @@ truth; diagrams and tickets are deterministic compiled views.
 - [Annotation scan](scan.md) — declared-vs-annotated coverage and IaC linkage (v1.5)
 - [Unified assurance](assure.md) — one report across scan, contracts, EWPs, evidence, diff, and registry (v1.5)
 - [Contract compatibility](contract-compatibility.md) — basic content and breaking-change checks (v1.5)
+- [Agent profiles](agents.md) — declarative capabilities, paths, actions, and approvals (v1.6)
+- [Execution requests](execution.md) — pre-flight boundaries, approvals, and provenance (v1.6)
 - [Publishing docs with Zensical](publishing.md) — static site build and nav checks
 - [Troubleshooting](troubleshooting.md) — common diagnostics and fixes
 - [Upgrading an existing project](upgrading.md) — tooling-only refresh via `--update`
@@ -67,6 +69,9 @@ Implementation history is kept separately and is not required to use D4:
 - [v1.5 tasks](internal/tasks-v1.5.md)
 - [v1.5 pilot evidence](internal/pilot-data-platform-v1.5.md)
 - [v1.5.1 edge-aware label evidence](internal/pilot-data-platform-v1.5.1.md)
+- [v1.6 plan](internal/plan-v1.6.md)
+- [v1.6 tasks](internal/tasks-v1.6.md)
+- [v1.6 pilot evidence](internal/pilot-data-platform-v1.6.md)
 - [v1.4 pilot evidence](internal/pilot-data-platform-v1.4.md)
 - [Review inputs (2026-12-13)](internal/2026-12-13/README.md)
 - [Tasks](internal/tasks-v1.md)
@@ -96,5 +101,5 @@ are implemented, including configurable roots, themes, Zensical publishing, the
 doctor preflight, registry validation, layered Draw.io layout, named views,
 readability diagnostics, EWPs, contract references, evidence records, semantic
 diff, and registry verification.
-**v1.5.1 released 2026-12-14**. See the [changelog](../CHANGELOG.md) and the
+**v1.6.0 released 2026-12-15**. See the [changelog](../CHANGELOG.md) and the
 [conformance audit](internal/audit-v1.md).

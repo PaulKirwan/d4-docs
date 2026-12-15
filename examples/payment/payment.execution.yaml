@@ -1,0 +1,19 @@
+execution_version: "1.0"
+
+requests:
+  - id: RUN-PAY-API-01
+    ewp: EWP-PAY-API-01
+    agent: AGENT-PAY-BUILDER
+    status: requested
+    actions:
+      - type: write
+        paths:
+          - examples/payment/src/router/engine.go
+          - examples/payment/tests/test_api.py
+        status: pending
+      - type: run-tests
+        command: python3 -m pytest examples/payment/tests -q
+        status: pending
+    approvals: []
+    evidence: []
+    notes: Pre-flight request for the idempotency change.

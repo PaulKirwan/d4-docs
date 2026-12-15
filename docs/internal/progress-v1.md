@@ -6,6 +6,42 @@
 
 ---
 
+## 2026-12-15 — v1.6 Governed Agent Execution (agent)
+
+**Status after session:** implementation and pilot complete; v1.6.0 release pending
+
+### Completed
+
+- [x] `schema/d4-agents.schema.json` + `tools/d4_agents.py`: agent profiles,
+      capability/action checks, path and approver validation.
+- [x] `schema/d4-execution.schema.json` + `tools/d4_execute.py`: execution
+      requests, embedded approvals, pre-flight check, completion evidence.
+- [x] `d4 execute check`: EWP state, agent/EWP action intersection, path
+      boundaries, high-impact approvals, and evidence.
+- [x] EWP `transitions` audit + `d4 ewp transition`.
+- [x] `d4 assure --agents --execution` execution section.
+- [x] Payment agent/execution examples and project-starter/templates.
+- [x] `docs/agents.md`, `docs/execution.md`, spec §9.6, quick reference, skill,
+      migration notes, and indexes.
+- [x] Tests: agents, execution, pre-flight, transitions, assurance integration.
+- [x] Data-platform pilot: agent/execution pass; deploy without approval fails;
+      EWP transitions audited.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `317 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 114 files; broken links: 0`.
+- Pilot: `docs/internal/pilot-data-platform-v1.6.md`.
+
+### Next Session
+
+1. Tag `v1.6.0` and publish the release.
+2. Ask the data-platform agent to run the agent/execution pre-flight.
+3. Plan v1.7 continuous assurance.
+
+---
+
 ## 2026-12-14 — v1.5.1 edge-aware label placement (agent)
 
 **Status after session:** v1.5.1 released

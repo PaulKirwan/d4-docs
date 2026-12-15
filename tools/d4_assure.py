@@ -19,8 +19,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from d4_contracts import load_contracts, validate_contracts  # noqa: E402
 from d4_diff import diff_models, summarize  # noqa: E402
+from d4_agents import load_agents  # noqa: E402
 from d4_evidence import load_evidence, validate_evidence  # noqa: E402
 from d4_ewp import load_ewp, validate_ewp  # noqa: E402
+from d4_execute import check_execution, load_execution  # noqa: E402
 from d4_exceptions import (  # noqa: E402
     apply_exceptions,
     load_exceptions,
@@ -129,6 +131,27 @@ def _diff_section(args: argparse.Namespace) -> Optional[Dict[str, Any]]:
     }
 
 
+def _execution_section(args: argparse.Namespace) -> Optional[Dict[str, Any]]:
+    if not args.execution:
+        return None
+    execution = load_execution(args.execution)
+    if not args.agents or not args.ewp:
+        finding = Finding(
+            "D4-G060", "error",
+            "execution requires --agents and --ewp", args.execution)
+        return _section([finding], requests=len(execution.requests))
+    agents = load_agents(args.agents)
+    ewp = load_ewp(args.ewp)
+    evidence = load_evidence(args.evidence) if args.evidence else None
+    findings = check_execution(execution, ewp, agents, evidence)
+    return _section(
+        findings,
+        requests=len(execution.requests),
+        ewp=args.ewp,
+        agent=args.agents,
+    )
+
+
 def _registry_section(args: argparse.Namespace) -> Optional[Dict[str, Any]]:
     if not args.registry:
         return None
@@ -211,6 +234,7 @@ def assure(args: argparse.Namespace) -> Dict[str, Any]:
         ("contracts", lambda: _contracts_section(args, context)),
         ("ewp", lambda: _ewp_section(args, context)),
         ("evidence", lambda: _evidence_section(args)),
+        ("execution", lambda: _execution_section(args)),
         ("diff", lambda: _diff_section(args)),
         ("registry", lambda: _registry_section(args)),
     ):
@@ -291,6 +315,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--contracts", default=None)
     parser.add_argument("--ewp", default=None)
     parser.add_argument("--evidence", default=None)
+    parser.add_argument("--agents", default=None)
+    parser.add_argument("--execution", default=None)
     parser.add_argument("--before", default=None,
                         help="base sidecar for semantic diff")
     parser.add_argument("--registry", default=None)

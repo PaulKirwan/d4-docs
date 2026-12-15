@@ -4,6 +4,45 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] — 2026-12-15
+
+**Status:** released. Tag `v1.6.0`.
+
+The v1.6 release adds a declarative Governed Agent Execution model: agent
+profiles, execution requests, pre-flight boundary checks, scoped/expiring
+approvals, EWP lifecycle transitions with an audit trail, and an execution
+section in `d4 assure`. D4 still does not run agents or commands.
+
+### Added
+
+- `d4.agents.yaml` and `schema/d4-agents.schema.json`: capabilities,
+  repositories, paths, actions, approval requirements, and an informational
+  model label.
+- `*.execution.yaml` and `schema/d4-execution.schema.json`: EWP/agent binding,
+  actions, paths, approvals, evidence, status, and provenance.
+- `d4 agents validate` / `d4 agents list`.
+- `d4 execute validate` / `d4 execute check`: pre-flight permission
+  intersection, path boundaries, approvals, and completion evidence.
+- EWP `transitions` audit records and `d4 ewp transition`.
+- `d4 assure --agents --execution` execution section.
+- Agent profile and execution templates, payment examples, and project-starter
+  examples.
+- Tests for agent profiles, execution requests, pre-flight checks, transitions,
+  and assurance integration.
+
+### Changed
+
+- The specification defines agent/execution governance in §9.6.
+- The default manifest and full gate include the new tools and schemas.
+
+### Deferred
+
+- Actual command/agent execution, sandboxing, secret injection, and network
+  policy.
+- Model/prompt management and agent framework integrations.
+- Hosted approvals and an identity provider.
+- Runtime evidence and continuous assurance: v1.7+.
+
 ## [1.5.1] — 2026-12-14
 
 **Status:** released. Tag `v1.5.1`.

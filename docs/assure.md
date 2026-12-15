@@ -16,6 +16,7 @@ loader or validator rather than duplicating its logic.
 | `contracts` | `--contracts` | Reference integrity + content parse/basic validation |
 | `ewp` | `--ewp` | EWP lifecycle, architecture/contract references, evidence |
 | `evidence` | `--evidence` | Record subjects, provenance, artifacts, hashes |
+| `execution` | `--execution`, `--agents`, `--ewp` | EWP state, agent/EWP permission intersection, approvals, completion evidence |
 | `diff` | `--before` and `--arch` | Semantic sidecar changes (informational) |
 | `registry` | `--registry` | Cross-system identity and references |
 
@@ -31,6 +32,8 @@ python3 tools/d4.py assure \
   --contracts d4.contracts.yaml \
   --ewp docs/planning/payment.ewp.yaml \
   --evidence docs/planning/payment.evidence.yaml \
+  --agents d4.agents.yaml \
+  --execution docs/planning/payment.execution.yaml \
   --json
 ```
 

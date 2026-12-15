@@ -139,7 +139,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Verify a D4 cross-system registry (v1.4)",
     )
     parser.add_argument("--version", action="version",
-                        version="d4-registry/1.5.1")
+                        version="d4-registry/1.6.0")
     parser.add_argument("--registry", required=True)
     parser.add_argument("--strict", action="store_true",
                         help="fail on warnings")

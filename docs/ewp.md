@@ -108,6 +108,46 @@ packages:
 - Task, criterion, and evidence-requirement IDs are unique within a package.
 - An action cannot be both allowed and denied.
 
+### Lifecycle transitions
+
+An EWP can carry an optional `transitions` list. Each record has `from`, `to`,
+`actor`, `at`, an optional `reason`, and an optional `approval`. The latest
+transition must match the package `status`.
+
+Allowed transitions:
+
+| From | To |
+| :--- | :--- |
+| `draft` | `approved`, `rejected` |
+| `approved` | `in-progress`, `rejected` |
+| `in-progress` | `completed`, `rejected` |
+| `completed` | — |
+| `rejected` | — |
+
+Use the transition command so the status and audit record stay in sync:
+
+```bash
+python3 tools/d4.py ewp transition \
+  --ewp docs/planning/payment.ewp.yaml \
+  --id EWP-PAY-API-01 \
+  --to in-progress \
+  --actor AGENT-PAY-BUILDER
+
+python3 tools/d4.py ewp transition \
+  --ewp docs/planning/payment.ewp.yaml \
+  --id EWP-PAY-API-01 \
+  --to completed \
+  --actor AGENT-PAY-BUILDER \
+  --evidence docs/planning/payment.evidence.yaml
+```
+
+- `rejected` requires `--reason`.
+- `completed` requires `--evidence` with a passing record that references the
+  EWP.
+- The command rewrites the EWP file; YAML comments are not preserved.
+- Execution requests require the EWP to be `approved` or `in-progress`; see
+  [execution.md](execution.md).
+
 ## Commands
 
 ```bash

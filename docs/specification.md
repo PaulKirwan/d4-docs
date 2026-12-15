@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.5.1
+**Status:** Definitive — v1.6.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.5.1` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.6.0` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1095,13 +1095,51 @@ never modify the model or evidence records.
 | `D4-G070`–`D4-G079` | Contract content/compatibility |
 | `D4-G080`–`D4-G089` | Exceptions |
 
-v1.5 still does not perform full AST analysis, runtime drift detection, SBOM or
-graph analysis, or agent execution enforcement.
+v1.5 does not perform full AST analysis, runtime drift detection, SBOM or graph
+analysis. v1.6 adds the agent execution governance model; runtime enforcement
+remains outside D4.
+
+### 9.6 Governed agent execution (v1.6)
+
+**Agent profiles.** A separate `d4.agents.yaml` declares agent capabilities,
+repositories, paths, actions, and approval requirements. Profiles are
+declarative and do not grant runtime access. A profile's allowed actions must be
+within its capabilities; a deny in the profile wins.
+
+**Execution requests.** A separate `*.execution.yaml` binds an agent profile, an
+EWP, actions, paths, approvals, evidence, and recorded outcomes. `d4 execute
+check` is a pre-flight boundary check:
+
+- the EWP is `approved` or `in-progress` (a completed request may reference a
+  completed EWP);
+- every action and path is allowed by **both** the agent profile and the EWP;
+- `deploy`, `delete`, and `network` require an approved, unexpired approval
+  scoped to the action; agent/EWP requirements can add more actions;
+- a completed request has passing evidence that references the EWP.
+
+The check never runs the `command` field. The execution wrapper is responsible
+for enforcing the result and recording the outcome. See [`execution.md`](execution.md)
+and [`agents.md`](agents.md).
+
+**Lifecycle transitions.** EWPs may carry an optional `transitions` list.
+`d4 ewp transition` enforces `draft` → `approved` → `in-progress` →
+`completed`/`rejected`, appends an audit record, and requires a reason for
+rejection and passing evidence for completion.
+
+| Range | Validator |
+| :--- | :--- |
+| `D4-G090`–`D4-G094` | Agent profiles |
+| `D4-G095`–`D4-G099` | Execution requests and pre-flight checks |
+
+v1.6 does not provide an agent runtime, sandbox, secret injection, model/prompt
+management, or an identity provider for approvals.
 
 ## 10. Changelog
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and assurance execution section. No runtime or sidecar schema change. |
+| 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and an assurance execution section. No runtime or sidecar schema change. |
 | 2026-12-14 | 1.5.1 | Edge-aware Draw.io label placement: other edges' segments are obstacles, with a two-pass fallback that preserves node/label clearance. No model or schema change. |
 | 2026-12-14 | 1.5.0 | Verified Implementation: annotation-aware evidence scan, declared-vs-annotated coverage, basic IaC linkage, contract content adapters and structural compatibility, unified `d4 assure` report, evidence index, and expiring exceptions. No sidecar schema change; runtime/agent execution remains later work. |
 | 2026-12-13 | 1.4.4 | Boundary-label patch: Draw.io boundary cells set `verticalAlign=top`, so the system/container title no longer sits across the first row of child nodes and edges. No model or schema change. |

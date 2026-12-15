@@ -170,3 +170,28 @@ sidecar schema remains `1.0`; v1.4 EWPs, contracts, and evidence remain valid.
   `d4_linter.py` in the pipeline; the scan complements it.
 - **Deferred:** full AST analysis, runtime drift, SBOM/graph analysis, and agent
   execution enforcement.
+
+## 10. v1.6 Governed Agent Execution migration
+
+v1.6 adds declarative agent execution governance. The `.arch.yaml` schema and
+the v1.4/v1.5 artifacts remain compatible.
+
+- **New artifacts:** `d4.agents.yaml` and `*.execution.yaml`.
+- **Agent profiles:** declare capabilities, repositories, paths, actions, and
+  approval requirements. They do not grant runtime access.
+- **Execution requests:** bind an EWP, an agent, actions/paths, approvals, and
+  evidence. `d4 execute check` is a pre-flight boundary check; it never runs the
+  command.
+- **Effective permission:** the intersection of the agent and EWP boundaries.
+  A deny in either wins. `deploy`, `delete`, and `network` require approved,
+  unexpired approvals.
+- **EWP transitions:** use `d4 ewp transition` to move
+  `draft` → `approved` → `in-progress` → `completed`/`rejected`. The command
+  appends an audit record and updates the status; it rewrites YAML and does not
+  preserve comments. Completed requires passing evidence.
+- **Assurance:** `d4 assure --agents --execution --ewp` adds an execution
+  section to the report.
+- **Upgrade:** run `tools/d4_init.py --update <target>` to vendor the new tools
+  and schemas; add an agent profile and an execution request to CI.
+- **Deferred:** actual execution, sandboxing, secret injection, model/prompt
+  management, and an identity provider for approvals.
