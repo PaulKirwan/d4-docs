@@ -6,7 +6,7 @@
 #            optional entries require --all-harnesses.
 # scaffold_once: project-owned after init; never overwritten by --update.
 # repo_internal: D4 repository content; never copied into a project.
-version: "1.6.0"
+version: "1.7.0"
 
 tooling:
   - d4_linter.py
@@ -34,6 +34,9 @@ tooling:
   - tools/d4_exceptions.py
   - tools/d4_agents.py
   - tools/d4_execute.py
+  - tools/d4_runtime.py
+  - tools/d4_drift.py
+  - tools/d4_portfolio.py
   - schema/d4-arch.schema.json
   - schema/d4-theme.schema.json
   - schema/d4-views.schema.json
@@ -43,6 +46,7 @@ tooling:
   - schema/d4-exceptions.schema.json
   - schema/d4-agents.schema.json
   - schema/d4-execution.schema.json
+  - schema/d4-runtime.schema.json
   - schema/CHANGELOG.md
   - scripts/compile-all.py
   - scripts/check-doc-links.py
@@ -90,6 +94,7 @@ scaffold_once:
   - d4.config.yaml
   - d4.contracts.yaml
   - d4.agents.yaml
+  - runtime.yaml
   - themes/
   - AGENTS.md
   - README.md

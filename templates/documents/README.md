@@ -22,6 +22,7 @@ template, replace `{{placeholders}}`, and keep the structure.
 | Exceptions | [`exceptions-template.yaml`](exceptions-template.yaml) | Recording a time-bounded accepted deviation |
 | Agent Profile | [`agent-profile-template.yaml`](agent-profile-template.yaml) | Declaring an agent's capabilities, paths, actions, and approvals |
 | Execution Request | [`execution-template.yaml`](execution-template.yaml) | Pre-flight binding of an agent, EWP, actions, approvals, and evidence |
+| Runtime Snapshot | [`runtime-snapshot-template.yaml`](runtime-snapshot-template.yaml) | Ingesting point-in-time runtime components, dependencies, and contract versions |
 | Decision Log | [`decision-log-template.md`](decision-log-template.md) | Capturing a decision with options and consequences (append-only) |
 | Progress Log | [`progress-log-template.md`](progress-log-template.md) | Session-by-session status while executing a plan |
 | Pull Request | [`pull-request-template.md`](pull-request-template.md) | PR descriptions that satisfy the D4 CI gates |

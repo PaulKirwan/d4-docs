@@ -6,6 +6,47 @@
 
 ---
 
+## 2026-12-15 — v1.7 Continuous Assurance (agent)
+
+**Status after session:** implementation and pilot complete; v1.7.0 release pending
+
+### Completed
+
+- [x] `schema/d4-runtime.schema.json` + `tools/d4_runtime.py`: runtime snapshot
+      schema, validation, listing, architecture/contract references, staleness.
+- [x] `tools/d4_drift.py`: missing/undeclared components and dependencies,
+      status/technology/contract-version drift, stale snapshots, stable JSON.
+- [x] `d4 assure --snapshot`: additive `drift` section with `--snapshot-now` and
+      `--max-age-hours`; report stays `assurance_version: "1.0"`.
+- [x] `tools/d4_portfolio.py`: registry/assurance/runtime rollup with
+      `ok`/`warning`/`critical`/`unassured` attention and stable JSON.
+- [x] Umbrella `d4 runtime`, `d4 drift`, `d4 portfolio`; manifest, starter
+      runtime example, template, and full gate updated.
+- [x] Payment runtime example and refreshed `1.7.0` goldens/version strings.
+- [x] Guides `docs/runtime.md`, `docs/drift.md`, `docs/portfolio.md`; spec §9.7,
+      quick reference, skill, migration notes, indexes, and changelog.
+- [x] Tests for runtime, all drift classes, assurance drift integration, and
+      portfolio mapping/attention.
+- [x] Data-platform pilot: clean snapshot validates (87 components, 109
+      dependencies, 1 contract); drift finds G105/G107/G108/G109/G111 and
+      undeclared G106; core assurance/portfolio clean `ok`, full scan warnings
+      `warning`, drift portfolio `critical`.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `352 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 120 files; broken links: 0`.
+- Pilot: `docs/internal/pilot-data-platform-v1.7.md`.
+
+### Next Session
+
+1. Tag `v1.7.0` and publish the release.
+2. Ask the data-platform agent to run the runtime snapshot/drift/portfolio
+   workflow against its real compose environment.
+
+---
+
 ## 2026-12-15 — v1.6 Governed Agent Execution (agent)
 
 **Status after session:** v1.6.0 released

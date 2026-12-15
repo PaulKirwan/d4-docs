@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.6.0
+**Status:** Definitive — v1.7.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.6.0` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.7.0` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1134,10 +1134,94 @@ rejection and passing evidence for completion.
 v1.6 does not provide an agent runtime, sandbox, secret injection, model/prompt
 management, or an identity provider for approvals.
 
+### 9.7 Continuous assurance (v1.7)
+
+**Runtime snapshots.** A separate `*.runtime.yaml` (or another explicit path)
+carries point-in-time observations produced by external tools. It declares
+`runtime_version` (`1.0`), `environment`, `collected_at`, `source` (`tool`,
+optional `version`/`notes`), optional `system`, and optional `components`,
+`dependencies`, and `contracts` lists. A component records an observed
+`CNT`/`CMP` ID, `status` (`running`, `degraded`, `stopped`, `unknown`), and
+optional name, version, instance count, timestamp, technology, and attributes.
+A dependency records observed `source` and `target` node IDs and optional
+protocol/timestamp. A contract records an indexed contract ID, observed
+version, and optional timestamp. Timestamps are timezone-aware ISO 8601.
+
+D4 validates snapshots and their optional architecture/contract references
+(`d4 runtime validate`, `d4 runtime list`). Snapshots are input evidence; D4
+never collects live runtime data, stores metrics, or edits the snapshot.
+
+**Drift detection.** `d4 drift` compares a snapshot with declared architecture
+and an optional contract index:
+
+- active declared `CNT`/`CMP` elements missing from the snapshot;
+- observed components not declared in the architecture;
+- status drift where a declared `planned`/`deprecated` component is observed
+  `running`;
+- technology drift where an observed `technology` is not a declared `tech_stack`
+  value (case-insensitive exact match);
+- active declared non-person relationships missing from observed dependencies;
+- observed dependencies not declared in the architecture;
+- contract versions that differ from the contract index, or observed contracts
+  not in the index;
+- stale snapshots older than `--max-age-hours` (default 24), with `--now` for a
+  deterministic clock.
+
+Person relationships (`PER-*`) are excluded from runtime dependency comparison.
+Snapshots are environment-scoped; a partial snapshot can report missing
+components. Exit codes are `0` clean, `1` drift, and `2` usage/load error.
+
+**Assurance integration.** `d4 assure --snapshot <file>` adds a `drift` section
+carrying the snapshot path, environment, collection timestamp, component/
+dependency/contract counts, summary, and findings. `--snapshot-now` and
+`--max-age-hours` control the staleness clock and threshold. The report remains
+`assurance_version: "1.0"`; the section is additive and existing sections are
+unchanged.
+
+**Portfolio rollup.** `d4 portfolio` loads a registry, optional assurance JSON
+reports, and optional runtime snapshots. Reports map to systems through
+`provenance.sidecars`; snapshots map through the top-level `system` field or a
+single unambiguous ID prefix. Each system receives an attention level:
+
+- `unassured` when no assurance report is supplied;
+- `critical` when the assurance report or a drift comparison has errors;
+- `warning` when either has warnings or the assurance report status is
+  `findings`;
+- `ok` otherwise.
+
+The rollup does not re-run the scan/contracts/EWP/evidence/execution
+validators; drift is computed with the shared comparator against the system
+sidecar. Exit codes are `0` all `ok`, `1` attention required, and `2`
+usage/mapping/load error.
+
+| Range | Validator |
+| :--- | :--- |
+| `D4-G100` | Runtime snapshot schema/version/duplicate/load error |
+| `D4-G101` | Runtime component reference or consistency finding |
+| `D4-G102` | Runtime contract not in the contract index |
+| `D4-G103` | Runtime timestamp invalid or in the future |
+| `D4-G104` | Runtime snapshot stale |
+| `D4-G105` | Active declared component missing from the runtime snapshot |
+| `D4-G106` | Undeclared runtime component |
+| `D4-G107` | Component status drift (`planned`/`deprecated` observed running) |
+| `D4-G108` | Technology drift |
+| `D4-G109` | Active declared dependency missing from the snapshot |
+| `D4-G110` | Undeclared runtime dependency |
+| `D4-G111` | Contract version drift |
+| `D4-G112` | Runtime contract not in the contract index (drift) |
+| `D4-G113` | Drift usage/input error |
+| `D4-G114` | Portfolio configuration/mapping/load error |
+| `D4-G115`–`D4-G119` | Reserved for continuous-assurance refinements |
+
+v1.7 is ingestion and deterministic comparison, not an observability platform,
+collector, daemon, dashboard, or remediation engine. External tooling handles
+collection and scheduling; D4 consumes the resulting snapshots.
+
 ## 10. Changelog
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-15 | 1.7.0 | Continuous Assurance: runtime snapshot validation, declared-vs-observed drift detection with staleness, additive `d4 assure --snapshot` drift section, and registry-level portfolio attention rollup. No sidecar schema change. |
 | 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and assurance execution section. No runtime or sidecar schema change. |
 | 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and an assurance execution section. No runtime or sidecar schema change. |
 | 2026-12-14 | 1.5.1 | Edge-aware Draw.io label placement: other edges' segments are obstacles, with a two-pass fallback that preserves node/label clearance. No model or schema change. |

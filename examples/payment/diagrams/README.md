@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5102cb6f3f46a31181f273ee65a7da568bbe37e4fd467f601a498261f3976140 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/1.6.0 -->
+<!-- d4-generated: model-sha256=5102cb6f3f46a31181f273ee65a7da568bbe37e4fd467f601a498261f3976140 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/1.7.0 -->
 # [SYS-PAY] Payment Processing Platform — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../system.arch.yaml)

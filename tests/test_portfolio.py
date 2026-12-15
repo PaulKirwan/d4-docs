@@ -1,0 +1,152 @@
+"""Portfolio rollup tests (v1.7)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import yaml
+
+from conftest import EXAMPLE, EXAMPLE_ARCH, run_d4, run_tool
+
+RUNTIME = EXAMPLE / "runtime.yaml"
+NOW = "2026-12-15T23:00:00Z"
+
+
+def write_registry(tmp_path: Path) -> Path:
+    path = tmp_path / "d4.registry.yaml"
+    path.write_text(yaml.safe_dump({
+        "registry_version": "1.0",
+        "systems": [{
+            "id": "SYS-PAY",
+            "sidecar": str(EXAMPLE_ARCH),
+            "version": "1.0.0",
+        }],
+    }, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def make_report(tmp_path: Path, arch: Path = EXAMPLE_ARCH,
+                name: str = "assurance.json") -> Path:
+    path = tmp_path / name
+    result = run_tool(
+        "d4_assure.py", "--arch", str(arch),
+        "--generated-at", "2026-12-15T00:00:00Z", "--json", "--out", str(path))
+    assert result.returncode == 0, result.stdout + result.stderr
+    return path
+
+
+def portfolio(registry: Path, *args: str):
+    return run_tool(
+        "d4_portfolio.py", "--registry", str(registry), "--now", NOW,
+        *args, "--json")
+
+
+def write_runtime(tmp_path: Path, data: dict, name: str = "runtime.yaml") -> Path:
+    path = tmp_path / name
+    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def test_clean_registry_report_and_snapshot_passes(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    result = portfolio(
+        registry, "--assurance", str(report), "--runtime", str(RUNTIME))
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "ok"
+    assert payload["summary"]["systems"] == 1
+    assert payload["summary"]["ok"] == 1
+    system = payload["systems"][0]
+    assert system["id"] == "SYS-PAY"
+    assert system["attention"] == "ok"
+    assert system["assurance"]["status"] == "pass"
+    assert system["drift"]["status"] == "ok"
+
+
+def test_umbrella_portfolio_delegates(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    result = run_d4(
+        "portfolio", "--registry", str(registry),
+        "--assurance", str(report), "--runtime", str(RUNTIME),
+        "--now", NOW, "--json")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_drift_marks_system_critical(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    data = yaml.safe_load(RUNTIME.read_text(encoding="utf-8"))
+    for component in data["components"]:
+        if component["id"] == "SYS-PAY.CNT-API.CMP-ROUTER":
+            component["technology"] = "Rust"
+    snapshot = write_runtime(tmp_path, data)
+    result = portfolio(
+        registry, "--assurance", str(report), "--runtime", str(snapshot))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "attention"
+    system = payload["systems"][0]
+    assert system["attention"] == "critical"
+    assert any(finding["code"] == "D4-G108"
+               for finding in system["drift"]["findings"])
+
+
+def test_assurance_error_marks_system_critical(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    data["status"] = "error"
+    data["summary"]["errors"] = 1
+    report.write_text(json.dumps(data), encoding="utf-8")
+    result = portfolio(registry, "--assurance", str(report))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert payload["systems"][0]["attention"] == "critical"
+
+
+def test_missing_assurance_marks_system_unassured(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    result = portfolio(registry, "--runtime", str(RUNTIME))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    system = payload["systems"][0]
+    assert system["attention"] == "unassured"
+    assert system["assurance"] is None
+    assert system["drift"]["status"] == "ok"
+    assert payload["summary"]["unassured"] == 1
+
+
+def test_unknown_report_system_fails(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    data["provenance"]["sidecars"][0]["path"] = "/tmp/not-registered.arch.yaml"
+    report.write_text(json.dumps(data), encoding="utf-8")
+    result = portfolio(registry, "--assurance", str(report))
+    assert result.returncode == 2
+    assert "D4-G114" in result.stderr
+    assert "not in registry" in result.stderr
+
+
+def test_unknown_runtime_system_fails(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    data = yaml.safe_load(RUNTIME.read_text(encoding="utf-8"))
+    data["system"] = "SYS-NOPE"
+    snapshot = write_runtime(tmp_path, data)
+    result = portfolio(registry, "--runtime", str(snapshot))
+    assert result.returncode == 2
+    assert "D4-G114" in result.stderr
+    assert "unregistered system SYS-NOPE" in result.stderr
+
+
+def test_portfolio_json_is_stable(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    args = ("--assurance", str(report), "--runtime", str(RUNTIME))
+    first = portfolio(registry, *args)
+    second = portfolio(registry, *args)
+    assert first.returncode == second.returncode == 0
+    assert first.stdout == second.stdout

@@ -195,3 +195,34 @@ the v1.4/v1.5 artifacts remain compatible.
   and schemas; add an agent profile and an execution request to CI.
 - **Deferred:** actual execution, sandboxing, secret injection, model/prompt
   management, and an identity provider for approvals.
+
+## 11. v1.7 Continuous Assurance migration
+
+v1.7 adds runtime evidence ingestion, drift detection, and portfolio rollup. The
+`.arch.yaml` sidecar schema remains `1.0`; v1.4–v1.6 artifacts remain
+compatible.
+
+- **New artifact:** `*.runtime.yaml` (`runtime_version: "1.0"`) containing
+  `environment`, `collected_at`, `source`, and optional components,
+  dependencies, and contracts. Start from
+  [`templates/documents/runtime-snapshot-template.yaml`](../../templates/documents/runtime-snapshot-template.yaml).
+  External tools own collection; D4 validates and compares snapshots only.
+- **New commands:** `d4 runtime validate` / `d4 runtime list`, `d4 drift`, and
+  `d4 portfolio`.
+- **Drift:** `d4 drift --runtime <file> --arch <sidecar> [--contracts <file>]`
+  reports missing/undeclared components and dependencies, status/technology
+  drift, contract-version drift, and stale snapshots (`--max-age-hours`, default
+  24). `--now` fixes the staleness clock for deterministic runs.
+- **Assurance:** `d4 assure --snapshot <file>` adds an additive `drift` section
+  while keeping `assurance_version: "1.0"`. Use `--snapshot-now` and
+  `--max-age-hours` for deterministic staleness.
+- **Portfolio:** `d4 portfolio --registry d4.registry.yaml --assurance <report>
+  --runtime <snapshot>` maps inputs to registered systems and emits per-system
+  attention (`ok`, `warning`, `critical`, `unassured`). It does not re-run the
+  scan/contracts/EWP/evidence/execution validators.
+- **Safety boundary:** D4 does not collect live runtime data, run collectors or
+  daemons, host dashboards, or remediate drift.
+- **Upgrade:** run `tools/d4_init.py --update <target>` to vendor the new tools
+  and runtime schema, then add collector output and `d4 drift`/`d4 portfolio`
+  to CI as appropriate. Existing diagrams regenerate with the new provenance
+  generator string if you refresh tooling and compile.

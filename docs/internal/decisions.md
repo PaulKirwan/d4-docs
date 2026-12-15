@@ -2490,3 +2490,182 @@ indefinitely.
 - Positive: explicit high-impact gates with an audit trail.
 - Negative: approvals are declarative, not cryptographically verified.
 - Follow-ups: T-2.3/T-3.2; docs and tests.
+
+---
+
+## DEC-D4-063 — v1.7 scope is continuous assurance from snapshots
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-008
+
+### Context
+
+v1.6 governs pre-flight execution. The remaining gap is detecting whether the
+running system still matches the declared architecture and contracts. D4 should
+not become an observability collector or runtime daemon.
+
+### Decision
+
+- **v1.7 — Continuous Assurance:** ingest runtime snapshots from external tools,
+  detect drift against the declared model and contract index, and roll systems
+  into a portfolio view.
+- D4 does not collect live runtime data, run daemons, or remediate drift.
+- Runtime evidence is a versioned artifact, like EWP/evidence/execution.
+
+### Consequences
+
+- Positive: drift becomes deterministic and reviewable without owning
+  observability.
+- Negative: freshness depends on external collection and snapshot cadence.
+- Follow-ups: PLAN-D4-008; T-1.1–T-5.4.
+
+---
+
+## DEC-D4-064 — Runtime snapshots are a separate versioned artifact
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-008 T-1.1–T-1.4
+
+### Context
+
+Runtime observations are point-in-time data from external tools, not
+architecture model fields. Mixing them into `.arch.yaml` would corrupt the
+source-of-truth model and the frozen schema.
+
+### Decision
+
+- Add `*.runtime.yaml` with `runtime_version: "1.0"`.
+- A snapshot carries `environment`, `collected_at`, `source`, `components`,
+  `dependencies`, and `contracts`.
+- Components reference declared IDs; dependencies reference node ID pairs;
+  contracts reference contract IDs and observed versions.
+- Snapshots are never edited by D4; the source tool owns collection.
+
+### Consequences
+
+- Positive: declared model and observed snapshot stay separate.
+- Negative: another artifact and reference-mapping step.
+- Follow-ups: T-1.1–T-1.4; docs/templates.
+
+---
+
+## DEC-D4-065 — Drift compares active declared elements and contracts
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-008 T-2.1–T-2.4
+
+### Context
+
+A drift report must distinguish a missing runtime component from an undeclared
+one, and a version/status mismatch from a stale snapshot.
+
+### Decision
+
+- Compare active declared CNT/CMP with observed components:
+  missing, undeclared, status drift (`planned`/`deprecated` observed running),
+  technology drift.
+- Compare declared active relationships with observed dependencies:
+  missing and undeclared dependencies.
+- Compare declared contract versions with observed contract versions.
+- Report stale snapshots using `--max-age-hours` (default 24).
+- Inactive/planned elements are not treated as required runtime components, but
+  a runtime observation of a planned/deprecated element is status drift.
+
+### Consequences
+
+- Positive: actionable, non-destructive drift categories.
+- Negative: partial snapshots may report false missing components unless scoped
+  by environment or filtered inputs.
+- Follow-ups: T-2.1–T-2.4; document environment scope.
+
+---
+
+## DEC-D4-066 — D4 ingests snapshots; it does not collect runtime data
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-008 T-2.3
+
+### Context
+
+Collecting runtime state directly would require cloud/Kubernetes credentials,
+provider SDKs, long-running agents, and operational ownership. D4 should remain
+portable and deterministic.
+
+### Decision
+
+- D4 validates and compares snapshots only.
+- Snapshot freshness is checked from `collected_at`; stale snapshots are
+  findings, not a reason to query live systems.
+- External collectors are responsible for scheduling and authentication.
+
+### Consequences
+
+- Positive: no credentials or live dependencies in D4.
+- Negative: drift detection is only as fresh as the snapshot.
+- Follow-ups: T-2.3; docs must state the ingestion boundary.
+
+---
+
+## DEC-D4-067 — Portfolio is a rollup, not a new validator
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-008 T-4.1–T-4.4
+
+### Context
+
+Multiple systems need one attention view across assurance reports and drift
+snapshots. Re-running validators in the portfolio would duplicate logic and
+make reports inconsistent.
+
+### Decision
+
+- `d4 portfolio` loads a registry, assurance reports, and runtime snapshots.
+- It maps reports/snapshots to systems and rolls up existing status/findings.
+- Drift for a supplied snapshot is computed with the shared `d4 drift`
+  comparator against that system's registered sidecar.
+- Per-system attention is `ok`, `warning`, `critical`, or `unassured`.
+- It does not re-run the scan/contracts/EWP/evidence/execution assurance
+  validators or invent new severity rules beyond the inputs.
+
+### Consequences
+
+- Positive: consistent, fast portfolio rollup.
+- Negative: inputs must be generated by the individual commands first.
+- Follow-ups: T-4.1–T-4.4; CI artifact wiring docs.
+
+---
+
+## DEC-D4-068 — Drift is an additive `d4 assure` section
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-008 T-3.1–T-3.3
+
+### Context
+
+Teams already use `d4 assure` as the single CI report. Runtime drift should be
+visible there without breaking the report contract.
+
+### Decision
+
+- Add `--snapshot` to `d4 assure`.
+- Add a `drift` section with the snapshot path, counts, and findings.
+- Keep `assurance_version: "1.0"`; the section is additive.
+- Existing sections and exit-code semantics are unchanged.
+
+### Consequences
+
+- Positive: one report covers declared, implementation, execution, and runtime.
+- Negative: the report schema grows by one optional section.
+- Follow-ups: T-3.1–T-3.3; docs.

@@ -1,0 +1,17 @@
+runtime_version: "1.0"
+system: SYS-PORTFOLIO
+environment: test
+collected_at: "2026-12-15T12:00:00Z"
+source:
+  tool: fixture-collector
+  version: "1.0.0"
+
+components:
+  - id: SYS-PORTFOLIO.CNT-API
+    name: API
+    status: running
+    instances: 1
+    technology: Python
+
+dependencies: []
+contracts: []

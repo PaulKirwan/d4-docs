@@ -76,7 +76,11 @@ python3 tools/d4.py evidence index --evidence docs/planning/payment.evidence.yam
 python3 tools/d4.py evidence scan --arch system.arch.yaml --src src --tests tests --iac iac
 python3 tools/d4.py contracts compat --before old/openapi.yaml --after new/openapi.yaml --kind openapi
 python3 tools/d4.py exceptions validate --exceptions docs/planning/exceptions.yaml
-python3 tools/d4.py assure --arch system.arch.yaml --src src --tests tests --iac iac --contracts d4.contracts.yaml --ewp docs/planning/payment.ewp.yaml --evidence docs/planning/payment.evidence.yaml --agents d4.agents.yaml --execution docs/planning/payment.execution.yaml
+python3 tools/d4.py assure --arch system.arch.yaml --src src --tests tests --iac iac --contracts d4.contracts.yaml --ewp docs/planning/payment.ewp.yaml --evidence docs/planning/payment.evidence.yaml --agents d4.agents.yaml --execution docs/planning/payment.execution.yaml --snapshot runtime.yaml
+python3 tools/d4.py runtime validate --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
+python3 tools/d4.py runtime list --runtime runtime.yaml --json
+python3 tools/d4.py drift --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml --json
+python3 tools/d4.py portfolio --registry d4.registry.yaml --assurance reports/payment.assurance.json --runtime runtime.yaml --json
 python3 tools/d4.py agents validate --agents d4.agents.yaml
 python3 tools/d4.py execute validate --execution docs/planning/payment.execution.yaml --agents d4.agents.yaml --ewp docs/planning/payment.ewp.yaml
 python3 tools/d4.py execute check --execution docs/planning/payment.execution.yaml --agents d4.agents.yaml --ewp docs/planning/payment.ewp.yaml
@@ -102,7 +106,7 @@ These commands run from a scaffolded project; `d4_init.py` vendors the tools and
 
 v1.4 validates these artifacts. v1.5 adds annotation-aware scan, basic contract
 content/compatibility, evidence index, exceptions, and `d4 assure`. Permission
-enforcement is v1.6.
+enforcement is v1.6; continuous assurance is v1.7.
 
 ## Governed execution
 
@@ -116,15 +120,32 @@ enforcement is v1.6.
 - `deploy`, `delete`, and `network` require approved, unexpired approvals.
 - EWP lifecycle transitions are audited; completed requires passing evidence.
 
+## Continuous assurance
+
+- **Runtime snapshot** (`*.runtime.yaml`): point-in-time observations ingested
+  from an external collector. D4 validates and compares; it never collects live
+  runtime data.
+- **Drift** (`d4 drift`): compares active declared `CNT`/`CMP`, relationships,
+  technologies, and contract versions with the snapshot; reports missing,
+  undeclared, status/technology/contract drift, and stale snapshots.
+- **Assurance:** `d4 assure --snapshot <file>` adds a `drift` section with
+  optional `--snapshot-now` and `--max-age-hours` (default 24).
+- **Portfolio** (`d4 portfolio`): rolls registry, assurance reports, and runtime
+  snapshots into per-system attention (`ok`, `warning`, `critical`,
+  `unassured`).
+- **Codes:** `D4-G100`–`D4-G104` runtime validation/staleness; `D4-G105`–`D4-G112`
+  drift; `D4-G113` drift usage; `D4-G114` portfolio mapping/load.
+
 ## Verification
 
 - `d4 evidence scan` compares declared architecture with `@arch-id`/`@arch-rel`,
   Terraform/Kubernetes/Compose tags, and test names.
 - `d4 assure` produces one report across scan, contracts, EWP, evidence, diff,
-  and registry checks.
+  registry, execution, and optional runtime drift checks.
 - `D4-G050`–`D4-G055` scan findings; `D4-G070`–`D4-G077` contract content;
-  `D4-G080`/`D4-G081` exceptions.
-- Scan and assurance are read-only; they never modify the sidecar or source.
+  `D4-G080`/`D4-G081` exceptions; `D4-G090`–`D4-G099` agents/execution.
+- Scan, assurance, drift, and portfolio are read-only; they never modify the
+  sidecar, snapshot, or source.
 
 ## Readability
 

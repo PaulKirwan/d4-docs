@@ -1,0 +1,10 @@
+schema_version: "1.0"
+system:
+  id: SYS-PORTFOLIO
+  name: Portfolio Fixture
+  containers:
+    - id: SYS-PORTFOLIO.CNT-API
+      name: API
+      type: service
+      tech_stack: ["Python"]
+      status: active

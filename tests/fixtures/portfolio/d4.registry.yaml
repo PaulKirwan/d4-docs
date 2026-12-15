@@ -1,0 +1,5 @@
+registry_version: "1.0"
+systems:
+  - id: SYS-PORTFOLIO
+    sidecar: system.arch.yaml
+    version: "1.0.0"

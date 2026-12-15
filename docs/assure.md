@@ -1,4 +1,4 @@
-# Unified Assurance (`d4 assure`) (v1.5)
+# Unified Assurance (`d4 assure`) (v1.5; drift section v1.7)
 
 `d4 assure` runs the requested D4 validators and emits one deterministic report
 with provenance. It is a thin orchestrator: each section calls the shared
@@ -6,7 +6,8 @@ loader or validator rather than duplicating its logic.
 
 **Related:** [Specification](specification.md) · [Scan](scan.md) ·
 [Contracts](contracts.md) · [Evidence](evidence.md) · [Diff](diff.md) ·
-[Registry verification](registry-verify.md)
+[Registry verification](registry-verify.md) · [Runtime snapshots](runtime.md) ·
+[Drift](drift.md) · [Portfolio](portfolio.md)
 
 ## Sections
 
@@ -17,6 +18,7 @@ loader or validator rather than duplicating its logic.
 | `ewp` | `--ewp` | EWP lifecycle, architecture/contract references, evidence |
 | `evidence` | `--evidence` | Record subjects, provenance, artifacts, hashes |
 | `execution` | `--execution`, `--agents`, `--ewp` | EWP state, agent/EWP permission intersection, approvals, completion evidence |
+| `drift` | `--snapshot` | Declared-vs-observed runtime drift and snapshot staleness (v1.7) |
 | `diff` | `--before` and `--arch` | Semantic sidecar changes (informational) |
 | `registry` | `--registry` | Cross-system identity and references |
 
@@ -34,6 +36,7 @@ python3 tools/d4.py assure \
   --evidence docs/planning/payment.evidence.yaml \
   --agents d4.agents.yaml \
   --execution docs/planning/payment.execution.yaml \
+  --snapshot runtime.yaml --max-age-hours 24 \
   --json
 ```
 
@@ -49,6 +52,19 @@ python3 tools/d4.py assure \
 Exit codes: `0` pass, `1` findings, `2` usage/load error. `--strict` fails on
 warnings.
 
+## Runtime drift section (v1.7)
+
+`--snapshot <file>` loads a runtime snapshot and adds a `drift` section using
+the shared [drift comparator](drift.md) against the loaded architecture and
+optional `--contracts` index. `--snapshot-now <iso8601>` fixes the staleness
+clock and `--max-age-hours` sets the threshold (default `24`).
+
+The section is additive; `assurance_version` remains `"1.0"` and existing
+sections are unchanged. It carries `snapshot`, `environment`, `collected_at`,
+`components`, `dependencies`, `contracts`, `status`, `summary`, and `findings`.
+Drift errors or stale-snapshot warnings make the section `findings`; existing
+exception filtering applies to drift findings like any other section.
+
 ## Report
 
 ```json
@@ -56,7 +72,7 @@ warnings.
   "assurance_version": "1.0",
   "status": "pass",
   "tool": "d4-assure",
-  "tool_version": "1.5.0",
+  "tool_version": "1.7.0",
   "generated_at": "2026-12-14T00:00:00Z",
   "sections": {
     "scan": {"status": "ok", "summary": {"errors": 0, "warnings": 2}, ...},
@@ -107,7 +123,10 @@ time-bounded and auditable; they never modify the model or evidence.
 | `D4-G080` | Exception file/schema/duplicate error |
 | `D4-G081` | Exception expired or date-invalid |
 
-Section findings retain their own `D4-L*`, `D4-G*`, or contract codes.
+Section findings retain their own `D4-L*`, `D4-G*`, or contract codes,
+including runtime/drift/portfolio codes `D4-G100`–`D4-G114` for the drift
+section (see [runtime.md](runtime.md), [drift.md](drift.md), and
+[portfolio.md](portfolio.md)).
 
 ## CI pattern
 

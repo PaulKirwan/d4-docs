@@ -4,6 +4,54 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] — 2026-12-15
+
+**Status:** released. Tag `v1.7.0`.
+
+The v1.7 release adds Continuous Assurance: D4 ingests point-in-time runtime
+snapshots from external tools, compares them with the declared architecture and
+contract index to detect drift, includes a drift section in `d4 assure`, and
+rolls systems up into a portfolio attention view. D4 remains an
+ingestion/validation framework, not an observability collector or remediation
+engine. The sidecar schema remains `1.0`.
+
+### Added
+
+- `schema/d4-runtime.schema.json` and `tools/d4_runtime.py`: runtime snapshot
+  validation (`d4 runtime validate` / `d4 runtime list`) with environment,
+  source, components, dependencies, contracts, timestamps, and optional
+  architecture/contract references.
+- `tools/d4_drift.py` (`d4 drift`): missing/undeclared components and
+  dependencies, status/technology/contract-version drift, staleness
+  (`--max-age-hours`, default 24), and deterministic JSON/text output.
+- `d4 assure --snapshot`: additive `drift` section with `--snapshot-now` and
+  `--max-age-hours`; `assurance_version` remains `"1.0"`.
+- `tools/d4_portfolio.py` (`d4 portfolio`): registry, assurance-report, and
+  runtime-snapshot rollup with `ok`/`warning`/`critical`/`unassured` attention.
+- Payment runtime snapshot example, runtime snapshot document template, project
+  starter example, and data-platform drift/portfolio pilot evidence.
+- Guides: `docs/runtime.md`, `docs/drift.md`, and `docs/portfolio.md`.
+- Tests for runtime validation, every drift class, assurance drift integration,
+  and portfolio attention/mapping behavior.
+
+### Changed
+
+- The specification defines continuous assurance in §9.7 and reserves
+  `D4-G100`–`D4-G119` for runtime, drift, and portfolio findings.
+- The manifest, project starter, umbrella CLI, and full gate include the new
+  tools, schema, and checks.
+- The specification, contracts, and reference artifacts use the `1.7.0`
+  generator/version string; existing sidecar schema and v1.4–v1.6 artifacts
+  remain compatible.
+
+### Deferred
+
+- Live collection, cloud/Kubernetes API queries, metrics/log storage, and
+  long-running collectors or daemons.
+- Hosted dashboards/UI and automated remediation or deployment control.
+- Runtime security scanning, SBOM, vulnerability, and cost analysis.
+- Sidecar schema changes.
+
 ## [1.6.0] — 2026-12-15
 
 **Status:** released. Tag `v1.6.0`.

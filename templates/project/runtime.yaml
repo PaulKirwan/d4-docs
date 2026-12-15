@@ -1,0 +1,31 @@
+# Example runtime snapshot. Replace the SYS-EXAMPLE IDs with your system's
+# declared IDs before running `d4 runtime validate` or `d4 drift`.
+runtime_version: "1.0"
+system: SYS-EXAMPLE
+environment: example
+collected_at: "2026-01-01T00:00:00Z"
+source:
+  tool: example-collector
+  version: "0.1.0"
+  notes: Illustrative snapshot; no live runtime connection.
+
+components:
+  - id: SYS-EXAMPLE.CNT-API
+    name: Example API
+    version: "1.0.0"
+    instances: 1
+    status: running
+    technology: Python
+  - id: SYS-EXAMPLE.CNT-API.CMP-SERVICE
+    name: Example Service
+    version: "1.0.0"
+    instances: 1
+    status: running
+    technology: Python
+
+dependencies:
+  - source: SYS-EXAMPLE.CNT-API.CMP-SERVICE
+    target: EXT-EXAMPLE
+    protocol: HTTPS / JSON
+
+contracts: []

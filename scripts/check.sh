@@ -33,6 +33,9 @@ python3 -m py_compile \
   tools/d4_exceptions.py \
   tools/d4_agents.py \
   tools/d4_execute.py \
+  tools/d4_runtime.py \
+  tools/d4_drift.py \
+  tools/d4_portfolio.py \
   tools/d4_init.py \
   scripts/check-doc-links.py \
   scripts/check-docs-nav.py \
@@ -84,7 +87,26 @@ python3 tools/d4.py assure \
   --ewp examples/payment/payment.ewp.yaml \
   --evidence examples/payment/payment.evidence.yaml \
   --agents examples/payment/d4.agents.yaml \
-  --execution examples/payment/payment.execution.yaml --json >/dev/null
+  --execution examples/payment/payment.execution.yaml \
+  --snapshot examples/payment/runtime.yaml \
+  --snapshot-now 2026-12-15T23:00:00Z --json >/dev/null
+python3 tools/d4.py runtime validate \
+  --runtime examples/payment/runtime.yaml \
+  --arch examples/payment/system.arch.yaml \
+  --contracts examples/payment/d4.contracts.yaml \
+  --now 2026-12-15T23:00:00Z --json >/dev/null
+python3 tools/d4.py runtime list \
+  --runtime examples/payment/runtime.yaml --json >/dev/null
+python3 tools/d4.py drift \
+  --runtime examples/payment/runtime.yaml \
+  --arch examples/payment/system.arch.yaml \
+  --contracts examples/payment/d4.contracts.yaml \
+  --now 2026-12-15T23:00:00Z --json >/dev/null
+python3 tools/d4.py portfolio \
+  --registry tests/fixtures/portfolio/d4.registry.yaml \
+  --assurance tests/fixtures/portfolio/assurance.json \
+  --runtime tests/fixtures/portfolio/runtime.yaml \
+  --now 2026-12-15T23:00:00Z --json >/dev/null
 python3 tools/d4.py evidence index \
   --evidence examples/payment/payment.evidence.yaml --json >/dev/null
 python3 tools/d4.py exceptions validate \

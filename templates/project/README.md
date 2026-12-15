@@ -6,6 +6,7 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation**.
 - Architecture docs: `docs/architecture/`
 - Diagram theme: `themes/default.yaml` (copy and override for an in-house style)
 - Agent instructions: `AGENTS.md` and `skills/d4/SKILL.md`
+- Runtime snapshot example: `runtime.yaml` (replace IDs and populate from a collector)
 
 ## First steps
 
