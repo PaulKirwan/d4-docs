@@ -1,7 +1,7 @@
 # Plan: D4 v1.7 — Continuous Assurance
 
 **Plan ID:** PLAN-D4-008
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v1.7.0 published
 **Author:** Architecture
 **Date:** 2026-12-15
 **Parent:** [`plan-v1.6.md`](plan-v1.6.md) · [v1.6.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.6.0)
@@ -134,7 +134,7 @@ snapshot plus scan/contracts/EWP/evidence/execution still passes.
 **Verification:** clean registry/report passes; drift or assurance errors mark
 the system critical; missing assurance marks unassured.
 
-### Phase 5 — Docs, examples, pilot, release (Medium) — **pilot done; release pending**
+### Phase 5 — Docs, examples, pilot, release (Medium) — **done**
 
 **Changes:**
 

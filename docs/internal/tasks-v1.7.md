@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-008 (v1.7)
 
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v1.7.0 published
 **Last updated:** 2026-12-15
 **Plan:** [`plan-v1.7.md`](plan-v1.7.md)
 **Decisions:** DEC-D4-063–068
@@ -220,25 +220,25 @@
 
 ### T-5.4 — Release `v1.7.0`
 
-- **Status:** todo — pending release
+- **Status:** done — tag and GitHub Release published
 - **Depends on:** T-5.1–T-5.3
 - **Acceptance:**
-  - [ ] Version strings, changelog, spec, manifest, and schema descriptions
+  - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `1.7.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
-  - [ ] Release notes state added, changed, and deferred items.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
+  - [x] Release notes state added, changed, and deferred items.
 
 ---
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred.
-- [ ] Runtime snapshots validate.
-- [ ] Drift detects all documented classes and staleness.
-- [ ] `d4 assure --snapshot` includes the drift section.
-- [ ] Portfolio rolls up systems with attention levels.
-- [ ] Payment and data-platform pilots are recorded.
-- [ ] Existing v1.6 behavior is preserved.
-- [ ] `./scripts/check.sh` passes.
-- [ ] `v1.7.0` tagged and released.
+- [x] All tasks done or explicitly deferred.
+- [x] Runtime snapshots validate.
+- [x] Drift detects all documented classes and staleness.
+- [x] `d4 assure --snapshot` includes the drift section.
+- [x] Portfolio rolls up systems with attention levels.
+- [x] Payment and data-platform pilots are recorded.
+- [x] Existing v1.6 behavior is preserved.
+- [x] `./scripts/check.sh` passes.
+- [x] `v1.7.0` tagged and released.
