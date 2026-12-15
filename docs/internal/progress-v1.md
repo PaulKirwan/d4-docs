@@ -8,7 +8,7 @@
 
 ## 2026-12-15 — v1.6 Governed Agent Execution (agent)
 
-**Status after session:** implementation and pilot complete; v1.6.0 release pending
+**Status after session:** v1.6.0 released
 
 ### Completed
 
@@ -34,11 +34,16 @@
 - `python3 scripts/check-doc-links.py` → `checked 114 files; broken links: 0`.
 - Pilot: `docs/internal/pilot-data-platform-v1.6.md`.
 
+### Release
+
+- Tag `v1.6.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v1.6.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49514376184> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/49514378921> (green)
+
 ### Next Session
 
-1. Tag `v1.6.0` and publish the release.
-2. Ask the data-platform agent to run the agent/execution pre-flight.
-3. Plan v1.7 continuous assurance.
+1. Ask the data-platform agent to run the agent/execution pre-flight.
+2. Plan v1.7 continuous assurance.
 
 ---
 

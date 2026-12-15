@@ -1,7 +1,7 @@
 # Plan: D4 v1.6 — Governed Agent Execution
 
 **Plan ID:** PLAN-D4-007
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v1.6.0 published
 **Author:** Architecture
 **Date:** 2026-12-15
 **Parent:** [`plan-v1.5.md`](plan-v1.5.md) · [v1.5.1 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.5.1)
@@ -151,7 +151,7 @@ invalid transitions fail; completed without evidence fails.
 **Verification:** a clean execution passes; a denied execution fails the
 assurance report; existing sections are unchanged.
 
-### Phase 6 — Docs, examples, pilot, release (Medium) — **pilot done; release pending**
+### Phase 6 — Docs, examples, pilot, release (Medium) — **done**
 
 **Changes:**
 

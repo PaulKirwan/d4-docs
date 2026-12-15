@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-007 (v1.6)
 
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v1.6.0 published
 **Last updated:** 2026-12-15
 **Plan:** [`plan-v1.6.md`](plan-v1.6.md)
 **Decisions:** DEC-D4-056–062
@@ -15,8 +15,8 @@
 | 3 — Pre-flight boundary checks | 4 | 4 |
 | 4 — EWP lifecycle transitions | 4 | 4 |
 | 5 — Assurance integration | 3 | 3 |
-| 6 — Docs, examples, pilot, release | 4 | 3 |
-| **Total** | **23** | **22** |
+| 6 — Docs, examples, pilot, release | 4 | 4 |
+| **Total** | **23** | **23** |
 
 ---
 
@@ -269,14 +269,14 @@
 
 ### T-6.4 — Release `v1.6.0`
 
-- **Status:** todo — pending release
+- **Status:** done — tag and GitHub Release published
 - **Depends on:** T-6.1–T-6.3
 - **Acceptance:**
-  - [ ] Version strings, changelog, spec, manifest, and schema descriptions
+  - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `1.6.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
-  - [ ] Release notes state added, changed, and deferred items.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
+  - [x] Release notes state added, changed, and deferred items.
 
 ---
 
