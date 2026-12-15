@@ -77,6 +77,10 @@ The check enforces:
    record that references the EWP. With `--evidence`, a missing record is an
    error; without it, a warning.
 
+Path globs are matched against repository-relative paths after stripping only
+leading `./` segments. Dot-prefixed names such as `.github/workflows/d4.yml`
+are preserved, so patterns like `.github/**` match hidden directories.
+
 Exit codes: `0` pass, `1` findings, `2` usage/load error. `--strict` fails on
 warnings. `--today` fixes the approval-expiry clock for deterministic tests.
 

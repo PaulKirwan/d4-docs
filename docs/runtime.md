@@ -61,7 +61,7 @@ artifact from
 | `runtime_version` | yes | Schema major/minor; `1.0` is current |
 | `environment` | yes | Environment scope for the observation (for example `production`) |
 | `collected_at` | yes | Timezone-aware ISO 8601 collection timestamp |
-| `source.tool` | yes | Collector name; optional `version` and `notes` |
+| `source.tool` | yes | Collector name; optional `version` and `notes` (`notes` can record collector mode or why a field such as `technology` was omitted) |
 | `system` | no | `SYS-*` identity; used to map the snapshot to a registry system |
 | `components` | no | Observed containers and components |
 | `dependencies` | no | Observed directed runtime edges |

@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.7.0
+**Status:** Definitive — v1.7.1
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.7.0` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v1.7.1` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1117,8 +1117,10 @@ check` is a pre-flight boundary check:
   scoped to the action; agent/EWP requirements can add more actions;
 - a completed request has passing evidence that references the EWP.
 
-The check never runs the `command` field. The execution wrapper is responsible
-for enforcing the result and recording the outcome. See [`execution.md`](execution.md)
+The check never runs the `command` field. Path globs are matched against
+repository-relative paths after removing leading `./` segments only; dot-prefixed
+names such as `.github` are preserved. The execution wrapper is responsible for
+enforcing the result and recording the outcome. See [`execution.md`](execution.md)
 and [`agents.md`](agents.md).
 
 **Lifecycle transitions.** EWPs may carry an optional `transitions` list.
@@ -1221,6 +1223,7 @@ collection and scheduling; D4 consumes the resulting snapshots.
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-15 | 1.7.1 | Adoption patch: preserve dot-prefixed execution paths when matching globs (strip only leading `./`), and deduplicate auto-discovered registry sidecars by absolute normalized path so relative `--arch` paths are loaded once. No schema or model change. |
 | 2026-12-15 | 1.7.0 | Continuous Assurance: runtime snapshot validation, declared-vs-observed drift detection with staleness, additive `d4 assure --snapshot` drift section, and registry-level portfolio attention rollup. No sidecar schema change. |
 | 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and assurance execution section. No runtime or sidecar schema change. |
 | 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and an assurance execution section. No runtime or sidecar schema change. |

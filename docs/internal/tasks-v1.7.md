@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-008 (v1.7)
 
-**Status:** released — v1.7.0 published
+**Status:** v1.7.0 released; v1.7.1 adoption fixes in progress
 **Last updated:** 2026-12-15
 **Plan:** [`plan-v1.7.md`](plan-v1.7.md)
 **Decisions:** DEC-D4-063–068
@@ -230,6 +230,22 @@
   - [x] Release notes state added, changed, and deferred items.
 
 ---
+
+## v1.7.1 adoption fixes (2026-12-15)
+
+- [x] `d4 execute check`: strip only leading `./` segments so dot-prefixed paths
+      such as `.github/workflows/d4.yml` match `.github/**`.
+- [x] Add unit and end-to-end regression tests for dotfile path matching.
+- [x] `d4_linter.py`: deduplicate auto-discovered registry sidecars by absolute
+      normalized path; relative `--arch` paths no longer load a sidecar twice
+      or emit spurious `D4-L001` errors.
+- [x] Add regression test for auto-discovered registry with a relative `--arch`
+      path.
+- [x] Clarify `source.notes` collector/mapping provenance in runtime docs and
+      template; record data-platform feedback in pilot evidence.
+- [x] Regenerate `1.7.1` reference goldens and bump version strings.
+- [x] Full gate passes.
+- [ ] `v1.7.1` released.
 
 ## Done definition
 

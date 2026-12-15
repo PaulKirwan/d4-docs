@@ -1,7 +1,7 @@
 # Plan: D4 v1.7 — Continuous Assurance
 
 **Plan ID:** PLAN-D4-008
-**Status:** released — v1.7.0 published
+**Status:** v1.7.0 released; v1.7.1 adoption fixes in progress
 **Author:** Architecture
 **Date:** 2026-12-15
 **Parent:** [`plan-v1.6.md`](plan-v1.6.md) · [v1.6.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.6.0)

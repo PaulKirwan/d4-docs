@@ -6,6 +6,40 @@
 
 ---
 
+## 2026-12-15 — v1.7.1 adoption patch (agent)
+
+**Status after session:** implementation and verification complete; v1.7.1 release pending
+
+### Completed
+
+- [x] Read data-platform feedback `044-d4-v1.7-adoption.md`.
+- [x] Fixed `d4 execute check` dotfile path matching: strip only leading `./`
+      segments, preserving `.github/**` and similar patterns.
+- [x] Fixed `d4_linter.py` auto-registry sidecar deduplication using absolute
+      normalized paths; relative `--arch` paths no longer load duplicates or
+      emit `D4-L001`.
+- [x] Added unit/end-to-end path tests and relative auto-registry test.
+- [x] Clarified `source.notes` collector/mapping provenance; recorded adoption
+      feedback in pilot evidence.
+- [x] Bumped version/goldens to `1.7.1`; sidecar schema remains `1.0`.
+
+### Evidence
+
+- Data-platform feedback: 88 components, 135 dependencies, 4 contracts; drift
+  clean; assurance 6 sections, 0 errors, 38 warnings; portfolio `warning`.
+- `python3 -m pytest tests/ -q` → `355 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 120 files; broken links: 0`.
+- Regenerated payment, theme, and system-map goldens at generator `1.7.1`.
+
+### Next Session
+
+1. Tag `v1.7.1` and publish the release; reply to data-platform to drop the
+   local linter normalization patch.
+2. Begin v2.0 consolidation planning.
+
+---
+
 ## 2026-12-15 — v1.7 Continuous Assurance (agent)
 
 **Status after session:** v1.7.0 released

@@ -72,7 +72,7 @@ exception filtering applies to drift findings like any other section.
   "assurance_version": "1.0",
   "status": "pass",
   "tool": "d4-assure",
-  "tool_version": "1.7.0",
+  "tool_version": "1.7.1",
   "generated_at": "2026-12-14T00:00:00Z",
   "sections": {
     "scan": {"status": "ok", "summary": {"errors": 0, "warnings": 2}, ...},

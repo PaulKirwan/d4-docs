@@ -4,6 +4,38 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] — 2026-12-15
+
+**Status:** released. Tag `v1.7.1`.
+
+The v1.7.1 patch resolves two adoption bugs reported by data-platform after
+their v1.6/v1.7 pilot, and clarifies runtime provenance notes. No schema or
+model change.
+
+### Fixed
+
+- `d4 execute check` path matching now strips only leading `./` segments, so
+  dot-prefixed paths such as `.github/workflows/d4.yml` are preserved and match
+  patterns such as `.github/**`.
+- `d4_linter.py` deduplicates auto-discovered registry sidecars by absolute
+  normalized path. A relative `--arch` path matching a registry entry no longer
+  loads the same sidecar twice and reports `D4-L001` duplicate-ID errors.
+
+### Added
+
+- Regression tests for dotfile/dot-prefix path matching (unit and end-to-end)
+  and auto-discovered registry runs with relative `--arch` paths.
+- Adoption feedback evidence appended to
+  `docs/internal/pilot-data-platform-v1.7.md` (88 components, 135 dependencies,
+  4 contracts; clean drift; portfolio warning from 38 existing warnings).
+
+### Changed
+
+- Clarified that snapshot `source.notes` can record collector/mapping provenance
+  or why an optional field such as `technology` was omitted.
+- Reference artifacts and version strings use `1.7.1`; the sidecar schema remains
+  `1.0`.
+
 ## [1.7.0] — 2026-12-15
 
 **Status:** released. Tag `v1.7.0`.

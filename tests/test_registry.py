@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -151,6 +152,20 @@ def test_linter_resolves_cross_system_target(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     payload = lint_json(result)
     assert payload["summary"]["errors"] == 0
+
+
+def test_linter_auto_registry_with_relative_arch_path(tmp_path: Path) -> None:
+    sidecar = write_sidecar(tmp_path / "system.arch.yaml", "SYS-PAY", ["API"])
+    write_registry(
+        tmp_path / "d4.registry.yaml",
+        [{"id": "SYS-PAY", "sidecar": "system.arch.yaml"}],
+    )
+    relative = os.path.relpath(sidecar, REPO_ROOT)
+    result = run_linter("--arch", relative, "--json")
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = lint_json(result)
+    assert payload["summary"]["errors"] == 0
+    assert "D4-L001" not in [d["code"] for d in payload["diagnostics"]]
 
 
 def test_linter_without_registry_rejects_cross_system_target(tmp_path: Path) -> None:

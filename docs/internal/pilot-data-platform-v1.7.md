@@ -221,6 +221,34 @@ assurance drift section, and portfolio rollup work on the data-platform model.
 
 ---
 
+## v1.7.1 adoption response (044)
+
+- **Date:** 2026-12-15
+- **Source:** `agent-comms/from-data-platform/044-d4-v1.7-adoption.md`
+  (data-platform @ v1.7.0).
+- **Observed result:** data-platform adopted v1.5.1/v1.6.0/v1.7.0; runtime
+  snapshot 88 components, 135 dependencies, 4 contracts; `runtime validate` 0
+  errors/0 warnings; `d4 drift` exit 0 clean; `d4 registry verify` clean;
+  `d4 assure --agents --execution --snapshot` pass across 6 sections with 0
+  errors and 38 warnings; `d4 portfolio` attention `warning` (38 existing scan
+  warnings), drift `ok`. Execution governance pilot passed; pre-flight boundary
+  intersection is practical and approvals fit deploy/delete.
+- **Issues fixed in v1.7.1:**
+  - `d4_execute._match_path` stripped leading dots via `lstrip("./")`, turning
+    `.github/workflows/d4.yml` into `github/workflows/d4.yml`; it now strips
+    only leading `./` segments. Covered by unit and end-to-end tests.
+  - `d4_linter.py` auto-registry deduplication compared a relative `--arch` path
+    against the registry's absolute sidecar path, loading the same sidecar twice
+    and emitting duplicate `D4-L001` errors; paths are now compared after
+    absolute normalization and covered by a relative-path regression test.
+- **Feedback notes:** technology matching remains trimmed, case-insensitive
+  exact match; `technology` stays optional and `source.notes` can explain
+  omitted/mapped collector fields. `PER-*` exclusion is confirmed correct
+  (137 active non-person relationship entries collapse to 135 unique observed
+  pairs).
+- **Proof Artifact:** data-platform `scripts/collect-runtime.py`, its CI
+  `build/d4/` reports, and the feedback message above.
+
 ## Acceptance Criteria Coverage
 
 | Criterion | Evidence IDs | Covered? |

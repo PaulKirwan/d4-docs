@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v1.7.0
+**Status:** Definitive — v1.7.1
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -158,7 +158,8 @@ Rules:
 - Every registry `id` MUST match the loaded sidecar's `system.id`; a mismatch is
   `D4-L048`.
 - Registry sidecars participate in the same global node registry as `--arch`
-  sidecars.
+  sidecars. Sidecar paths are compared after absolute-path normalization, so a
+  relative `--arch` path that resolves to a registry entry is loaded once.
 - Relationship identity is `(system.id, REL-ID)`. The same short `REL-*` string
   MAY appear in different systems; within one system it remains unique. A short
   `@arch-rel` that is used by multiple systems produces `D4-L049` and should be

@@ -8,6 +8,8 @@ import yaml
 
 from conftest import EXAMPLE, run_tool
 
+from d4_execute import _match_path, _path_allowed
+
 EXECUTION = EXAMPLE / "payment.execution.yaml"
 AGENTS = EXAMPLE / "d4.agents.yaml"
 EWP = EXAMPLE / "payment.ewp.yaml"
@@ -74,6 +76,41 @@ def test_disallowed_path_fails(tmp_path: Path) -> None:
     result = check(write_execution(tmp_path, data))
     assert result.returncode == 1
     assert "D4-G097" in result.stdout
+
+
+def test_dotfile_and_dotprefix_paths_match() -> None:
+    assert _match_path(".github/**", ".github/workflows/d4.yml")
+    assert _match_path(".github/**", "./.github/workflows/d4.yml")
+    assert _match_path("src/**", "./src/app.py")
+    assert _match_path("**/.github/**", ".github/workflows/d4.yml")
+    assert not _match_path(".github/**", "github/workflows/d4.yml")
+    assert _path_allowed([".github/**"], [], ".github/workflows/d4.yml")
+
+
+def test_dotfile_path_is_allowed_end_to_end(tmp_path: Path) -> None:
+    agents = yaml.safe_load(AGENTS.read_text(encoding="utf-8"))
+    agents["agents"][0]["paths"]["allow"] = [".github/**"]
+    agent_path = tmp_path / "d4.agents.yaml"
+    agent_path.write_text(yaml.safe_dump(agents, sort_keys=False),
+                          encoding="utf-8")
+    ewp = yaml.safe_load(EWP.read_text(encoding="utf-8"))
+    ewp["packages"][0]["permissions"]["paths"]["allow"] = [".github/**"]
+    ewp_path = tmp_path / "payment.ewp.yaml"
+    ewp_path.write_text(yaml.safe_dump(ewp, sort_keys=False), encoding="utf-8")
+    execution = yaml.safe_load(EXECUTION.read_text(encoding="utf-8"))
+    execution["requests"][0]["actions"] = [{
+        "type": "write",
+        "paths": [".github/workflows/d4.yml"],
+        "status": "pending",
+    }]
+    execution_path = write_execution(tmp_path, execution)
+    result = run_tool(
+        "d4_execute.py", "check", "--execution", str(execution_path),
+        "--agents", str(agent_path), "--ewp", str(ewp_path),
+        "--today", "2026-12-15", "--json",
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert yaml.safe_load(result.stdout)["status"] == "ok"
 
 
 def test_deploy_requires_approval(tmp_path: Path) -> None:
