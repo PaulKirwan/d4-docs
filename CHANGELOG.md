@@ -4,6 +4,21 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.1] — 2026-12-18
+
+**Status:** released. Tag `v2.3.1`.
+
+The v2.3.1 patch fixes PlantUML rendering of generated `.puml` artifacts with
+the PlantUML CLI/server. The sidecar schema remains `1.0`.
+
+### Fixed
+
+- Generated PlantUML files now end with `@enduml`. The closing tag was
+  missing since v1.3; the PlantUML CLI/server (verified with
+  `plantuml/plantuml:1.2024.8`) rejects unterminated files with
+  "No diagram found", so server-side rendering of the committed artifacts
+  silently produced nothing. Contract §8.1 documents the rule.
+
 ## [2.3.0] — 2026-12-18
 
 **Status:** released. Tag `v2.3.0`.

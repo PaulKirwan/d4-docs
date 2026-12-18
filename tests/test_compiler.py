@@ -75,7 +75,7 @@ def test_provenance_header_fields(tmp_path, target, level):
         assert first.strip().startswith("<!-- d4-generated: ")
     assert "model-sha256=" in first and "sidecar-sha256=" in first
     assert f"level={level}" in first and f"target={target}" in first
-    assert "generator=d4-compiler/2.3.0" in first
+    assert "generator=d4-compiler/2.3.1" in first
     assert f"focus={'SYS-PAY.CNT-API' if level == 3 else '-'}" in first
 
 
@@ -102,6 +102,21 @@ def test_structurizr_target_renders(tmp_path):
     assert text.startswith("// d4-generated: ")
     assert "target=structurizr" in text
     assert "container SYS_PAY \"L2\"" in text
+
+
+def test_plantuml_output_is_closed(tmp_path):
+    """PlantUML CLI/server rendering rejects files without `@enduml`."""
+    for level, focus in ((1, None), (2, None), (3, "SYS-PAY.CNT-API")):
+        args = ["render", "--arch", str(EXAMPLE_ARCH), "--target",
+                "plantuml", "--level", str(level), "--out",
+                str(tmp_path / f"L{level}.puml")]
+        if focus:
+            args += ["--focus", focus]
+        result = run_compile(*args)
+        assert result.returncode == 0, result.stderr
+        text = (tmp_path / f"L{level}.puml").read_text(encoding="utf-8")
+        assert text.count("@startuml") == 1
+        assert text.rstrip().endswith("@enduml")
 
 
 def test_no_timestamps_or_env_values(tmp_path):

@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.3.0
+**Status:** Definitive — v2.3.1
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -202,7 +202,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.3.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.3.1" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -319,6 +319,9 @@ drawing it across the first row of children and their edges.
 
 - L1/L2: `!include <C4/C4_Container>`.
 - L3: `!include <C4/C4_Component>`.
+- Every file starts with `@startuml` and ends with `@enduml`; the PlantUML
+  CLI and server renderers reject unterminated files with
+  "No diagram found".
 - Define `AddElementTag` and `AddRelTag` for the palette, async, cross-boundary,
   and deprecated modifiers. Do not rely on default C4 colors.
 - The cross-boundary rel tag carries `$lineThickness` from
