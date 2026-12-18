@@ -40,8 +40,12 @@
 
 ### Next Session
 
-1. Send the data-platform adoption note; update their vendored compiler and
-   regenerate their drawio artifacts so actors render unstretched.
+1. Monitor data-platform verification/feedback on the v2.1.1 actor fix;
+   close the v2.1 adoption loop on confirmation.
+2. Start v2.2 planning: scoped warning budgets (`max_warnings_by_code`,
+   `max_section_warnings`) from data-platform feedback 045; v2.3 visual/print
+   polish (stronger external fill, print-friendly cross-boundary width,
+   optional `classic.yaml` theme) follows.
 
 ---
 
