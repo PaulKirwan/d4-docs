@@ -1,7 +1,7 @@
 # Plan: D4 v2.3 — Visual/Print Polish
 
 **Plan ID:** PLAN-D4-012
-**Status:** in progress
+**Status:** released — v2.3.0 published
 **Author:** Architecture
 **Date:** 2026-12-18
 **Parent:** [`plan-v2.2.md`](plan-v2.2.md) · [v2.2.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.2.0)

@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-012 (v2.3)
 
-**Status:** in progress
+**Status:** v2.3.0 released; data-platform adoption in progress
 **Last updated:** 2026-12-18
 **Plan:** [`plan-v2.3.md`](plan-v2.3.md)
 **Decisions:** DEC-D4-079, DEC-D4-080
@@ -70,23 +70,23 @@ pre-v2.1 look.
 
 ### T-2.3 — Release `v2.3.0`
 
-- **Status:** in progress
+- **Status:** done
 - **Depends on:** T-2.2
 - **Acceptance:**
   - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `2.3.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
-  - [ ] Release notes state added, changed, and deferred items.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
+  - [x] Release notes state added, changed, and deferred items.
   - [ ] Data-platform adoption note passed in the comms channel.
 
 ---
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred.
-- [ ] Default fill strengthened; cross-boundary width adapter-complete;
+- [x] All tasks done or explicitly deferred.
+- [x] Default fill strengthened; cross-boundary width adapter-complete;
       classic theme shipped and documented.
-- [ ] Spec/docs/artifacts/goldens/tests are updated.
-- [ ] `./scripts/check.sh` passes.
-- [ ] `v2.3.0` tagged and released.
+- [x] Spec/docs/artifacts/goldens/tests are updated.
+- [x] `./scripts/check.sh` passes.
+- [x] `v2.3.0` tagged and released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.3.0>
