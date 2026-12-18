@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-010 (v2.1)
 
-**Status:** v2.1.0 released; v2.1.1 actor-glyph patch in progress
+**Status:** v2.1.0 and v2.1.1 released
 **Last updated:** 2026-12-18
 **Plan:** [`plan-v2.1.md`](plan-v2.1.md)
 **Decisions:** DEC-D4-075–076
@@ -99,7 +99,7 @@ whole cell, so a 340×100 node box stretched the figure.
 - [x] Regenerate payment reference artifacts and theme-fixture goldens at
       `2.1.1`; bump compiler/linter/tool version strings.
 - [x] Full gate passes.
-- [ ] `v2.1.1` released.
+- [x] `v2.1.1` released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.1.1>
 
 ## Done definition
 

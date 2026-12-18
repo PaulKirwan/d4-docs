@@ -8,7 +8,7 @@
 
 ## 2026-12-18 — v2.1.1 Draw.io actor-glyph patch (agent)
 
-**Status after session:** v2.1.1 patch in progress
+**Status after session:** v2.1.1 released
 
 ### Completed
 
@@ -26,10 +26,21 @@
 - [x] Payment reference artifacts and theme-fixture goldens regenerated at
       `2.1.1`; compiler/linter/tool version strings bumped.
 
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `393 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 128 files; broken links: 0`.
+
+### Release
+
+- Tag `v2.1.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.1.1>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50390282697> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50390660557> (green)
+
 ### Next Session
 
-1. Run the full gate and link check; commit, tag `v2.1.1`, verify CI.
-2. Send the data-platform adoption note; update vendored compiler and
+1. Send the data-platform adoption note; update their vendored compiler and
    regenerate their drawio artifacts so actors render unstretched.
 
 ---

@@ -1,7 +1,7 @@
 # Plan: D4 v2.1 — Modern Default Visual Style
 
 **Plan ID:** PLAN-D4-010
-**Status:** v2.1.0 released; v2.1.1 actor-glyph patch in progress
+**Status:** v2.1.0 and v2.1.1 released
 **Author:** Architecture
 **Date:** 2026-12-18
 **Parent:** [`plan-v2.0.md`](plan-v2.0.md) · [v2.0.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.0.0)
