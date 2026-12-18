@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v2.1.1
+**Status:** Definitive — v2.2.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -1231,8 +1231,12 @@ collection and scheduling; D4 consumes the resulting snapshots.
 `rationale`, `notes`). Each tier declares optional `required_sections` from the
 assurance section names (`scan`, `contracts`, `ewp`, `evidence`, `execution`,
 `drift`, `diff`, `registry`), `max_errors` (default `0`), `max_warnings`
-(non-negative integer or `null` for unlimited; default `null`), and
-`max_snapshot_age_hours` (non-negative number or `null`; default `null`).
+(non-negative integer or `null` for unlimited; default `null`), optional v2.2
+scoped warning budgets — `max_warnings_by_code` (keys are governed diagnostic
+codes `D4-Gxxx`, values are non-negative integers) and `max_section_warnings`
+(keys are assurance section names, values are non-negative integers; both
+default to empty) — and `max_snapshot_age_hours` (non-negative number or
+`null`; default `null`).
 Systems without an assignment resolve to `default_tier`. Unknown keys, missing
 tier definitions, invalid tier references, and duplicate system assignments
 fail with `D4-G120`. `d4 policy validate` validates a policy; `d4 policy list`
@@ -1247,6 +1251,12 @@ assurance JSON report against the system's resolved tier:
 - report errors must not exceed `max_errors` and report status must not be
   `error` (`D4-G122`);
 - report warnings must not exceed `max_warnings` when set (`D4-G123`);
+- when `max_warnings_by_code` has entries, warning findings with each listed
+  code (counted across all sections from `sections[*].findings`) must not
+  exceed that entry (`D4-G126`);
+- when `max_section_warnings` has entries, warning findings in each listed
+  section must not exceed that entry (`D4-G127`); scoped budgets never relax
+  the total budget;
 - when `max_snapshot_age_hours` is set, the report's `drift` section must exist
   with a valid timezone-aware `collected_at` within the threshold relative to
   `--now` (or current UTC) (`D4-G124`);
@@ -1256,7 +1266,8 @@ assurance JSON report against the system's resolved tier:
 The system resolves from `--system` or a single `provenance.sidecars` sidecar.
 The conformance report has `conformance_version: "1.0"`, `status`
 (`conformant` or `non-conformant`), `policy`, `system` (`id`, `tier`,
-`tier_source`), `assurance` summary, resolved `requirements`, `findings`, and
+`tier_source`), `assurance` summary (including observed `warnings_by_code`
+and `warnings_by_section` counts), resolved `requirements`, `findings`, and
 `summary`; exit codes are `0` conformant, `1` non-conformant, and `2` error.
 Conformance consumes existing evidence; it does not re-run validators, modify
 reports, or approve exceptions.
@@ -1283,7 +1294,9 @@ automatic exception approval.
 | `D4-G123` | Assurance warning budget exceeded |
 | `D4-G124` | Snapshot freshness requirement unmet or drift data missing/invalid |
 | `D4-G125` | Conformance usage/input/report/mapping error |
-| `D4-G126`–`D4-G139` | Reserved for policy and conformance refinements |
+| `D4-G126` | Scoped per-code warning budget exceeded (v2.2) |
+| `D4-G127` | Scoped per-section warning budget exceeded (v2.2) |
+| `D4-G128`–`D4-G139` | Reserved for policy and conformance refinements |
 
 ## 10. Changelog
 
@@ -1291,6 +1304,7 @@ automatic exception approval.
 | :--- | :--- | :--- |
 | 2026-12-18 | 2.1.0 | Modern default visual style: softer palette, sans-serif typography stack, rounded component/external shapes, light canvas, and consistent typography/canvas application across adapters. No sidecar schema or semantic change. |
 | 2026-12-18 | 2.1.1 | Draw.io `umlActor` glyphs render at a fixed draw.io-native size with the node label in a companion `l-<id>` text cell; actor edge ports use compensating glyph-relative fractions. No sidecar schema or semantic change. |
+| 2026-12-18 | 2.2.0 | Scoped warning budgets: optional `max_warnings_by_code` and `max_section_warnings` tier fields in `d4.policy.yaml`, enforced by `d4 conformance` with `D4-G126`/`D4-G127` and surfaced through `d4 portfolio --policy`. `policy_version` stays `1.0`; no sidecar schema change. |
 | 2026-12-18 | 2.0.0 | Operational Conformance and Risk-Based Governance: versioned `d4.policy.yaml` risk tiers and system assignments, deterministic `d4 conformance` evaluation of assurance reports, additive `d4 portfolio --policy` risk/conformance attention, and consolidated governance overview. No sidecar schema change. |
 | 2026-12-15 | 1.7.1 | Adoption patch: preserve dot-prefixed execution paths when matching globs (strip only leading `./`), and deduplicate auto-discovered registry sidecars by absolute normalized path so relative `--arch` paths are loaded once. No schema or model change. |
 | 2026-12-15 | 1.7.0 | Continuous Assurance: runtime snapshot validation, declared-vs-observed drift detection with staleness, additive `d4 assure --snapshot` drift section, and registry-level portfolio attention rollup. No sidecar schema change. |

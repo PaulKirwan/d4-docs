@@ -34,6 +34,13 @@ tiers:
       - drift
     max_errors: 0
     max_warnings: 5
+    # Optional v2.2 scoped budgets: cap warnings by diagnostic code and by
+    # assurance section so known debt in one category cannot hide a new
+    # warning in another. Omit both keys to use the total budget only.
+    max_warnings_by_code:
+      D4-G0xx: 0  # "{{diagnostic code}}: {{budget}}"
+    max_section_warnings:
+      contracts: 0  # "{{assurance section}}: {{budget}}"
     max_snapshot_age_hours: 24
   critical:
     required_sections:

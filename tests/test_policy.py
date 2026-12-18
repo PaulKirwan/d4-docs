@@ -80,8 +80,60 @@ def test_policy_tier_defaults_apply(tmp_path: Path) -> None:
         assert tier["required_sections"] == []
         assert tier["max_errors"] == 0
         assert tier["max_warnings"] is None
+        assert tier["max_warnings_by_code"] == {}
+        assert tier["max_section_warnings"] == {}
         assert tier["max_snapshot_age_hours"] is None
     assert payload["systems"] == 0
+
+
+def test_scoped_budgets_default_to_empty(tmp_path: Path) -> None:
+    data = load_example()
+    data["tiers"]["high"].pop("max_warnings_by_code", None)
+    data["tiers"]["high"].pop("max_section_warnings", None)
+    result = validate(write_policy(tmp_path, data))
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    high = next(t for t in payload["tiers"] if t["name"] == "high")
+    assert high["max_warnings_by_code"] == {}
+    assert high["max_section_warnings"] == {}
+
+
+def test_invalid_code_budget_key_fails(tmp_path: Path) -> None:
+    data = load_example()
+    data["tiers"]["high"]["max_warnings_by_code"] = {"D4-X054": 2}
+    result = validate(write_policy(tmp_path, data))
+    assert result.returncode == 2
+    assert "D4-G120" in result.stderr
+    assert "D4-X054" in result.stderr
+
+
+def test_unknown_section_budget_key_fails(tmp_path: Path) -> None:
+    data = load_example()
+    data["tiers"]["high"]["max_section_warnings"] = {"governance": 2}
+    result = validate(write_policy(tmp_path, data))
+    assert result.returncode == 2
+    assert "D4-G120" in result.stderr
+    assert "'governance'" in result.stderr
+
+
+def test_negative_scoped_budget_fails(tmp_path: Path) -> None:
+    data = load_example()
+    data["tiers"]["high"]["max_warnings_by_code"] = {"D4-G054": -1}
+    result = validate(write_policy(tmp_path, data))
+    assert result.returncode == 2
+    assert "D4-G120" in result.stderr
+
+
+def test_policy_list_includes_scoped_budgets(tmp_path: Path) -> None:
+    data = load_example()
+    data["tiers"]["high"]["max_section_warnings"] = {"contracts": 2}
+    result = run_d4("policy", "list", "--policy",
+                    str(write_policy(tmp_path, data)), "--json")
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    high = next(t for t in payload["tiers"] if t["name"] == "high")
+    assert high["max_warnings_by_code"] == {"D4-G054": 2}
+    assert high["max_section_warnings"] == {"contracts": 2}
 
 
 def test_unknown_key_fails(tmp_path: Path) -> None:

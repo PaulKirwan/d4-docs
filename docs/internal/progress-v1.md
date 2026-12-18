@@ -6,6 +6,43 @@
 
 ---
 
+## 2026-12-18 — v2.2 scoped warning budgets (agent)
+
+**Status after session:** v2.2.0 implementation complete; release pending
+
+### Completed
+
+- [x] `d4.policy.yaml` tiers gain optional `max_warnings_by_code`
+      (`D4-Gxxx` → budget) and `max_section_warnings` (section → budget);
+      `policy_version` stays `1.0` and old policies validate unchanged.
+- [x] `d4 conformance` counts warning findings per code/section, emits
+      `D4-G126`/`D4-G127`, and reports observed
+      `warnings_by_code`/`warnings_by_section`; total `max_warnings` is
+      unchanged and never relaxed.
+- [x] `d4 portfolio --policy` flows the scoped findings through the existing
+      per-system conformance payload.
+- [x] Payment example policy demonstrates scoped budgets; policy template
+      documents them; DEC-D4-078 recorded.
+- [x] Spec §9.8, `policy.md`, `conformance.md`, `portfolio.md`,
+      `governance.md`, CHANGELOG, plan/tasks (PLAN-D4-011), docs index.
+- [x] Tests: policy loader/schema validation, per-code/per-section
+      enforcement, combined budgets, unchanged behavior without the fields,
+      portfolio flow-through; artifacts regenerated at `2.2.0`.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `405 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 131 files; broken links: 0`.
+
+### Next Session
+
+1. Commit, tag `v2.2.0`, verify CI, publish the release.
+2. Adopt v2.2 in data-platform (scoped budgets matching current counts),
+   regenerate artifacts, send comms, record pilot evidence.
+
+---
+
 ## 2026-12-18 — v2.1.1 Draw.io actor-glyph patch (agent)
 
 **Status after session:** v2.1.1 released

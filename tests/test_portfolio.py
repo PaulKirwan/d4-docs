@@ -164,7 +164,9 @@ def write_policy(tmp_path: Path, data: dict,
 
 def policy_data(default_tier: str = "low",
                 systems: list[dict] | None = None,
-                high_required: list[str] | None = None) -> dict:
+                high_required: list[str] | None = None,
+                high_by_code: dict[str, int] | None = None,
+                high_by_section: dict[str, int] | None = None) -> dict:
     return {
         "policy_version": "1.0",
         "default_tier": default_tier,
@@ -173,6 +175,10 @@ def policy_data(default_tier: str = "low",
             "medium": {},
             "high": {
                 "required_sections": high_required or [],
+                **({"max_warnings_by_code": high_by_code}
+                   if high_by_code is not None else {}),
+                **({"max_section_warnings": high_by_section}
+                   if high_by_section is not None else {}),
             },
             "critical": {},
         },
@@ -224,6 +230,40 @@ def test_policy_non_conformant_marks_system_critical(tmp_path: Path) -> None:
     assert system["conformance"]["status"] == "non-conformant"
     assert any(finding["code"] == "D4-G121"
                for finding in system["conformance"]["findings"])
+
+
+def test_policy_scoped_budget_findings_flow_through(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    data["status"] = "findings"
+    data["summary"]["warnings"] = 3
+    data["sections"]["scan"] = {
+        "status": "findings",
+        "summary": {"errors": 0, "warnings": 3},
+        "findings": [
+            {"code": "D4-G054", "severity": "warning", "message": "a"},
+            {"code": "D4-G054", "severity": "warning", "message": "b"},
+            {"code": "D4-G054", "severity": "warning", "message": "c"},
+        ],
+    }
+    report.write_text(json.dumps(data, indent=2, sort_keys=True),
+                      encoding="utf-8")
+    policy = write_policy(
+        tmp_path, policy_data(
+            systems=[{"id": "SYS-PAY", "tier": "high"}],
+            high_by_code={"D4-G054": 1}))
+    result = portfolio(
+        registry, "--assurance", str(report), "--runtime", str(RUNTIME),
+        "--policy", str(policy))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    system = payload["systems"][0]
+    assert system["attention"] == "critical"
+    assert system["conformance"]["status"] == "non-conformant"
+    assert any(finding["code"] == "D4-G126"
+               for finding in system["conformance"]["findings"])
+    assert payload["summary"]["non_conformant"] == 1
 
 
 def test_policy_unassigned_system_uses_default_tier(tmp_path: Path) -> None:

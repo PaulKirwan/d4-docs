@@ -4,6 +4,35 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] — 2026-12-18
+
+**Status:** released. Tag `v2.2.0`.
+
+The v2.2 release adds scoped warning budgets from data-platform v2.0 adoption
+feedback: tiers can cap warnings by diagnostic code and by assurance section so
+known debt in one category cannot hide a new warning in another. The sidecar
+schema remains `1.0` and existing policies validate unchanged.
+
+### Added
+
+- Optional tier fields `max_warnings_by_code` (`D4-Gxxx` → budget) and
+  `max_section_warnings` (assurance section → budget) in `d4.policy.yaml`
+  (DEC-D4-078); `d4 policy validate`/`list` support them.
+- `d4 conformance` counts warning findings per code (across the report) and
+  per section, emits `D4-G126`/`D4-G127` when a scoped budget is exceeded,
+  and reports observed `warnings_by_code`/`warnings_by_section` counts.
+- `d4 portfolio --policy` flows the scoped-budget findings through the
+  existing per-system conformance payload.
+
+### Changed
+
+- Scoped budgets never relax the total `max_warnings` budget; all budgets
+  must hold. Payment example policy demonstrates the fields; policy template
+  documents them.
+- Spec §9.8, `policy.md`, `conformance.md`, `portfolio.md`, and
+  `governance.md` describe the fields and diagnostics; reference artifacts
+  regenerated at `2.2.0`.
+
 ## [2.1.1] — 2026-12-18
 
 **Status:** released. Tag `v2.1.1`.

@@ -47,8 +47,12 @@ For the resolved system, the policy selects either its explicit assignment or
    `max_errors`; a report status of `error` is also non-conformant
    (`D4-G122`).
 3. **Warnings:** when `max_warnings` is not null, `summary.warnings` must not
-   exceed it (`D4-G123`). Warnings remain in the assurance report; policy does
-   not hide them.
+   exceed it (`D4-G123`). When `max_warnings_by_code` has entries, the count
+   of warning findings with each listed code across all sections must not
+   exceed that entry (`D4-G126`). When `max_section_warnings` has entries,
+   the count of warning findings in each listed section must not exceed that
+   entry (`D4-G127`). Scoped budgets never relax the total budget. Warnings
+   remain in the assurance report; policy does not hide them.
 4. **Freshness:** when `max_snapshot_age_hours` is not null, the report's
    `drift` section must exist with a timezone-aware `collected_at`; its age
    relative to `--now` (or current UTC when omitted) must not exceed the
@@ -80,7 +84,13 @@ explicitly; otherwise `D4-G125` fails with exit `2`.
   "assurance": {
     "report": "assurance.json",
     "status": "pass",
-    "summary": {"errors": 0, "warnings": 2, "checks": 6}
+    "summary": {
+      "errors": 0,
+      "warnings": 2,
+      "checks": 6,
+      "warnings_by_code": {"D4-G054": 2},
+      "warnings_by_section": {"scan": 2}
+    }
   },
   "requirements": {
     "required_sections": [
@@ -88,6 +98,8 @@ explicitly; otherwise `D4-G125` fails with exit `2`.
     ],
     "max_errors": 0,
     "max_warnings": 5,
+    "max_warnings_by_code": {"D4-G054": 2},
+    "max_section_warnings": {"contracts": 2},
     "max_snapshot_age_hours": 24.0
   },
   "findings": [],
@@ -144,6 +156,8 @@ system with risk tier and conformance and marks non-conformant systems
 | `D4-G123` | Assurance warning budget exceeded |
 | `D4-G124` | Snapshot freshness requirement unmet or drift data missing/invalid |
 | `D4-G125` | Conformance usage, report input, system mapping, or `--now` error |
+| `D4-G126` | Scoped per-code warning budget exceeded |
+| `D4-G127` | Scoped per-section warning budget exceeded |
 
 ## Boundaries
 

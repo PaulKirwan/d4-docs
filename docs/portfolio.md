@@ -74,6 +74,9 @@ assurance report using the shared [conformance](conformance.md) evaluator:
 - each system gains `risk` (`tier`, `source` = `explicit`/`default`) and
   `conformance` (`status` = `conformant`/`non-conformant`/`unassured`,
   `summary`, `findings`);
+- conformance findings include the v2.2 scoped-budget diagnostics
+  (`D4-G126` per code, `D4-G127` per section) when a tier configures
+  `max_warnings_by_code`/`max_section_warnings`;
 - a `non-conformant` system becomes attention `critical` (even if its base
   attention was `warning` or `ok`);
 - a system without an assurance report stays `unassured` with conformance

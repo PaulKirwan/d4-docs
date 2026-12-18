@@ -30,13 +30,15 @@ v2.0 makes risk proportionate and explicit:
 1. **Declare expectations.** A versioned `d4.policy.yaml` defines four closed
    tiers (`low`, `medium`, `high`, `critical`), a `default_tier`, and system
    assignments. Each tier sets required assurance sections, error/warning
-   budgets, and an optional snapshot freshness limit.
+   budgets (total plus optional v2.2 per-code and per-section scoped
+   budgets), and an optional snapshot freshness limit.
 2. **Produce evidence.** `d4 assure` runs the requested validators and writes
    an assurance report with provenance. `d4 drift` and `d4 assure --snapshot`
    add runtime drift evidence.
 3. **Evaluate conformance.** `d4 conformance` compares the assurance report
    with the resolved tier and emits `conformant` or `non-conformant` findings
-   (`D4-G120`–`D4-G125`).
+   (`D4-G120`–`D4-G127`; `D4-G126`/`D4-G127` are the v2.2 scoped per-code and
+   per-section warning budgets).
 4. **Roll up attention.** `d4 portfolio --policy` adds risk tier and
    conformance to each system; non-conformant systems become `critical` and
    unassured systems remain `unassured`. Without `--policy`, portfolio output

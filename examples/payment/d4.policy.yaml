@@ -25,6 +25,13 @@ tiers:
       - drift
     max_errors: 0
     max_warnings: 5
+    max_warnings_by_code:
+      # Reference scoped budgets: total warnings stay capped at 5 while
+      # specific known-debt codes are capped individually so a new warning
+      # in one category cannot hide under another.
+      D4-G054: 2
+    max_section_warnings:
+      contracts: 2
     max_snapshot_age_hours: 24
   critical:
     required_sections:

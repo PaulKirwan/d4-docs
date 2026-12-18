@@ -2978,3 +2978,49 @@ v2.1 adoption feedback reported actors as "very wide and stretched".
   contract §7.1/§7.2 gains the glyph and label-cell rules.
 - Follow-ups: compiler contract §7.1/§7.2; spec §4.1 renderer row;
   `tests/test_drawio_actors.py`.
+
+---
+
+## DEC-D4-078 — Scoped warning budgets are per-code and per-section, additive to the total budget
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-011; data-platform v2.0 adoption feedback (045)
+
+### Context
+
+The v2.0 total `max_warnings` counts all assurance warnings together. The
+data-platform pilot reported a masking risk: IaC-linkage warnings
+(`D4-G054`) and reference-only contract warnings (`D4-G077`) share one total,
+so a new contract warning can hide under known linkage debt. The pilot asked
+for section-specific or warning-code budgets (or severity classes).
+
+### Decision
+
+- Add optional tier fields to `d4.policy.yaml` (`policy_version` stays
+  `1.0`; existing policies validate unchanged):
+  - `max_warnings_by_code` — `D4-Gxxx` code to a maximum count of warning
+    findings with that code across the whole report;
+  - `max_section_warnings` — assurance section name to a maximum count of
+    warning findings in that section.
+- `d4 conformance` counts warning findings from `sections[*].findings`
+  (`severity == "warning"`), reports observed per-code/per-section counts in
+  the conformance report, and emits `D4-G126` (per code) / `D4-G127` (per
+  section) when a scoped budget is exceeded.
+- Scoped budgets never relax the total `max_warnings` budget; all budgets
+  must hold. Errors stay total-only (`max_errors` unchanged).
+- `d4 portfolio --policy` surfaces the findings through its existing
+  per-system conformance payload; no new portfolio shape.
+
+### Consequences
+
+- Positive: known debt cannot mask new warnings; budgets can be tightened
+  per category as findings close.
+- Negative: policies gain two more fields to reason about; conformance
+  reports gain observed-count keys.
+- Follow-ups: spec §9.8, `policy.md`, `conformance.md`, `portfolio.md`,
+  `governance.md`, `tests/test_policy.py`, `tests/test_conformance.py`,
+  `tests/test_portfolio.py`; payment policy fixture demonstrates the fields.
+
+---

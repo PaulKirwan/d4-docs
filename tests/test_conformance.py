@@ -75,8 +75,12 @@ def test_clean_report_explicit_system(tmp_path: Path) -> None:
         ],
         "max_errors": 0,
         "max_warnings": 5,
+        "max_warnings_by_code": {"D4-G054": 2},
+        "max_section_warnings": {"contracts": 2},
         "max_snapshot_age_hours": 24.0,
     }
+    assert payload["assurance"]["summary"]["warnings_by_code"] == {}
+    assert payload["assurance"]["summary"]["warnings_by_section"] == {}
     assert payload["findings"] == []
     assert payload["summary"] == {"errors": 0, "warnings": 0}
 
@@ -157,6 +161,127 @@ def test_null_warning_budget_allows_warnings(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     payload = json.loads(result.stdout)
     assert payload["system"]["tier"] == "low"
+    assert payload["status"] == "conformant"
+
+
+def findings_report() -> dict:
+    """Report with warning findings of two codes across two sections."""
+    return {
+        "assurance_version": "1.0",
+        "status": "findings",
+        "summary": {"errors": 0, "warnings": 4, "checks": 6},
+        "sections": {
+            "scan": {
+                "status": "findings",
+                "summary": {"errors": 0, "warnings": 3},
+                "findings": [
+                    {"code": "D4-G054", "severity": "warning", "message": "a"},
+                    {"code": "D4-G054", "severity": "warning", "message": "b"},
+                    {"code": "D4-G054", "severity": "warning", "message": "c"},
+                ],
+            },
+            "contracts": {
+                "status": "findings",
+                "summary": {"errors": 0, "warnings": 1},
+                "findings": [
+                    {"code": "D4-G077", "severity": "warning", "message": "d"},
+                ],
+            },
+            "ewp": {"status": "ok", "summary": {"errors": 0, "warnings": 0}},
+            "evidence": {"status": "ok", "summary": {"errors": 0, "warnings": 0}},
+            "execution": {"status": "ok", "summary": {"errors": 0, "warnings": 0}},
+            "drift": {
+                "status": "ok",
+                "summary": {"errors": 0, "warnings": 0},
+                "collected_at": "2026-12-15T12:00:00Z",
+            },
+        },
+        "provenance": {
+            "sidecars": [{"path": str(EXAMPLE_ARCH), "sha256": "0" * 64}],
+        },
+    }
+
+
+def test_observed_warning_counts_are_reported(tmp_path: Path) -> None:
+    policy_data = load_policy_data()
+    for tier in policy_data["tiers"].values():
+        tier.pop("max_warnings_by_code", None)
+        tier.pop("max_section_warnings", None)
+    policy = write_policy(tmp_path, policy_data)
+    report = write_report(tmp_path, findings_report())
+    result = conformance(report, "--system", "SYS-PAY", policy=policy)
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    summary = payload["assurance"]["summary"]
+    assert summary["warnings_by_code"] == {"D4-G054": 3, "D4-G077": 1}
+    assert summary["warnings_by_section"] == {"contracts": 1, "scan": 3}
+
+
+def test_code_budget_within_budget_is_conformant(tmp_path: Path) -> None:
+    policy_data = load_policy_data()
+    policy_data["tiers"]["high"]["max_warnings_by_code"] = {"D4-G054": 3}
+    policy = write_policy(tmp_path, policy_data)
+    report = write_report(tmp_path, findings_report())
+    result = conformance(report, "--system", "SYS-PAY", policy=policy)
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "conformant"
+
+
+def test_code_budget_exceeded_emits_g126(tmp_path: Path) -> None:
+    policy_data = load_policy_data()
+    policy_data["tiers"]["high"]["max_warnings_by_code"] = {"D4-G054": 2}
+    policy = write_policy(tmp_path, policy_data)
+    report = write_report(tmp_path, findings_report())
+    result = conformance(report, "--system", "SYS-PAY", policy=policy)
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    finding = next(f for f in payload["findings"] if f["code"] == "D4-G126")
+    assert "D4-G054" in finding["message"]
+    assert "exceed max_warnings_by_code budget 2" in finding["message"]
+
+
+def test_section_budget_exceeded_emits_g127(tmp_path: Path) -> None:
+    policy_data = load_policy_data()
+    policy_data["tiers"]["high"]["max_section_warnings"] = {"scan": 1}
+    policy = write_policy(tmp_path, policy_data)
+    report = write_report(tmp_path, findings_report())
+    result = conformance(report, "--system", "SYS-PAY", policy=policy)
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    finding = next(f for f in payload["findings"] if f["code"] == "D4-G127")
+    assert "'scan'" in finding["message"]
+    assert "exceed max_section_warnings budget 1" in finding["message"]
+
+
+def test_scoped_budgets_keep_total_budget(tmp_path: Path) -> None:
+    """A scoped budget does not relax the total max_warnings."""
+    policy_data = load_policy_data()
+    policy_data["tiers"]["high"]["max_warnings_by_code"] = {"D4-G054": 99}
+    policy_data["tiers"]["high"]["max_section_warnings"] = {"scan": 99}
+    policy = write_policy(tmp_path, policy_data)
+    data = findings_report()
+    data["summary"]["warnings"] = 6  # above the total budget of 5
+    result = conformance(write_report(tmp_path, data), "--system", "SYS-PAY",
+                         policy=policy)
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    codes = [f["code"] for f in payload["findings"]]
+    assert codes == ["D4-G123"]  # only the total budget fires
+
+
+def test_scoped_budgets_without_fields_unchanged(tmp_path: Path) -> None:
+    policy_data = load_policy_data()
+    for tier in policy_data["tiers"].values():
+        tier.pop("max_warnings_by_code", None)
+        tier.pop("max_section_warnings", None)
+    policy = write_policy(tmp_path, policy_data)
+    report = write_report(tmp_path, findings_report())
+    result = conformance(report, "--system", "SYS-PAY", policy=policy)
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["requirements"]["max_warnings_by_code"] == {}
+    assert payload["requirements"]["max_section_warnings"] == {}
     assert payload["status"] == "conformant"
 
 

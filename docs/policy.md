@@ -41,6 +41,10 @@ tiers:
       - drift
     max_errors: 0
     max_warnings: 5
+    max_warnings_by_code:
+      D4-G054: 2
+    max_section_warnings:
+      contracts: 2
     max_snapshot_age_hours: 24
   critical:
     required_sections:
@@ -82,6 +86,8 @@ Tier fields:
 | `required_sections` | `[]` | Assurance sections that must be present and not `error` |
 | `max_errors` | `0` | Maximum assurance errors allowed by the tier |
 | `max_warnings` | `null` | Maximum assurance warnings allowed; `null` means unlimited |
+| `max_warnings_by_code` | `{}` | Optional v2.2 scoped budget: diagnostic code (`D4-Gxxx`) to maximum warnings with that code in the report |
+| `max_section_warnings` | `{}` | Optional v2.2 scoped budget: assurance section name to maximum warnings in that section |
 | `max_snapshot_age_hours` | `null` | Maximum drift `collected_at` age in hours; `null` means no freshness requirement |
 
 Allowed `required_sections` values are the assurance section names: `scan`,
@@ -93,6 +99,25 @@ System assignment fields: `id` (`SYS-*`, unique), `tier`
 
 All four tier definitions are required so a policy is explicit about the risk
 model. Tier objects may omit fields; defaults apply as shown above.
+
+### Scoped warning budgets (v2.2)
+
+The total `max_warnings` counts all assurance warnings together, which can let
+a new warning in one category hide under known debt in another (data-platform
+feedback: IaC-linkage warnings masking contract warnings). Scoped budgets cap
+the same warnings independently:
+
+- `max_warnings_by_code` — keys are governed diagnostic codes (`D4-Gxxx`); the
+  value caps how many **warning findings with that code** the report may
+  contain across all sections.
+- `max_section_warnings` — keys are assurance section names; the value caps
+  how many **warning findings that section** may contain.
+
+Both are optional, additive, and never relax the total budget: a report must
+satisfy `max_warnings`, every `max_warnings_by_code` entry, and every
+`max_section_warnings` entry. Both keys may be empty; omitting them keeps
+v2.0 behavior. Warnings remain in the assurance report; policy never hides
+them.
 
 ## Commands
 
@@ -134,7 +159,9 @@ system without an explicit assignment resolves to `default_tier` with
 | `D4-G123` | Assurance warning budget exceeded |
 | `D4-G124` | Snapshot freshness requirement not met or drift data missing/invalid |
 | `D4-G125` | Conformance usage/input/report/mapping error |
-| `D4-G126`–`D4-G139` | Reserved for policy and conformance refinements |
+| `D4-G126` | Scoped per-code warning budget exceeded (v2.2) |
+| `D4-G127` | Scoped per-section warning budget exceeded (v2.2) |
+| `D4-G128`–`D4-G139` | Reserved for policy and conformance refinements |
 
 ## Boundaries
 
