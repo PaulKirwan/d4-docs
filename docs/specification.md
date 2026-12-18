@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v1.7.1
+**Status:** Definitive — v2.0.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -989,7 +989,7 @@ full [tooling reference](tooling.md):
 
 | Role | Skill | Pin | License | Risk |
 | :--- | :--- | :--- | :--- | :--- |
-| D4 core | `d4-architect-compiler` (internal) | repo `v1.7.1` | repository license | internal |
+| D4 core | `d4-architect-compiler` (internal) | repo `v2.0.0` | repository license | internal |
 | Mermaid authoring | `softaworks/agent-toolkit` (`mermaid-diagrams`) | `3027f20f3181758385a1bb8c022d4041dfb4de84` | MIT | low |
 | Mermaid rendering | `imxv/Pretty-mermaid-skills` (`pretty-mermaid`) | `e234ab73c2992f03c36db04fd55ebb90abca9c45` | MIT | low–medium |
 | Draw.io | `Agents365-ai/drawio-skill` | `6901378` (v3.5.0) | MIT | medium |
@@ -1219,14 +1219,76 @@ v1.7 is ingestion and deterministic comparison, not an observability platform,
 collector, daemon, dashboard, or remediation engine. External tooling handles
 collection and scheduling; D4 consumes the resulting snapshots.
 
+### 9.8 Operational conformance and risk-based governance (v2.0)
+
+**Governance policy.** A separate `d4.policy.yaml` carries `policy_version`
+(`1.0`), `default_tier`, closed tier definitions `low`, `medium`, `high`, and
+`critical`, and optional `systems` assignments (`id`, `tier`, optional `owner`,
+`rationale`, `notes`). Each tier declares optional `required_sections` from the
+assurance section names (`scan`, `contracts`, `ewp`, `evidence`, `execution`,
+`drift`, `diff`, `registry`), `max_errors` (default `0`), `max_warnings`
+(non-negative integer or `null` for unlimited; default `null`), and
+`max_snapshot_age_hours` (non-negative number or `null`; default `null`).
+Systems without an assignment resolve to `default_tier`. Unknown keys, missing
+tier definitions, invalid tier references, and duplicate system assignments
+fail with `D4-G120`. `d4 policy validate` validates a policy; `d4 policy list`
+lists tiers and assignments.
+
+**Operational conformance.** `d4 conformance --policy <file> --assurance
+<report.json> [--system <SYS-ID>] [--now <iso8601>]` evaluates an existing
+assurance JSON report against the system's resolved tier:
+
+- every `required_sections` entry must exist and must not have status `error`
+  (`D4-G121`);
+- report errors must not exceed `max_errors` and report status must not be
+  `error` (`D4-G122`);
+- report warnings must not exceed `max_warnings` when set (`D4-G123`);
+- when `max_snapshot_age_hours` is set, the report's `drift` section must exist
+  with a valid timezone-aware `collected_at` within the threshold relative to
+  `--now` (or current UTC) (`D4-G124`);
+- invalid use/input/mapping fails with `D4-G125`, and policy errors use
+  `D4-G120`.
+
+The system resolves from `--system` or a single `provenance.sidecars` sidecar.
+The conformance report has `conformance_version: "1.0"`, `status`
+(`conformant` or `non-conformant`), `policy`, `system` (`id`, `tier`,
+`tier_source`), `assurance` summary, resolved `requirements`, `findings`, and
+`summary`; exit codes are `0` conformant, `1` non-conformant, and `2` error.
+Conformance consumes existing evidence; it does not re-run validators, modify
+reports, or approve exceptions.
+
+**Portfolio integration.** `d4 portfolio --policy <file>` evaluates each
+registered system's assurance report with the same conformance logic and
+additively adds top-level `policy` (`path`, `default_tier`), per-system `risk`
+(`tier`, `source`) and `conformance` (`status`, `summary`, `findings`), and
+summary `conformant`/`non_conformant` counts. A non-conformant system becomes
+attention `critical`; a system without an assurance report remains `unassured`
+with conformance status `unassured`. Without `--policy`, portfolio output is
+unchanged and `portfolio_version` remains `"1.0"`.
+
+Risk classification is system-level in v2.0; component-level risk is not added
+to the sidecar schema. D4 does not provide live collection, dashboards,
+remediation, agent runtime, workflow execution, security/SBOM scanning, or
+automatic exception approval.
+
+| Range | Validator |
+| :--- | :--- |
+| `D4-G120` | Governance policy schema/version/duplicate/tier error |
+| `D4-G121` | Required assurance section missing or errored |
+| `D4-G122` | Assurance error budget exceeded or report status `error` |
+| `D4-G123` | Assurance warning budget exceeded |
+| `D4-G124` | Snapshot freshness requirement unmet or drift data missing/invalid |
+| `D4-G125` | Conformance usage/input/report/mapping error |
+| `D4-G126`–`D4-G139` | Reserved for policy and conformance refinements |
+
 ## 10. Changelog
 
 | Date | Version | Change |
 | :--- | :--- | :--- |
+| 2026-12-18 | 2.0.0 | Operational Conformance and Risk-Based Governance: versioned `d4.policy.yaml` risk tiers and system assignments, deterministic `d4 conformance` evaluation of assurance reports, additive `d4 portfolio --policy` risk/conformance attention, and consolidated governance overview. No sidecar schema change. |
 | 2026-12-15 | 1.7.1 | Adoption patch: preserve dot-prefixed execution paths when matching globs (strip only leading `./`), and deduplicate auto-discovered registry sidecars by absolute normalized path so relative `--arch` paths are loaded once. No schema or model change. |
 | 2026-12-15 | 1.7.0 | Continuous Assurance: runtime snapshot validation, declared-vs-observed drift detection with staleness, additive `d4 assure --snapshot` drift section, and registry-level portfolio attention rollup. No sidecar schema change. |
 | 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and assurance execution section. No runtime or sidecar schema change. |
-| 2026-12-15 | 1.6.0 | Governed Agent Execution: agent profiles, execution requests, pre-flight permission intersection, scoped/expiring approvals, EWP lifecycle transitions with an audit trail, and an assurance execution section. No runtime or sidecar schema change. |
 | 2026-12-14 | 1.5.1 | Edge-aware Draw.io label placement: other edges' segments are obstacles, with a two-pass fallback that preserves node/label clearance. No model or schema change. |
 | 2026-12-14 | 1.5.0 | Verified Implementation: annotation-aware evidence scan, declared-vs-annotated coverage, basic IaC linkage, contract content adapters and structural compatibility, unified `d4 assure` report, evidence index, and expiring exceptions. No sidecar schema change; runtime/agent execution remains later work. |
 | 2026-12-13 | 1.4.4 | Boundary-label patch: Draw.io boundary cells set `verticalAlign=top`, so the system/container title no longer sits across the first row of child nodes and edges. No model or schema change. |

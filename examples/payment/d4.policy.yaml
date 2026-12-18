@@ -1,0 +1,46 @@
+policy_version: "1.0"
+
+default_tier: low
+
+tiers:
+  low:
+    required_sections: []
+    max_errors: 0
+    max_warnings: null
+    max_snapshot_age_hours: null
+  medium:
+    required_sections:
+      - scan
+      - contracts
+    max_errors: 0
+    max_warnings: 25
+    max_snapshot_age_hours: null
+  high:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 5
+    max_snapshot_age_hours: 24
+  critical:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 0
+    max_snapshot_age_hours: 4
+
+systems:
+  - id: SYS-PAY
+    tier: high
+    owner: payments-team
+    rationale: Handles merchant settlements, ledger accounting, and payment data.
+    notes: Reference assignment for the payment example.

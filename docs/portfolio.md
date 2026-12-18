@@ -1,13 +1,15 @@
-# Portfolio Rollup (v1.7)
+# Portfolio Rollup (v1.7; risk policy v2.0)
 
 `d4 portfolio` rolls a registry, assurance reports, and runtime snapshots into
 one attention-oriented view. It aggregates existing statuses and drift findings
 so teams can see which systems are `ok`, need `warning` attention, are
-`critical`, or are `unassured`.
+`critical`, or are `unassured`. With `--policy` (v2.0), it also annotates each
+system with risk tier and operational conformance.
 
 **Related:** [Runtime snapshots](runtime.md) · [Drift detection](drift.md) ·
 [Unified assurance](assure.md) · [Registry verification](registry-verify.md) ·
-[Specification](specification.md)
+[Governance policy](policy.md) · [Conformance](conformance.md) ·
+[Governance overview](governance.md) · [Specification](specification.md)
 
 ## Command
 
@@ -26,6 +28,8 @@ Options:
 - `--runtime <file>` — runtime snapshot; repeat per system;
 - `--max-age-hours <hours>` — staleness threshold for drift (default `24`);
 - `--now <iso8601>` — fixed clock for deterministic staleness;
+- `--policy <file>` — optional `d4.policy.yaml` adding risk tier and
+  conformance annotation per system (v2.0);
 - `--json`, `--out <path>` — machine-readable output.
 
 Exit codes: `0` all systems `ok`, `1` attention required (any non-`ok` system),
@@ -60,6 +64,47 @@ Exit codes: `0` all systems `ok`, `1` attention required (any non-`ok` system),
 
 Missing assurance is `unassured` even if a snapshot is supplied; the drift
 findings are still included in the system entry.
+
+## Risk policy integration (v2.0)
+
+With `--policy d4.policy.yaml`, portfolio evaluates each registered system's
+assurance report using the shared [conformance](conformance.md) evaluator:
+
+- top-level `policy` records `path` and `default_tier`;
+- each system gains `risk` (`tier`, `source` = `explicit`/`default`) and
+  `conformance` (`status` = `conformant`/`non-conformant`/`unassured`,
+  `summary`, `findings`);
+- a `non-conformant` system becomes attention `critical` (even if its base
+  attention was `warning` or `ok`);
+- a system without an assurance report stays `unassured` with conformance
+  status `unassured`;
+- `summary` gains `conformant` and `non_conformant` counts;
+- `portfolio_version` remains `"1.0"` and **without `--policy` the report is
+  unchanged**.
+
+```json
+{
+  "policy": {"path": "d4.policy.yaml", "default_tier": "low"},
+  "systems": [
+    {
+      "id": "SYS-PAY",
+      "attention": "ok",
+      "risk": {"tier": "high", "source": "explicit"},
+      "conformance": {
+        "status": "conformant",
+        "summary": {"errors": 0, "warnings": 0},
+        "findings": []
+      }
+    }
+  ],
+  "summary": {"systems": 1, "ok": 1, "conformant": 1, "non_conformant": 0}
+}
+```
+
+The conformance findings retain `D4-G121`–`D4-G124`; invalid policy or
+conformance mapping errors surface policy `D4-G120` or portfolio `D4-G114`.
+Full conformance detail (requirements, policy resolution, assurance summary) is
+available from `d4 conformance`.
 
 ## Report
 
@@ -120,6 +165,7 @@ python3 tools/d4.py portfolio \
   --registry d4.registry.yaml \
   --assurance reports/payment.assurance.json \
   --runtime runtime.yaml \
+  --policy d4.policy.yaml \
   --json --out portfolio.json
 ```
 
@@ -133,3 +179,5 @@ or run remediation; external tooling can consume the report.
 | `D4-G114` | Portfolio configuration, mapping, or load error |
 | `D4-G100` | Runtime snapshot schema/load error while loading a portfolio snapshot |
 | `D4-G000` | Architecture sidecar load error while computing snapshot drift |
+| `D4-G120` | Governance policy schema/load/assignment error (`--policy`) |
+| `D4-G121`–`D4-G124` | Conformance findings surfaced per system (`--policy`) |

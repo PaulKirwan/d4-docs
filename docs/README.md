@@ -22,7 +22,10 @@ truth; diagrams and tickets are deterministic compiled views.
 - [Execution requests](execution.md) — pre-flight boundaries, approvals, and provenance (v1.6)
 - [Runtime snapshots](runtime.md) — ingested point-in-time observations from external collectors (v1.7)
 - [Drift detection](drift.md) — declared-vs-observed runtime comparison and staleness (v1.7)
-- [Portfolio rollup](portfolio.md) — registry-level assurance attention view (v1.7)
+- [Portfolio rollup](portfolio.md) — registry-level assurance attention view (v1.7; risk policy v2.0)
+- [Governance policy](policy.md) — risk tiers, budgets, freshness, and system assignments (v2.0)
+- [Operational conformance](conformance.md) — evaluate assurance reports against a risk policy (v2.0)
+- [Governance overview](governance.md) — consolidated intent-to-conformance chain and boundaries (v2.0)
 - [Publishing docs with Zensical](publishing.md) — static site build and nav checks
 - [Troubleshooting](troubleshooting.md) — common diagnostics and fixes
 - [Upgrading an existing project](upgrading.md) — tooling-only refresh via `--update`
@@ -78,6 +81,9 @@ Implementation history is kept separately and is not required to use D4:
 - [v1.7 plan](internal/plan-v1.7.md)
 - [v1.7 tasks](internal/tasks-v1.7.md)
 - [v1.7 pilot evidence](internal/pilot-data-platform-v1.7.md)
+- [v2.0 plan](internal/plan-v2.0.md)
+- [v2.0 tasks](internal/tasks-v2.0.md)
+- [v2.0 pilot evidence](internal/pilot-data-platform-v2.0.md)
 - [v1.4 pilot evidence](internal/pilot-data-platform-v1.4.md)
 - [Review inputs (2026-12-13)](internal/2026-12-13/README.md)
 - [Tasks](internal/tasks-v1.md)
@@ -106,7 +112,7 @@ The v1.4 JSON Schema, compiler, linter, reference example, tests, and CI gate
 are implemented, including configurable roots, themes, Zensical publishing, the
 doctor preflight, registry validation, layered Draw.io layout, named views,
 readability diagnostics, EWPs, contract references, evidence records, semantic
-diff, registry verification, agent/execution governance, and continuous
-assurance from ingested runtime snapshots.
-**v1.7.1 released 2026-12-15**. See the [changelog](../CHANGELOG.md) and the
-[conformance audit](internal/audit-v1.md).
+diff, registry verification, agent/execution governance, continuous assurance
+from ingested runtime snapshots, and risk-based governance policy/conformance.
+**v2.0.0 released 2026-12-18**. See the [changelog](../CHANGELOG.md) and the
+[governance overview](governance.md).

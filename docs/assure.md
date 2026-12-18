@@ -7,7 +7,8 @@ loader or validator rather than duplicating its logic.
 **Related:** [Specification](specification.md) · [Scan](scan.md) ·
 [Contracts](contracts.md) · [Evidence](evidence.md) · [Diff](diff.md) ·
 [Registry verification](registry-verify.md) · [Runtime snapshots](runtime.md) ·
-[Drift](drift.md) · [Portfolio](portfolio.md)
+[Drift](drift.md) · [Portfolio](portfolio.md) · [Governance policy](policy.md) ·
+[Conformance](conformance.md) · [Governance overview](governance.md)
 
 ## Sections
 
@@ -72,7 +73,7 @@ exception filtering applies to drift findings like any other section.
   "assurance_version": "1.0",
   "status": "pass",
   "tool": "d4-assure",
-  "tool_version": "1.7.1",
+  "tool_version": "2.0.0",
   "generated_at": "2026-12-14T00:00:00Z",
   "sections": {
     "scan": {"status": "ok", "summary": {"errors": 0, "warnings": 2}, ...},
@@ -127,6 +128,16 @@ Section findings retain their own `D4-L*`, `D4-G*`, or contract codes,
 including runtime/drift/portfolio codes `D4-G100`–`D4-G114` for the drift
 section (see [runtime.md](runtime.md), [drift.md](drift.md), and
 [portfolio.md](portfolio.md)).
+
+## Operational conformance (v2.0)
+
+The assurance JSON report is the input to
+[`d4 conformance`](conformance.md) and `d4 portfolio --policy`. A governance
+policy can require this report to include sections such as `scan`, `contracts`,
+`ewp`, `evidence`, `execution`, and `drift`, enforce error/warning budgets, and
+limit snapshot age. `d4 assure` itself is unchanged and remains
+`assurance_version: "1.0"`; conformance evaluates the emitted report against
+the policy.
 
 ## CI pattern
 

@@ -226,3 +226,36 @@ compatible.
   and runtime schema, then add collector output and `d4 drift`/`d4 portfolio`
   to CI as appropriate. Existing diagrams regenerate with the new provenance
   generator string if you refresh tooling and compile.
+
+## 12. v2.0 Operational Conformance and Risk-Based Governance migration
+
+v2.0 consolidates the governance chain and adds risk-based conformance. The
+`.arch.yaml` sidecar schema remains `1.0`; v1.4–v1.7 artifacts and reports
+remain compatible.
+
+- **New artifact:** `d4.policy.yaml` (`policy_version: "1.0"`) with
+  `default_tier`, four required tier definitions (`low`, `medium`, `high`,
+  `critical`), optional system assignments, per-tier `required_sections`,
+  `max_errors`, `max_warnings`, and `max_snapshot_age_hours`. Start from
+  [`templates/documents/policy-template.yaml`](../../templates/documents/policy-template.yaml).
+  Risk tiers are system-level in v2.0.
+- **New commands:** `d4 policy validate`, `d4 policy list`, and
+  `d4 conformance --policy <policy> --assurance <report> [--system <SYS>]`.
+  `d4 portfolio` accepts optional `--policy`.
+- **Conformance:** evaluates an existing assurance JSON report; it does not
+  re-run validators. Missing/error required sections (`D4-G121`), error budget
+  or report error (`D4-G122`), warning budget (`D4-G123`), and snapshot
+  freshness (`D4-G124`) produce `non-conformant` findings. Policy errors use
+  `D4-G120`; usage/input/mapping errors use `D4-G125`.
+- **Portfolio:** `d4 portfolio --policy` adds `policy`, per-system `risk` and
+  `conformance`, and summary `conformant`/`non_conformant` counts. Non-conformant
+  systems become `critical`; unassured stays `unassured`. Without `--policy`,
+  output is unchanged.
+- **Consolidation docs:** [`docs/governance.md`](../governance.md) links the
+  full chain; [`docs/policy.md`](../policy.md) and
+  [`docs/conformance.md`](../conformance.md) cover the new tools.
+- **Upgrade:** run `tools/d4_init.py --update <target>` to vendor the policy
+  schema/tools and include `d4.policy.yaml` in projects; add `d4 conformance`
+  (and optionally `d4 portfolio --policy`) after `d4 assure` in CI.
+- **Boundaries:** D4 remains without live collection, dashboards, remediation,
+  agent runtime, hosted workflow approval, or security/SBOM scanning.

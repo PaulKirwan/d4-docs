@@ -1,0 +1,49 @@
+# Example governance policy. Assign your system ID to a risk tier under
+# `systems` or rely on `default_tier`; tune tier requirements to your risk
+# appetite. Validate with:
+#   python3 tools/d4.py policy validate --policy d4.policy.yaml
+policy_version: "1.0"
+
+default_tier: low
+
+tiers:
+  low:
+    required_sections: []
+    max_errors: 0
+    max_warnings: null
+    max_snapshot_age_hours: null
+  medium:
+    required_sections:
+      - scan
+      - contracts
+    max_errors: 0
+    max_warnings: 25
+    max_snapshot_age_hours: null
+  high:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 5
+    max_snapshot_age_hours: 24
+  critical:
+    required_sections:
+      - scan
+      - contracts
+      - ewp
+      - evidence
+      - execution
+      - drift
+    max_errors: 0
+    max_warnings: 0
+    max_snapshot_age_hours: 4
+
+systems: []
+#  - id: SYS-EXAMPLE
+#    tier: medium
+#    owner: platform-team
+#    rationale: Example system risk assignment.

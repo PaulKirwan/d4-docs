@@ -7,6 +7,7 @@ This project uses **D4 — Decomposable Diagram-Driven Documentation**.
 - Diagram theme: `themes/default.yaml` (copy and override for an in-house style)
 - Agent instructions: `AGENTS.md` and `skills/d4/SKILL.md`
 - Runtime snapshot example: `runtime.yaml` (replace IDs and populate from a collector)
+- Governance policy example: `d4.policy.yaml` (tune risk tiers and assign your system)
 
 ## First steps
 

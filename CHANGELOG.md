@@ -4,6 +4,56 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] — 2026-12-18
+
+**Status:** released. Tag `v2.0.0`.
+
+The v2.0 release consolidates the v1.4–v1.7 governance chain and adds
+risk-based governance: a versioned governance policy declares four risk tiers
+and system assignments, deterministic operational conformance evaluates
+existing assurance reports against the resolved tier, and portfolio rollups
+surface risk tier and conformance. The sidecar schema remains `1.0`.
+
+### Added
+
+- `schema/d4-policy.schema.json` and `tools/d4_policy.py`: `d4.policy.yaml`
+  (`policy_version: "1.0"`) with `default_tier`, required tier definitions
+  (`low`, `medium`, `high`, `critical`), tier required sections, error/warning
+  budgets, snapshot freshness, and system assignments; `d4 policy validate` /
+  `d4 policy list`.
+- `tools/d4_conformance.py` and `d4 conformance`: deterministic evaluation of
+  an assurance JSON report against a system's risk tier with required-section,
+  error budget, warning budget, and snapshot-freshness findings
+  (`D4-G120`–`D4-G125`); `conformance_version: "1.0"` report.
+- `d4 portfolio --policy`: additive top-level policy metadata, per-system
+  `risk` and `conformance`, non-conformant systems become `critical`, unassured
+  systems remain `unassured`, and summary `conformant`/`non_conformant` counts.
+- Consolidated [governance overview](docs/governance.md) linking the full
+  intent-to-conformance chain, plus [policy](docs/policy.md) and
+  [conformance](docs/conformance.md) guides.
+- Payment governance policy example, policy document template, and project
+  starter `d4.policy.yaml`.
+- Tests for policy validation/listing, conformance rules/mapping/stability,
+  and portfolio risk-policy integration; data-platform conformance pilot.
+
+### Changed
+
+- The specification defines risk-based governance in §9.8 and reserves
+  `D4-G120`–`D4-G139` for policy and conformance findings.
+- The umbrella CLI (`d4 policy`, `d4 conformance`, `d4 portfolio --policy`),
+  manifest, project starter, and full gate include the new tools, schema, and
+  checks.
+- Version strings and reference goldens use `2.0.0`; existing v1.4–v1.7
+  artifacts, reports, and behavior without `--policy` remain compatible.
+- Removed a duplicate v1.6.0 specification changelog row during consolidation.
+
+### Deferred
+
+- Component-level risk classification; risk tiers are system-level in v2.0.
+- Policy approval workflow/UI, hosted policy authoring, and workflow engine.
+- Automatic exception approval, remediation, dashboards, and live collection.
+- Agent runtime/sandbox, security/SBOM scanning, and sidecar schema changes.
+
 ## [1.7.1] — 2026-12-15
 
 **Status:** released. Tag `v1.7.1`.

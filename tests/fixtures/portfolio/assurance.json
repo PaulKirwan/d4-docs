@@ -2,7 +2,7 @@
   "assurance_version": "1.0",
   "status": "pass",
   "tool": "d4-assure",
-  "tool_version": "1.7.1",
+  "tool_version": "2.0.0",
   "generated_at": "2026-12-15T12:00:00Z",
   "sections": {},
   "summary": {
@@ -12,7 +12,7 @@
   },
   "provenance": {
     "tool": "d4-assure",
-    "tool_version": "1.7.1",
+    "tool_version": "2.0.0",
     "generated_at": "2026-12-15T12:00:00Z",
     "sidecars": [
       {

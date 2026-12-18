@@ -6,6 +6,49 @@
 
 ---
 
+## 2026-12-18 — v2.0 Operational Conformance and Risk-Based Governance (agent)
+
+**Status after session:** implementation and pilot complete; v2.0.0 release pending
+
+### Completed
+
+- [x] `schema/d4-policy.schema.json` + `tools/d4_policy.py`: `d4.policy.yaml`
+      policy_version 1.0, closed risk tiers low/medium/high/critical,
+      `default_tier`, system assignments, required sections, error/warning
+      budgets, snapshot freshness; `d4 policy validate/list`.
+- [x] `tools/d4_conformance.py`: deterministic report-driven conformance
+      evaluation (`D4-G120`–`D4-G125`), `conformance_version: "1.0"`, system
+      inference/default tier, `--now` freshness, text/JSON output, exit 0/1/2.
+- [x] `d4 portfolio --policy`: additive `policy`, per-system `risk` and
+      `conformance`, non-conformant -> critical, unassured preserved, summary
+      conformant/non_conformant counts; no-policy output unchanged.
+- [x] Payment policy example, policy template, project starter policy;
+      umbrella `d4 policy` / `d4 conformance`; manifest/init/gate wired.
+- [x] Tests: policy, conformance, portfolio policy integration; version/golden
+      refresh to 2.0.0.
+- [x] Docs: governance overview, policy guide, conformance guide; portfolio,
+      assure, quick reference, skill, spec §9.8, migration notes, indexes,
+      changelog; removed duplicate 1.6.0 spec changelog row.
+- [x] Data-platform pilot: policy validate/list; strict warning budget
+      non-conformant (D4-G123), relaxed conformant, later clock stale
+      (D4-G124), subset report missing sections/errors (D4-G121/G122); portfolio
+      strict critical vs relaxed warning; no data-platform files modified.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `386 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 126 files; broken links: 0`.
+- Pilot: `docs/internal/pilot-data-platform-v2.0.md`.
+
+### Next Session
+
+1. Tag `v2.0.0` and publish the release.
+2. Ask data-platform to add `d4.policy.yaml`, run `d4 conformance`, and use
+   `d4 portfolio --policy` in CI; request adoption feedback.
+
+---
+
 ## 2026-12-15 — v1.7.1 adoption patch (agent)
 
 **Status after session:** v1.7.1 released

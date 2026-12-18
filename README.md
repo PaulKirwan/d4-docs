@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release:** [v1.7.1](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.7.1)
+**Current release:** [v2.0.0](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.0.0)
 
 D4 is a tool-agnostic, documentation-as-code method for keeping architecture
 models, diagrams, planning tickets, and source annotations synchronized. A YAML
@@ -58,6 +58,9 @@ harness wrappers.
 - [Runtime snapshots](docs/runtime.md)
 - [Drift detection](docs/drift.md)
 - [Portfolio rollup](docs/portfolio.md)
+- [Governance policy](docs/policy.md)
+- [Operational conformance](docs/conformance.md)
+- [Governance overview](docs/governance.md)
 - [Publishing docs with Zensical](docs/publishing.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [D4 v1.0 specification](docs/specification.md)
@@ -159,6 +162,9 @@ determinism, the full gate, and Structurizr CLI validation.
 - [v1.7 plan](docs/internal/plan-v1.7.md)
 - [v1.7 tasks](docs/internal/tasks-v1.7.md)
 - [v1.7 pilot evidence](docs/internal/pilot-data-platform-v1.7.md)
+- [v2.0 plan](docs/internal/plan-v2.0.md)
+- [v2.0 tasks](docs/internal/tasks-v2.0.md)
+- [v2.0 pilot evidence](docs/internal/pilot-data-platform-v2.0.md)
 - [v1.4 pilot evidence](docs/internal/pilot-data-platform-v1.4.md)
 - [Review inputs (2026-12-13)](docs/internal/2026-12-13/README.md)
 - [Tasks](docs/internal/tasks-v1.md)

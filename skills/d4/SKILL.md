@@ -292,7 +292,55 @@ python3 tools/d4.py drift --runtime runtime.yaml \
   dashboards, or remediate drift. Fix findings by correcting the running system,
   the declared model, or the collector mapping.
 
-### 10. Run the linter
+### 10. Apply risk-based governance
+
+Declare organizational risk tiers and system assignments in `d4.policy.yaml`:
+
+```yaml
+policy_version: "1.0"
+default_tier: low
+tiers:
+  low:
+    required_sections: []
+    max_errors: 0
+    max_warnings: null
+    max_snapshot_age_hours: null
+  medium: {required_sections: [scan, contracts]}
+  high:
+    required_sections: [scan, contracts, ewp, evidence, execution, drift]
+    max_errors: 0
+    max_warnings: 5
+    max_snapshot_age_hours: 24
+  critical:
+    required_sections: [scan, contracts, ewp, evidence, execution, drift]
+    max_errors: 0
+    max_warnings: 0
+    max_snapshot_age_hours: 4
+systems:
+  - id: SYS-EXAMPLE
+    tier: high
+```
+
+Validate and evaluate existing assurance evidence:
+
+```bash
+python3 tools/d4.py policy validate --policy d4.policy.yaml
+python3 tools/d4.py conformance \
+  --policy d4.policy.yaml --assurance build/d4/assurance.json \
+  --system SYS-EXAMPLE --now 2026-12-15T23:00:00Z --json
+python3 tools/d4.py portfolio --registry d4.registry.yaml \
+  --assurance build/d4/assurance.json --policy d4.policy.yaml --json
+```
+
+- Conformance requires the tier's `required_sections` to be present and not
+  `error`, enforces `max_errors`/`max_warnings`, and checks drift
+  `collected_at` against `max_snapshot_age_hours`.
+- `portfolio --policy` adds `risk` and `conformance` per system; non-conformant
+  systems become `critical`; unassured systems remain `unassured`.
+- Policy/conformance codes are `D4-G120`–`D4-G125`. Risks are system-level;
+  policy does not approve exceptions or remediate findings.
+
+### 11. Run the linter
 
 ```bash
 python3 d4_linter.py \
@@ -311,7 +359,7 @@ Fix diagnostics before declaring the work done:
 - `D4-E005`/`L006` — level/focus mismatch.
 - `D4-L030` — cross-boundary change needs security review.
 
-### 11. Record the documentation
+### 12. Record the documentation
 
 For non-trivial work, update:
 
@@ -327,4 +375,6 @@ For non-trivial work, update:
 - Treat cross-boundary `EXT-*` flows as security review items.
 - Keep runtime collection outside D4; ingest validated snapshots only and never
   auto-remediate drift.
+- Keep risk tiers explicit in `d4.policy.yaml`; conformance evaluates existing
+  assurance evidence and never approves exceptions or auto-remediates.
 - If docs and tooling disagree, stop and fix the contract first.

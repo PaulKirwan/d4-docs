@@ -36,6 +36,8 @@ python3 -m py_compile \
   tools/d4_runtime.py \
   tools/d4_drift.py \
   tools/d4_portfolio.py \
+  tools/d4_policy.py \
+  tools/d4_conformance.py \
   tools/d4_init.py \
   scripts/check-doc-links.py \
   scripts/check-docs-nav.py \
@@ -79,6 +81,8 @@ python3 tools/d4.py evidence scan \
   --arch examples/payment/system.arch.yaml \
   --src examples/payment/src --tests examples/payment/tests \
   --iac examples/payment/iac --json >/dev/null
+TMP_ASSURANCE="$(mktemp)"
+trap 'rm -f "$TMP_ASSURANCE"' EXIT
 python3 tools/d4.py assure \
   --arch examples/payment/system.arch.yaml \
   --src examples/payment/src --tests examples/payment/tests \
@@ -89,7 +93,7 @@ python3 tools/d4.py assure \
   --agents examples/payment/d4.agents.yaml \
   --execution examples/payment/payment.execution.yaml \
   --snapshot examples/payment/runtime.yaml \
-  --snapshot-now 2026-12-15T23:00:00Z --json >/dev/null
+  --snapshot-now 2026-12-15T23:00:00Z --json --out "$TMP_ASSURANCE"
 python3 tools/d4.py runtime validate \
   --runtime examples/payment/runtime.yaml \
   --arch examples/payment/system.arch.yaml \
@@ -106,6 +110,20 @@ python3 tools/d4.py portfolio \
   --registry tests/fixtures/portfolio/d4.registry.yaml \
   --assurance tests/fixtures/portfolio/assurance.json \
   --runtime tests/fixtures/portfolio/runtime.yaml \
+  --now 2026-12-15T23:00:00Z --json >/dev/null
+python3 tools/d4.py policy validate \
+  --policy examples/payment/d4.policy.yaml --json >/dev/null
+python3 tools/d4.py policy list \
+  --policy examples/payment/d4.policy.yaml --json >/dev/null
+python3 tools/d4.py conformance \
+  --policy examples/payment/d4.policy.yaml \
+  --assurance "$TMP_ASSURANCE" --system SYS-PAY \
+  --now 2026-12-15T23:00:00Z --json >/dev/null
+python3 tools/d4.py portfolio \
+  --registry tests/fixtures/portfolio/d4.registry.yaml \
+  --assurance tests/fixtures/portfolio/assurance.json \
+  --runtime tests/fixtures/portfolio/runtime.yaml \
+  --policy tests/fixtures/portfolio/d4.policy.yaml \
   --now 2026-12-15T23:00:00Z --json >/dev/null
 python3 tools/d4.py evidence index \
   --evidence examples/payment/payment.evidence.yaml --json >/dev/null

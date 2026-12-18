@@ -80,7 +80,10 @@ python3 tools/d4.py assure --arch system.arch.yaml --src src --tests tests --iac
 python3 tools/d4.py runtime validate --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml
 python3 tools/d4.py runtime list --runtime runtime.yaml --json
 python3 tools/d4.py drift --runtime runtime.yaml --arch system.arch.yaml --contracts d4.contracts.yaml --json
-python3 tools/d4.py portfolio --registry d4.registry.yaml --assurance reports/payment.assurance.json --runtime runtime.yaml --json
+python3 tools/d4.py portfolio --registry d4.registry.yaml --assurance reports/payment.assurance.json --runtime runtime.yaml --policy d4.policy.yaml --json
+python3 tools/d4.py policy validate --policy d4.policy.yaml
+python3 tools/d4.py policy list --policy d4.policy.yaml --json
+python3 tools/d4.py conformance --policy d4.policy.yaml --assurance reports/payment.assurance.json --system SYS-PAY --now 2026-12-15T23:00:00Z --json
 python3 tools/d4.py agents validate --agents d4.agents.yaml
 python3 tools/d4.py execute validate --execution docs/planning/payment.execution.yaml --agents d4.agents.yaml --ewp docs/planning/payment.ewp.yaml
 python3 tools/d4.py execute check --execution docs/planning/payment.execution.yaml --agents d4.agents.yaml --ewp docs/planning/payment.ewp.yaml
@@ -106,7 +109,8 @@ These commands run from a scaffolded project; `d4_init.py` vendors the tools and
 
 v1.4 validates these artifacts. v1.5 adds annotation-aware scan, basic contract
 content/compatibility, evidence index, exceptions, and `d4 assure`. Permission
-enforcement is v1.6; continuous assurance is v1.7.
+enforcement is v1.6; continuous assurance is v1.7; risk-based conformance is
+v2.0.
 
 ## Governed execution
 
@@ -135,6 +139,22 @@ enforcement is v1.6; continuous assurance is v1.7.
   `unassured`).
 - **Codes:** `D4-G100`–`D4-G104` runtime validation/staleness; `D4-G105`–`D4-G112`
   drift; `D4-G113` drift usage; `D4-G114` portfolio mapping/load.
+
+## Risk-based governance
+
+- **Policy** (`d4.policy.yaml`, `policy_version: "1.0"`): `default_tier`,
+  closed tiers `low`/`medium`/`high`/`critical`, optional `systems` assignments.
+- **Tier requirements:** `required_sections`, `max_errors` (default `0`),
+  `max_warnings` (integer or `null`), `max_snapshot_age_hours` (number or
+  `null`).
+- **Conformance:** `d4 conformance --policy ... --assurance <report> [--system
+  <SYS-ID>] [--now ...]`; exit `0` conformant, `1` non-conformant, `2` error.
+- **Portfolio:** `d4 portfolio --policy d4.policy.yaml` adds `risk` and
+  `conformance` per system; non-conformant systems become `critical`;
+  unassured systems remain `unassured`.
+- **Codes:** `D4-G120` policy; `D4-G121` required section missing/error;
+  `D4-G122` error budget/report error; `D4-G123` warning budget; `D4-G124`
+  snapshot freshness; `D4-G125` conformance usage/input/mapping.
 
 ## Verification
 

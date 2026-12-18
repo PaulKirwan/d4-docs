@@ -58,11 +58,14 @@ def test_clean_registry_report_and_snapshot_passes(tmp_path: Path) -> None:
     assert payload["status"] == "ok"
     assert payload["summary"]["systems"] == 1
     assert payload["summary"]["ok"] == 1
+    assert "policy" not in payload
     system = payload["systems"][0]
     assert system["id"] == "SYS-PAY"
     assert system["attention"] == "ok"
     assert system["assurance"]["status"] == "pass"
     assert system["drift"]["status"] == "ok"
+    assert "risk" not in system
+    assert "conformance" not in system
 
 
 def test_umbrella_portfolio_delegates(tmp_path: Path) -> None:
@@ -146,6 +149,131 @@ def test_portfolio_json_is_stable(tmp_path: Path) -> None:
     registry = write_registry(tmp_path)
     report = make_report(tmp_path)
     args = ("--assurance", str(report), "--runtime", str(RUNTIME))
+    first = portfolio(registry, *args)
+    second = portfolio(registry, *args)
+    assert first.returncode == second.returncode == 0
+    assert first.stdout == second.stdout
+
+
+def write_policy(tmp_path: Path, data: dict,
+                 name: str = "d4.policy.yaml") -> Path:
+    path = tmp_path / name
+    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def policy_data(default_tier: str = "low",
+                systems: list[dict] | None = None,
+                high_required: list[str] | None = None) -> dict:
+    return {
+        "policy_version": "1.0",
+        "default_tier": default_tier,
+        "tiers": {
+            "low": {},
+            "medium": {},
+            "high": {
+                "required_sections": high_required or [],
+            },
+            "critical": {},
+        },
+        "systems": systems or [],
+    }
+
+
+def test_policy_run_sets_risk_and_conformance(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    policy = write_policy(
+        tmp_path, policy_data(
+            systems=[{"id": "SYS-PAY", "tier": "high", "owner": "payments"}]))
+    result = portfolio(
+        registry, "--assurance", str(report), "--runtime", str(RUNTIME),
+        "--policy", str(policy))
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["policy"] == {
+        "path": str(policy.resolve()),
+        "default_tier": "low",
+    }
+    assert payload["summary"]["conformant"] == 1
+    assert payload["summary"]["non_conformant"] == 0
+    system = payload["systems"][0]
+    assert system["risk"] == {"tier": "high", "source": "explicit"}
+    assert system["attention"] == "ok"
+    assert system["conformance"]["status"] == "conformant"
+    assert system["conformance"]["findings"] == []
+
+
+def test_policy_non_conformant_marks_system_critical(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    policy = write_policy(
+        tmp_path, policy_data(
+            systems=[{"id": "SYS-PAY", "tier": "high"}],
+            high_required=["scan"]))
+    result = portfolio(
+        registry, "--assurance", str(report), "--runtime", str(RUNTIME),
+        "--policy", str(policy))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "attention"
+    assert payload["summary"]["critical"] == 1
+    assert payload["summary"]["non_conformant"] == 1
+    system = payload["systems"][0]
+    assert system["attention"] == "critical"
+    assert system["conformance"]["status"] == "non-conformant"
+    assert any(finding["code"] == "D4-G121"
+               for finding in system["conformance"]["findings"])
+
+
+def test_policy_unassigned_system_uses_default_tier(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    policy = write_policy(tmp_path, policy_data(default_tier="low"))
+    result = portfolio(
+        registry, "--assurance", str(report), "--policy", str(policy))
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    system = payload["systems"][0]
+    assert system["risk"] == {"tier": "low", "source": "default"}
+    assert system["conformance"]["status"] == "conformant"
+
+
+def test_policy_missing_assurance_stays_unassured(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    policy = write_policy(tmp_path, policy_data())
+    result = portfolio(
+        registry, "--runtime", str(RUNTIME), "--policy", str(policy))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    system = payload["systems"][0]
+    assert system["attention"] == "unassured"
+    assert system["conformance"] == {
+        "status": "unassured",
+        "summary": {"errors": 0, "warnings": 0},
+        "findings": [],
+    }
+    assert payload["summary"]["unassured"] == 1
+    assert payload["summary"]["conformant"] == 0
+    assert payload["summary"]["non_conformant"] == 0
+
+
+def test_invalid_policy_fails_portfolio(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    policy = write_policy(tmp_path, {"policy_version": "1.0"})
+    result = portfolio(registry, "--policy", str(policy))
+    assert result.returncode == 2
+    assert "D4-G120" in result.stderr
+
+
+def test_policy_portfolio_json_is_stable(tmp_path: Path) -> None:
+    registry = write_registry(tmp_path)
+    report = make_report(tmp_path)
+    policy = write_policy(tmp_path, policy_data())
+    args = (
+        "--assurance", str(report), "--runtime", str(RUNTIME),
+        "--policy", str(policy),
+    )
     first = portfolio(registry, *args)
     second = portfolio(registry, *args)
     assert first.returncode == second.returncode == 0

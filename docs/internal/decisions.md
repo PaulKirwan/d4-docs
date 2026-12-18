@@ -2669,3 +2669,211 @@ visible there without breaking the report contract.
 - Positive: one report covers declared, implementation, execution, and runtime.
 - Negative: the report schema grows by one optional section.
 - Follow-ups: T-3.1–T-3.3; docs.
+
+---
+
+## DEC-D4-069 — v2.0 scope is operational conformance from a declared risk policy
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-009
+
+### Context
+
+v1.4–v1.7 delivered governed intent, verification, execution governance, and
+continuous assurance. Teams can produce assurance and portfolio reports, but
+there is no declarative way to say which controls a system needs for its risk
+level or to evaluate a report against those expectations.
+
+### Decision
+
+- **v2.0 — Consolidation:** add an operational conformance and risk-based
+  governance model over existing assurance and portfolio reports.
+- An organization declares risk tiers and system assignments in a separate
+  versioned governance policy.
+- D4 evaluates existing assurance reports against the policy; it does not
+  re-run validation or become a remediation/workflow engine.
+- Sidecar schema remains `1.0`.
+
+### Consequences
+
+- Positive: risk-based expectations become explicit, versioned, and
+  deterministically checkable.
+- Negative: policies add another artifact that must be maintained and reviewed.
+- Follow-ups: PLAN-D4-009; T-1.1–T-4.4.
+
+---
+
+## DEC-D4-070 — Policy is a separate artifact with four closed risk tiers
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-009 T-1.1–T-1.4
+
+### Context
+
+Risk classification and control budgets are organizational policy, not
+architecture model fields. Mixing them into `.arch.yaml` would change the
+frozen sidecar schema and separate system concerns poorly.
+
+### Decision
+
+- Add `d4.policy.yaml` with `policy_version: "1.0"`.
+- Require `default_tier`, closed tier definitions `low`, `medium`, `high`, and
+  `critical`, and optional `systems` assignments (`id`, `tier`, optional
+  `owner`, `rationale`, `notes`).
+- Unlisted systems use `default_tier`; duplicate system assignments and
+  unknown keys fail with `D4-G120`.
+- Risk classification is system-level in v2.0; component-level classification
+  is deferred.
+
+### Consequences
+
+- Positive: policy is explicit, versioned, and independent of architecture
+  models and registries.
+- Negative: system-level tiers are coarse; teams needing granularity must wait
+  for component-level risk decisions.
+- Follow-ups: T-1.1–T-1.4; policy template/example.
+
+---
+
+## DEC-D4-071 — Tier requirements are sections, budgets, and freshness
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-009 T-1.1, T-2.1
+
+### Context
+
+A risk policy must be enforceable from existing D4 reports without duplicating
+validator logic or growing into a general workflow language.
+
+### Decision
+
+- Each tier declares optional:
+  - `required_sections` from the closed assurance section set (`scan`,
+    `contracts`, `ewp`, `evidence`, `execution`, `drift`, `diff`, `registry`);
+  - `max_errors` (default `0`);
+  - `max_warnings` (non-negative integer or null for unlimited; default null);
+  - `max_snapshot_age_hours` (non-negative number or null; default null).
+- Required sections must be present and must not have status `error`
+  (`D4-G121`).
+- Report status/errors beyond `max_errors` violate the policy (`D4-G122`);
+  warnings beyond `max_warnings` violate the policy (`D4-G123`).
+- When `max_snapshot_age_hours` is set, the report's drift `collected_at` must
+  be present, valid, and within the threshold relative to `--now` (`D4-G124`).
+- Policy violations are conformance findings; they never hide the underlying
+  assurance warnings/findings.
+
+### Consequences
+
+- Positive: enforcement is closed, deterministic, and built from existing
+  report structure.
+- Negative: policy can only express section coverage, budgets, and snapshot
+  freshness; richer control semantics need future decisions.
+- Follow-ups: T-1.1, T-2.1; docs/conformance.
+
+---
+
+## DEC-D4-072 — Conformance is deterministic and report-driven
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-009 T-2.1–T-2.3
+
+### Context
+
+Teams already generate an assurance JSON report. Conformance should be a
+reviewable, reproducible evaluation of that evidence without rerunning
+validators.
+
+### Decision
+
+- `d4 conformance --policy <file> --assurance <report.json>` emits a report with
+  `conformance_version: "1.0"`, `status` (`conformant`/`non-conformant`),
+  policy, resolved system/tier/source, assurance summary, requirements,
+  findings, and summary.
+- The system resolves from `--system` or a single sidecar in
+  `provenance.sidecars`; ambiguity/missing provenance is `D4-G125`.
+- `--now` fixes snapshot freshness evaluation; JSON output is stable.
+- Exit codes: `0` conformant, `1` non-conformant, `2` usage/load error.
+- Policy load/validation errors use `D4-G120`; conformance input/usage errors
+  use `D4-G125`.
+
+### Consequences
+
+- Positive: conformance is deterministic and independently runnable in CI.
+- Negative: callers must keep the assurance report and sidecar provenance
+  available.
+- Follow-ups: T-2.1–T-2.3; CI guide.
+
+---
+
+## DEC-D4-073 — Portfolio policy integration is additive
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-009 T-3.1–T-3.2
+
+### Context
+
+Portfolio already rolls up assurance and drift attention. Risk tier and
+conformance should be visible there without breaking existing consumers.
+
+### Decision
+
+- Add optional `--policy` to `d4 portfolio`.
+- Without `--policy`, existing output and behavior are unchanged.
+- With `--policy`, add top-level `policy` (`path`, `default_tier`), per-system
+  `risk` (`tier`, `source`) and `conformance` (`status`, `summary`, `findings`),
+  and summary counts `conformant`/`non_conformant`.
+- A `non-conformant` system becomes attention `critical`; a system with no
+  assurance report remains `unassured`.
+- Keep `portfolio_version: "1.0"`; policy fields are additive.
+
+### Consequences
+
+- Positive: leadership gets one risk-aware attention view without losing
+  existing report semantics.
+- Negative: portfolio JSON gains optional fields; consumers should ignore
+  unknown keys they don't need.
+- Follow-ups: T-3.1–T-3.2; docs/portfolio.
+
+---
+
+## DEC-D4-074 — Consolidation documents the governance chain and boundaries
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-009 T-4.1–T-4.4
+
+### Context
+
+The governance artifacts and commands have accumulated across v1.4–v1.7.
+v2.0 should consolidate the operating model without turning into a runtime
+platform or collecting new data.
+
+### Decision
+
+- Add a consolidated [governance overview](../governance.md) linking the chain:
+  architecture model → EWP/contracts → execution → evidence → assurance →
+  runtime snapshot/drift → portfolio → policy/conformance.
+- Add dedicated policy and conformance guides and spec §9.8; reserve
+  `D4-G120`–`D4-G139` for policy/conformance.
+- Risk tiers remain system-level; D4 does not provide live collection,
+  dashboards, remediation, agent runtime, workflow execution, security/SBOM
+  scanning, or automatic exception approval.
+- Record a data-platform policy/conformance pilot and release `v2.0.0`.
+
+### Consequences
+
+- Positive: one coherent governance model for humans and agents, with clear
+  boundaries and traceable diagnostics.
+- Negative: more docs to maintain; index/link checks keep navigation honest.
+- Follow-ups: T-4.1–T-4.4; pilot evidence and release.
