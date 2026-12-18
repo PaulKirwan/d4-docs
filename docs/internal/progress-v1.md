@@ -40,11 +40,19 @@
 - Tag `v2.2.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.2.0>
 - Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50396239624> (green)
 - Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50396585183> (green)
+- Adoption: data-platform @ `94aeb79` vendored v2.2.0 and scoped the high
+  tier to the current baseline (`D4-G054<=33`, `D4-G077<=3`, `scan<=33`,
+  `contracts<=3`); tightened budget verified to fail with `D4-G126`; d4 CI
+  run 50397656282 green.
+- Comms: `agent-comms/from-d4/034-v2.2.0-scoped-warning-budgets.md`.
+- Pilot evidence: `pilot-data-platform-v2.2.md`.
 
 ### Next Session
 
-1. Adopt v2.2 in data-platform (scoped budgets matching current counts),
-   regenerate artifacts, send comms, record pilot evidence.
+1. Monitor data-platform verification/feedback on the v2.2 scoped budgets.
+2. Start v2.3 planning: visual/print polish (stronger external fill,
+   print-friendly cross-boundary width, optional `classic.yaml` theme) from
+   feedback 046; per-view/per-subject budget dimensions are v2.3+ input.
 
 ---
 

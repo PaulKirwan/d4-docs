@@ -58,6 +58,7 @@ and linter are implemented and covered by `tests/` and
    - [v2.2 tasks](docs/internal/tasks-v2.2.md)
    - [v2.0 pilot evidence](docs/internal/pilot-data-platform-v2.0.md)
    - [v2.1/v2.1.1 pilot evidence](docs/internal/pilot-data-platform-v2.1.md)
+   - [v2.2 pilot evidence](docs/internal/pilot-data-platform-v2.2.md)
    - [Review inputs (2026-12-13)](docs/internal/2026-12-13/README.md)
    - [Tasks](docs/internal/tasks-v1.md)
    - [Conformance audit](docs/internal/audit-v1.md)
