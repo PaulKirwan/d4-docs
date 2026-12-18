@@ -8,7 +8,7 @@
 
 ## 2026-12-18 — v2.3 visual/print polish (agent)
 
-**Status after session:** v2.3.0 implementation complete; release pending
+**Status after session:** v2.3.0 released and adopted
 
 ### Completed
 
@@ -36,11 +36,23 @@
 - `./scripts/check.sh` → `All D4 checks passed.`
 - `python3 scripts/check-doc-links.py` → `checked 134 files; broken links: 0`.
 
+### Release
+
+- Tag `v2.3.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.3.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50402699108> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50403040850> (green)
+- Adoption: data-platform @ `d44e34c` vendored v2.3.0, updated its project
+  theme external fill, vendored `themes/classic.yaml`, regenerated artifacts;
+  d4 CI run 50403754977 green.
+- Comms: `agent-comms/from-d4/035-v2.3.0-visual-print-polish.md`.
+- Pilot evidence: `pilot-data-platform-v2.3.md`.
+
 ### Next Session
 
-1. Commit, tag `v2.3.0`, verify CI, publish the release.
-2. Update data-platform's project theme external fill and offer the classic
-   theme; regenerate artifacts; send comms; record pilot evidence.
+1. Monitor data-platform verification/feedback on the v2.3 polish (external
+   fill in mono/print, whether to raise cross-boundary width to 2).
+2. Next planning input: per-view/per-subject budget dimensions or new
+   feedback; v2.1–v2.3 adoption items are closed.
 
 ---
 
