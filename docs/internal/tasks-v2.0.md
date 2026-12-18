@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-009 (v2.0)
 
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v2.0.0 published
 **Last updated:** 2026-12-18
 **Plan:** [`plan-v2.0.md`](plan-v2.0.md)
 **Decisions:** DEC-D4-069–074
@@ -13,8 +13,8 @@
 | 1 — Governance policy artifact | 4 | 4 |
 | 2 — Operational conformance | 3 | 3 |
 | 3 — Portfolio risk integration | 2 | 2 |
-| 4 — Docs, examples, pilot, release | 4 | 3 |
-| **Total** | **13** | **12** |
+| 4 — Docs, examples, pilot, release | 4 | 4 |
+| **Total** | **13** | **13** |
 
 ---
 
@@ -178,15 +178,15 @@
 
 ### T-4.4 — Release `v2.0.0`
 
-- **Status:** todo — pending release
+- **Status:** done — tag and GitHub Release published
 - **Depends on:** T-4.1–T-4.3
 - **Acceptance:**
-  - [ ] Version strings, changelog, spec, manifest, and schema descriptions
+  - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `2.0.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
-  - [ ] Release notes state added, changed, and deferred items.
-  - [ ] Data-platform adoption request sent.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
+  - [x] Release notes state added, changed, and deferred items.
+  - [x] Data-platform adoption request sent.
 
 ---
 
@@ -203,4 +203,4 @@
 - [x] Payment and data-platform pilots are recorded.
 - [x] Existing v1.4–v1.7 behavior and sidecar schema `1.0` are preserved.
 - [x] `./scripts/check.sh` passes.
-- [ ] `v2.0.0` tagged and released.
+- [x] `v2.0.0` tagged and released.

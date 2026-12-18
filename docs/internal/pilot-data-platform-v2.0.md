@@ -165,7 +165,10 @@ repository.
 
 - **Observed Result:** `386 passed`; `All D4 checks passed.`; `checked 126
   files; broken links: 0`.
-- **Proof Artifact:** local gate log; tag CI after release commit.
+- **Proof Artifact:** local gate log; main CI
+  <https://github.com/PaulKirwan/d4-docs/actions/runs/50355467565> and tag CI
+  <https://github.com/PaulKirwan/d4-docs/actions/runs/50355471896> green;
+  release <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.0.0>.
 - **Notes:** Gate includes payment policy validation, conformance evaluation of
   a generated payment assurance report, and portfolio with a policy fixture.
 

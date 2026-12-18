@@ -8,7 +8,7 @@
 
 ## 2026-12-18 — v2.0 Operational Conformance and Risk-Based Governance (agent)
 
-**Status after session:** implementation and pilot complete; v2.0.0 release pending
+**Status after session:** v2.0.0 released
 
 ### Completed
 
@@ -41,11 +41,18 @@
 - `python3 scripts/check-doc-links.py` → `checked 126 files; broken links: 0`.
 - Pilot: `docs/internal/pilot-data-platform-v2.0.md`.
 
+### Release
+
+- Tag `v2.0.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.0.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50355467565> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50355471896> (green)
+
 ### Next Session
 
-1. Tag `v2.0.0` and publish the release.
-2. Ask data-platform to add `d4.policy.yaml`, run `d4 conformance`, and use
+1. Ask data-platform to add `d4.policy.yaml`, run `d4 conformance`, and use
    `d4 portfolio --policy` in CI; request adoption feedback.
+2. Address adoption feedback in a v2.0.x patch if needed; component-level risk
+   stays deferred pending a separate decision.
 
 ---
 

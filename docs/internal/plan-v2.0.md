@@ -1,7 +1,7 @@
 # Plan: D4 v2.0 — Operational Conformance and Risk-Based Governance
 
 **Plan ID:** PLAN-D4-009
-**Status:** in-progress — implementation and pilot complete; release pending
+**Status:** released — v2.0.0 published
 **Author:** Architecture
 **Date:** 2026-12-18
 **Parent:** [`plan-v1.7.md`](plan-v1.7.md) · [v1.7.1 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v1.7.1)
@@ -142,7 +142,7 @@ system inference/default tier work; malformed inputs exit `2`.
 conformant/unassured/default-tier/invalid-policy cases covered; existing
 portfolio tests unchanged.
 
-### Phase 4 — Docs, examples, pilot, release (Medium) — **docs/pilot done; release pending**
+### Phase 4 — Docs, examples, pilot, release (Medium) — **done**
 
 **Changes:**
 
