@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-011 (v2.2)
 
-**Status:** in progress
+**Status:** v2.2.0 released; data-platform adoption in progress
 **Last updated:** 2026-12-18
 **Plan:** [`plan-v2.2.md`](plan-v2.2.md)
 **Decisions:** DEC-D4-078
@@ -88,23 +88,23 @@ validate unchanged.
 
 ### T-3.3 — Release `v2.2.0`
 
-- **Status:** in progress
+- **Status:** done
 - **Depends on:** T-3.2
 - **Acceptance:**
   - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `2.2.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
-  - [ ] Release notes state added, changed, and deferred items.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
+  - [x] Release notes state added, changed, and deferred items.
   - [ ] Data-platform adoption note passed in the comms channel.
 
 ---
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred.
-- [ ] Scoped warning budgets are enforced and surfaced without changing
+- [x] All tasks done or explicitly deferred.
+- [x] Scoped warning budgets are enforced and surfaced without changing
       existing policy behavior.
-- [ ] Spec/docs/artifacts/goldens/tests are updated.
-- [ ] `./scripts/check.sh` passes.
-- [ ] `v2.2.0` tagged and released.
+- [x] Spec/docs/artifacts/goldens/tests are updated.
+- [x] `./scripts/check.sh` passes.
+- [x] `v2.2.0` tagged and released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.2.0>

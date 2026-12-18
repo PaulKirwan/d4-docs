@@ -8,7 +8,7 @@
 
 ## 2026-12-18 — v2.2 scoped warning budgets (agent)
 
-**Status after session:** v2.2.0 implementation complete; release pending
+**Status after session:** v2.2.0 released
 
 ### Completed
 
@@ -35,10 +35,15 @@
 - `./scripts/check.sh` → `All D4 checks passed.`
 - `python3 scripts/check-doc-links.py` → `checked 131 files; broken links: 0`.
 
+### Release
+
+- Tag `v2.2.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.2.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50396239624> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50396585183> (green)
+
 ### Next Session
 
-1. Commit, tag `v2.2.0`, verify CI, publish the release.
-2. Adopt v2.2 in data-platform (scoped budgets matching current counts),
+1. Adopt v2.2 in data-platform (scoped budgets matching current counts),
    regenerate artifacts, send comms, record pilot evidence.
 
 ---

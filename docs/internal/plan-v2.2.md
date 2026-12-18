@@ -1,7 +1,7 @@
 # Plan: D4 v2.2 — Scoped Warning Budgets
 
 **Plan ID:** PLAN-D4-011
-**Status:** in progress
+**Status:** released — v2.2.0 published
 **Author:** Architecture
 **Date:** 2026-12-18
 **Parent:** [`plan-v2.1.md`](plan-v2.1.md) · [v2.1.1 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.1.1)
