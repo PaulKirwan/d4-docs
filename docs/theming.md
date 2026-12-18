@@ -1,15 +1,18 @@
-# Diagram Themes (v2.1)
+# Diagram Themes (v2.3)
 
-**Status:** v2.1 implemented. The default theme, loader, config key, CLI
-selection, adapter application, theme provenance, layered layout, and
-readability tokens are implemented.
+**Status:** v2.3 implemented. The default theme, loader, config key, CLI
+selection, adapter application, theme provenance, layered layout,
+readability tokens, cross-boundary thickness in every adapter, and the
+vendored classic theme are implemented.
 
 D4 ships a built-in `default` theme with a modern presentation:
 a light slate canvas, soft blue/indigo/rose/teal accents, rounded component and
 external nodes, and the sans-serif stack
 `Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif`.
 Projects can override presentation tokens to match an in-house style without
-changing the sidecar, IDs, traceability, or semantic diagram rules.
+changing the sidecar, IDs, traceability, or semantic diagram rules. A vendored
+[`themes/classic.yaml`](../themes/classic.yaml) reproduces the pre-v2.1 look
+for projects that prefer it.
 
 ## Configure a theme
 
@@ -89,6 +92,39 @@ inheritance and per-sidecar themes are deferred.
   a fractional width.
 
 The schema is [`schema/d4-theme.schema.json`](../schema/d4-theme.schema.json).
+
+## Cross-boundary width and printing
+
+`palette.cross_boundary.width` drives the red cross-boundary edge weight in
+**every** diagram adapter: Mermaid `linkStyle` stroke-width, Draw.io
+`strokeWidth`, PlantUML `AddRelTag(..., $lineThickness=...)`, and Structurizr
+relationship `thickness` (rounded to the nearest positive integer). The
+default is `1.5`; for monochrome printing or faint projectors, raise it in a
+project theme:
+
+```yaml
+palette:
+  cross_boundary:
+    stroke: "#DC2626"
+    text: "#DC2626"
+    width: 2
+```
+
+Keep the cross-boundary and deprecated colors as-is: both sit near the WCAG AA
+threshold and should not be lightened. If a print pipeline needs more, prefer
+raising the cross-boundary width over changing colors.
+
+## The classic theme
+
+[`themes/classic.yaml`](../themes/classic.yaml) reproduces the pre-v2.1
+default look: the v1.x palette with 2px element strokes, rectangle component
+and external shapes, a white canvas, cross-boundary width `2`, and no custom
+font stack (`font_family: []` keeps renderer default fonts). Layout tokens
+are identical to the modern default, so geometry and routing match exactly.
+Select it with `--theme themes/classic.yaml` or copy it into the project
+`themes/` directory. Mermaid/PlantUML warn about tokens they cannot express
+(rectangle shapes, element border widths) — the warnings are expected and the
+tokens are applied where supported.
 
 ## Layout and readability (v1.3)
 

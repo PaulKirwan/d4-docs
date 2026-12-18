@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.2.0
+**Status:** Definitive — v2.3.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -181,7 +181,7 @@ flowchart TD
   classDef queue fill:#FCE7F3,stroke:#BE185D,stroke-width:2px,color:#831843
   classDef cache fill:#CCFBF1,stroke:#0F766E,stroke-width:2px,color:#134E4A
   classDef component fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
-  classDef external fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#1E293B
+  classDef external fill:#E2E8F0,stroke:#475569,stroke-width:2px,color:#1E293B
   classDef personInternal fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
   classDef personExternal fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#78350F
   classDef deprecated fill:#F1F5F9,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 4 2,color:#64748B
@@ -202,7 +202,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.2.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.3.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -272,7 +272,7 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 | Queue | `shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;fillColor=#FFF1F2;strokeColor=#FB7185;strokeWidth=1.5;fontColor=#BE123C;` |
 | Cache | `shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#F0FDFA;strokeColor=#2DD4BF;strokeWidth=1.5;fontColor=#0F766E;` |
 | Component | `rounded=0;fillColor=#F8FAFC;strokeColor=#38BDF8;strokeWidth=1.25;fontColor=#0369A1;` |
-| External | `rounded=0;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.5;fontColor=#334155;` |
+| External | `rounded=0;fillColor=#E2E8F0;strokeColor=#94A3B8;strokeWidth=1.5;fontColor=#334155;` |
 | Person internal | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1D4ED8;` |
 | Person external | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFBEB;strokeColor=#FBBF24;strokeWidth=1.5;fontColor=#B45309;` |
 | Actor label (internal) | `text;html=1;whiteSpace=wrap;align=center;verticalAlign=top;fontColor=#1D4ED8;` on cell `l-<id>` |
@@ -289,7 +289,8 @@ drawing it across the first row of children and their edges.
 - Escape `&`, `<`, `>`, `"`.
 - Sync edge: `endArrow=block;endFill=1;`.
 - Async edge: `dashed=1;endArrow=open;endFill=0;`.
-- Cross-boundary: `strokeColor=#DC2626;strokeWidth=2;` plus `🔒` in the label.
+- Cross-boundary: `strokeColor=#DC2626;strokeWidth=<palette.cross_boundary.width>;`
+  (default `1.5`) plus `🔒` in the label.
 - Edge label style: `edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];`.
 - Edge labels are child cells of the edge with `x` in the mxGraph range
   `[-1, 1]`: `-1` is the source, `0` is the midpoint, and `1` is the target. The
@@ -320,6 +321,9 @@ drawing it across the first row of children and their edges.
 - L3: `!include <C4/C4_Component>`.
 - Define `AddElementTag` and `AddRelTag` for the palette, async, cross-boundary,
   and deprecated modifiers. Do not rely on default C4 colors.
+- The cross-boundary rel tag carries `$lineThickness` from
+  `palette.cross_boundary.width` so the theme's print-friendly edge weight
+  applies to PlantUML as well (C4-PlantUML 2.10.0+ signature).
 
 ```plantuml
 ' d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/1.1.0
@@ -331,12 +335,12 @@ AddElementTag("d4_db", $bgColor="#E0E7FF", $borderColor="#4338CA", $fontColor="#
 AddElementTag("d4_queue", $bgColor="#FCE7F3", $borderColor="#BE185D", $fontColor="#831843", $shape=Queue())
 AddElementTag("d4_cache", $bgColor="#CCFBF1", $borderColor="#0F766E", $fontColor="#134E4A", $shape=Cylinder())
 AddElementTag("d4_component", $bgColor="#F0F9FF", $borderColor="#0284C7", $fontColor="#0C4A6E")
-AddElementTag("d4_ext", $bgColor="#F1F5F9", $borderColor="#475569", $fontColor="#1E293B")
+AddElementTag("d4_ext", $bgColor="#E2E8F0", $borderColor="#475569", $fontColor="#1E293B")
 AddElementTag("d4_person_internal", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
 AddElementTag("d4_person_external", $bgColor="#FEF3C7", $borderColor="#B45309", $fontColor="#78350F")
 AddElementTag("d4_deprecated", $bgColor="#F1F5F9", $borderColor="#94A3B8", $fontColor="#64748B", $borderStyle=DashedLine())
 AddRelTag("async", $lineStyle=DashedLine())
-AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626")
+AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626", $lineThickness=1.5)
 AddRelTag("deprecated", $lineColor="#94A3B8", $textColor="#64748B", $lineStyle=DashedLine())
 
 System_Boundary(SYS_PAY, "[SYS-PAY] Payment Processing Platform") {
@@ -416,7 +420,7 @@ element "d4-database" { background "#E0E7FF" color "#312E81" stroke "#4338CA" sh
 element "d4-queue" { background "#FCE7F3" color "#831843" stroke "#BE185D" shape Hexagon }
 element "d4-cache" { background "#CCFBF1" color "#134E4A" stroke "#0F766E" shape Cylinder }
 element "d4-component" { background "#F0F9FF" color "#0C4A6E" stroke "#0284C7" shape Component }
-element "d4-external" { background "#F1F5F9" color "#1E293B" stroke "#475569" shape Box }
+element "d4-external" { background "#E2E8F0" color "#1E293B" stroke "#475569" shape Box }
 element "d4-person-external" { background "#FEF3C7" color "#78350F" stroke "#B45309" shape Person }
 element "d4-person-internal" { background "#DBEAFE" color "#1E3A8A" stroke "#1D4ED8" shape Person }
 element "d4-deprecated" { background "#F1F5F9" color "#64748B" stroke "#94A3B8" border dashed }

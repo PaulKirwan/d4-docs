@@ -4,6 +4,37 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] — 2026-12-18
+
+**Status:** released. Tag `v2.3.0`.
+
+The v2.3 release applies the visual/print polish requested in data-platform
+v2.1 adoption feedback: a stronger default external fill, a cross-boundary
+width option that works in every diagram adapter, and a vendored classic
+theme preserving the pre-v2.1 look. The sidecar schema remains `1.0`.
+
+### Added
+
+- `themes/classic.yaml`: the pre-v2.1 default look as a named theme — v1.x
+  palette, 2px element strokes, rectangle component/external shapes, white
+  canvas, cross-boundary width `2`, no custom font stack (DEC-D4-080).
+- PlantUML applies `palette.cross_boundary.width` via
+  `AddRelTag(..., $lineThickness=...)` (C4-PlantUML 2.10.0+), completing
+  theme-driven cross-boundary weight across Mermaid, Draw.io, PlantUML, and
+  Structurizr (DEC-D4-079).
+- Print recipe documented in `docs/theming.md` (raise
+  `palette.cross_boundary.width` in a project theme instead of lightening
+  colors).
+
+### Changed
+
+- Default `palette.external.fill` `#F1F5F9` → `#E2E8F0` (8.40:1 with external
+  text; distinct from component and boundary fills). Deprecated and
+  cross-boundary colors unchanged.
+- Spec §4.1/§9, `theming.md`, compiler contract §7.3/§8 updated; payment and
+  minimal reference artifacts and theme-fixture goldens regenerated at
+  `2.3.0`.
+
 ## [2.2.0] — 2026-12-18
 
 **Status:** released. Tag `v2.2.0`.

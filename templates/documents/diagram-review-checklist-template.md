@@ -27,13 +27,13 @@ Every container, component, external, and person shows, in vertical order:
 
 ## Styling (Visual Contract, §4.1)
 
-- [ ] System boundary: dashed `4 4`, fill always `#F8FAFC`, stroke `#64748B`, text `#334155`
-- [ ] Container: `#DBEAFE` fill / `#1D4ED8` stroke, rounded rectangle
-- [ ] Datastore: `#E0E7FF` / `#4338CA`, cylinder · Queue: `#FCE7F3` / `#BE185D` · Cache: `#CCFBF1` / `#0F766E`
-- [ ] Component: `#F0F9FF` fill / `#0284C7` stroke, rectangle
-- [ ] External system: `#F1F5F9` / `#475569` (muted)
-- [ ] Person: external `#FEF3C7` / `#B45309`; internal `#DBEAFE` / `#1D4ED8` — both person/actor shape
-- [ ] Deprecated modifier: dashed `4 2`, `#F1F5F9` / `#94A3B8` / `#64748B`, inherits shape
+- [ ] System boundary: dashed `4 4`, fill always `#F8FAFC`, stroke `#94A3B8`, text `#1E293B`
+- [ ] Container: `#EFF6FF` fill / `#60A5FA` stroke, rounded rectangle
+- [ ] Datastore: `#EEF2FF` / `#818CF8`, cylinder · Queue: `#FFF1F2` / `#FB7185` · Cache: `#F0FDFA` / `#2DD4BF`
+- [ ] Component: `#F8FAFC` fill / `#38BDF8` stroke, rounded rectangle
+- [ ] External system: `#E2E8F0` / `#94A3B8` (muted)
+- [ ] Person: external `#FFFBEB` / `#FBBF24`; internal `#EFF6FF` / `#60A5FA` — both person/actor shape
+- [ ] Deprecated modifier: dashed `4 2`, `#F8FAFC` / `#CBD5E1` / `#64748B`, inherits shape
 - [ ] Zoom level correct (§3): L1 = black-box `SYS-*` + connected `EXT-*`/`PER-*`, no `CNT-*`/`CMP-*` IDs; L2 = all `CNT-*`, no `CMP-*` IDs; L3 = `focus` container's components + collapsed sibling containers, no sibling components
 
 ## Edges & Relationships (§3.1, §4.3)

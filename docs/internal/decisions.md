@@ -3024,3 +3024,83 @@ for section-specific or warning-code budgets (or severity classes).
   `tests/test_portfolio.py`; payment policy fixture demonstrates the fields.
 
 ---
+
+---
+
+## DEC-D4-079 — Stronger default external fill and adapter-complete cross-boundary width
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-012; data-platform v2.1 adoption feedback (046)
+
+### Context
+
+Feedback 046 accepted the v2.1 default style but noted: external
+(`#F1F5F9`) and component (`#F8FAFC`) fills are close and boundary/component
+share a fill, so a slightly stronger external fill would help
+monochrome/print; mono printing finds pale fills and 1.5px red cross-boundary
+edges faint, so a heavier cross-boundary width (1.75–2) would be a useful
+option. The width token was already applied by Mermaid, Draw.io, and
+Structurizr but not PlantUML.
+
+### Decision
+
+- Default `palette.external.fill` changes `#F1F5F9` → `#E2E8F0` (contrast
+  8.40:1 with external text `#334155`; distinct from component and boundary
+  fills). Deprecated and cross-boundary colors are unchanged — both sit near
+  the WCAG AA threshold and must not be lightened.
+- PlantUML's cross-boundary rel tag emits
+  `$lineThickness={palette.cross_boundary.width}` (supported since
+  C4-PlantUML 2.10.0; no minimum bump), completing the theme-driven
+  cross-boundary width across Mermaid, Draw.io, PlantUML, and Structurizr.
+- The print recipe is documented: raise `palette.cross_boundary.width` (and
+  optionally element border widths) in a project theme rather than
+  lightening colors.
+
+### Consequences
+
+- Positive: external systems read as distinct in monochrome/print; the
+  cross-boundary weight is controllable everywhere.
+- Negative: default-theme artifacts change and must be regenerated; the
+  default theme hash changes.
+- Follow-ups: spec §4.1/§9; `theming.md`; compiler contract §7.3/§8;
+  `tests/test_classic_theme.py`.
+
+---
+
+## DEC-D4-080 — The pre-v2.1 look ships as a vendored classic theme
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-012; v2.1 adoption request (032 deferred item)
+
+### Context
+
+The v2.1 modernization replaced the default look; projects wanting the
+historical appearance had to reconstruct it by hand. The v2.1 adoption
+request offered a named `classic.yaml` theme on request.
+
+### Decision
+
+- Ship `themes/classic.yaml` at the repository root reproducing the
+  pre-v2.1 default: the v1.x palette, element `border_width: 2`,
+  cross-boundary width `2`, rectangle component/external shapes, `#FFFFFF`
+  canvas, and no custom font stack (`font_family: []` keeps renderer default
+  fonts).
+- Layout tokens are identical to the modern default, so geometry and edge
+  routing match exactly.
+- The classic theme is a normal theme file (`theme_version: "1.0"`,
+  `extends: default` semantics via the loader merge); it is selected with
+  `--theme themes/classic.yaml` or copied into a project's `themes/`
+  directory. Renderer token warnings behave as for any custom theme.
+
+### Consequences
+
+- Positive: the historical look is one file away and cannot drift silently
+  from the documented values; new projects keep the modern default.
+- Negative: the file must be maintained if the theme schema changes;
+  Mermaid/PlantUML emit expected token warnings for shapes/border widths.
+- Follow-ups: `docs/theming.md` classic-theme and print sections;
+  `tests/test_classic_theme.py`.

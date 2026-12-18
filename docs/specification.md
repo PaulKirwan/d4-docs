@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v2.2.0
+**Status:** Definitive — v2.3.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -622,7 +622,7 @@ are still present.
 | Queue | solid `1.5` | `#FFF1F2` | `#FB7185` | `#BE123C` | queue/hexagon |
 | Cache | solid `1.5` | `#F0FDFA` | `#2DD4BF` | `#0F766E` | cylinder |
 | Component | solid `1.25` | `#F8FAFC` | `#38BDF8` | `#0369A1` | rounded rectangle |
-| External system | solid `1.5` | `#F1F5F9` | `#94A3B8` | `#334155` | rounded rectangle |
+| External system | solid `1.5` | `#E2E8F0` | `#94A3B8` | `#334155` | rounded rectangle |
 | External person | solid `1.5` | `#FFFBEB` | `#FBBF24` | `#B45309` | person/actor |
 | Internal person | solid `1.5` | `#EFF6FF` | `#60A5FA` | `#1D4ED8` | person/actor |
 | Deprecated modifier | dashed `4 2` | `#F8FAFC` | `#CBD5E1` | `#64748B` | inherits shape |
@@ -632,8 +632,13 @@ are still present.
 The system-boundary fill is always `#F8FAFC`; “Transparent” is not a v1.0 value.
 The default typography uses the sans-serif stack
 `Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif`, and the default
-canvas is `#F8FAFC`. Structurizr rounds relationship thickness to the nearest
-positive integer when a theme requests a fractional width.
+canvas is `#F8FAFC`. The default external fill is `#E2E8F0`, distinct from the
+component and boundary fills for monochrome/print clarity.
+`palette.cross_boundary.width` is applied by every diagram adapter: Mermaid
+stroke-width, Draw.io `strokeWidth`, PlantUML `AddRelTag $lineThickness`, and
+Structurizr relationship thickness (rounded to the nearest positive integer).
+A vendored [`themes/classic.yaml`](../themes/classic.yaml) reproduces the
+pre-v2.1 default look for projects that prefer it.
 
 ### 4.2 Node anatomy
 
@@ -938,7 +943,7 @@ Adapter contract:
 | :--- | :--- |
 | Mermaid | `flowchart TD`; fixed `classDef` order; HTML labels; sanitized stable aliases; `-->` sync, `-.->` async; computed `linkStyle` indices for red cross-boundary edges; Mermaid 10.9+ |
 | Draw.io | Uncompressed `<mxfile>` XML; no timestamp; stable cell IDs; parent/child boundaries; deterministic grid; exact palette/component/actor/queue/cache styles; `umlActor` glyphs render at a fixed draw.io-native size with the label in a companion `l-<id>` text cell (never stretched to node bounds); `endArrow=block` sync, `dashed=1;endArrow=open;endFill=0` async; red cross-boundary; Draw.io 24.0+ |
-| PlantUML | C4 includes; `AddElementTag`/`AddRelTag` palette; `System_Boundary`, `Container_Boundary`, `Component`, `Container`, `System_Ext`, `Person`/`Person_Ext`; async/cross-boundary/deprecated tags; C4-PlantUML 2.10+ |
+| PlantUML | C4 includes; `AddElementTag`/`AddRelTag` palette with cross-boundary `$lineThickness` from the theme; `System_Boundary`, `Container_Boundary`, `Component`, `Container`, `System_Ext`, `Person`/`Person_Ext`; async/cross-boundary/deprecated tags; C4-PlantUML 2.10+ |
 | Structurizr | DSL workspace with `model`/`views`; C4 `softwareSystem`/`container`/`component`/`person`; L1 `systemContext`, L2 `container`, L3 `component`; D4 tags and styles; `//` provenance header; Structurizr CLI v2026.09.19+ |
 | Markdown | Human-readable page with overview counts, fenced Mermaid view, node/relationship tables, boundary crossings, provenance header, and sidecar/raw links |
 | Architecture index | Landing page with the L1 Mermaid view, provenance header, sidecar link, and links to every declared view/target; `zoom_level` 1 only |
@@ -1305,6 +1310,7 @@ automatic exception approval.
 | 2026-12-18 | 2.1.0 | Modern default visual style: softer palette, sans-serif typography stack, rounded component/external shapes, light canvas, and consistent typography/canvas application across adapters. No sidecar schema or semantic change. |
 | 2026-12-18 | 2.1.1 | Draw.io `umlActor` glyphs render at a fixed draw.io-native size with the node label in a companion `l-<id>` text cell; actor edge ports use compensating glyph-relative fractions. No sidecar schema or semantic change. |
 | 2026-12-18 | 2.2.0 | Scoped warning budgets: optional `max_warnings_by_code` and `max_section_warnings` tier fields in `d4.policy.yaml`, enforced by `d4 conformance` with `D4-G126`/`D4-G127` and surfaced through `d4 portfolio --policy`. `policy_version` stays `1.0`; no sidecar schema change. |
+| 2026-12-18 | 2.3.0 | Visual/print polish: default external fill strengthened to `#E2E8F0`, cross-boundary width applied by every adapter (PlantUML gains `AddRelTag $lineThickness`), and the pre-v2.1 look ships as vendored `themes/classic.yaml`. No sidecar schema change. |
 | 2026-12-18 | 2.0.0 | Operational Conformance and Risk-Based Governance: versioned `d4.policy.yaml` risk tiers and system assignments, deterministic `d4 conformance` evaluation of assurance reports, additive `d4 portfolio --policy` risk/conformance attention, and consolidated governance overview. No sidecar schema change. |
 | 2026-12-15 | 1.7.1 | Adoption patch: preserve dot-prefixed execution paths when matching globs (strip only leading `./`), and deduplicate auto-discovered registry sidecars by absolute normalized path so relative `--arch` paths are loaded once. No schema or model change. |
 | 2026-12-15 | 1.7.0 | Continuous Assurance: runtime snapshot validation, declared-vs-observed drift detection with staleness, additive `d4 assure --snapshot` drift section, and registry-level portfolio attention rollup. No sidecar schema change. |

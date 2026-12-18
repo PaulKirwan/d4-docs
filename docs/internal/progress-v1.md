@@ -6,6 +6,44 @@
 
 ---
 
+## 2026-12-18 — v2.3 visual/print polish (agent)
+
+**Status after session:** v2.3.0 implementation complete; release pending
+
+### Completed
+
+- [x] Default `palette.external.fill` strengthened `#F1F5F9` → `#E2E8F0`
+      (8.40:1 with external text; distinct from component/boundary fills);
+      deprecated and cross-boundary colors untouched.
+- [x] PlantUML cross-boundary rel tag emits
+      `$lineThickness={palette.cross_boundary.width}` (C4-PlantUML 2.10.0+
+      signature), completing theme-driven cross-boundary weight across all
+      four diagram adapters.
+- [x] Vendored `themes/classic.yaml` reproducing the pre-v2.1 look (v1.x
+      palette, 2px strokes, rectangle component/external, white canvas, no
+      custom font stack); `font_family: []` keeps renderer default fonts.
+- [x] Spec §4.1/§9, `theming.md` (print recipe + classic theme), compiler
+      contract §7.3/§8, DEC-D4-079/080, CHANGELOG, PLAN-D4-012 plan/tasks,
+      stale diagram-review checklist template refreshed to the v2.1+
+      palette.
+- [x] Tests: `tests/test_classic_theme.py` (6 tests) covering the default
+      fill, classic validation/render for drawio/plantuml, and the
+      `$lineThickness` emission; artifacts regenerated at `2.3.0`.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `411 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 134 files; broken links: 0`.
+
+### Next Session
+
+1. Commit, tag `v2.3.0`, verify CI, publish the release.
+2. Update data-platform's project theme external fill and offer the classic
+   theme; regenerate artifacts; send comms; record pilot evidence.
+
+---
+
 ## 2026-12-18 — v2.2 scoped warning budgets (agent)
 
 **Status after session:** v2.2.0 released

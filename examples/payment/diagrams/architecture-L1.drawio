@@ -1,5 +1,5 @@
-<mxfile host="d4" agent="d4-compiler/2.2.0" version="24.0.0">
-  <!-- d4-generated: model-sha256=e8b9d6aac72a65eba6d9cf4758ecc5254f52a3d89207a944d28b38e652aea75e sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=drawio generator=d4-compiler/2.2.0 -->
+<mxfile host="d4" agent="d4-compiler/2.3.0" version="24.0.0">
+  <!-- d4-generated: model-sha256=e8b9d6aac72a65eba6d9cf4758ecc5254f52a3d89207a944d28b38e652aea75e sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=drawio generator=d4-compiler/2.3.0 -->
   <diagram id="d4" name="[SYS-PAY] L1">
     <mxGraphModel dx="1200" dy="800" background="#F8FAFC" grid="1" gridSize="10" guides="1"
                   tooltips="1" connect="1" arrows="1" fold="1" page="1"
@@ -7,7 +7,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="n-EXT_STRIPE" value="&lt;code&gt;[EXT-STRIPE]&lt;/code&gt;&lt;br&gt;&lt;b&gt;Stripe Payment Gateway&lt;/b&gt;&lt;br&gt;&lt;i&gt;[External SaaS]&lt;/i&gt;&lt;br&gt;🏷️ Standards: PCI-DSS Level 1" style="rounded=1;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.5;fontColor=#334155;fontFamily=Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;fontSize=12;html=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="40" y="360" width="240" height="100" as="geometry"/></mxCell>
+        <mxCell id="n-EXT_STRIPE" value="&lt;code&gt;[EXT-STRIPE]&lt;/code&gt;&lt;br&gt;&lt;b&gt;Stripe Payment Gateway&lt;/b&gt;&lt;br&gt;&lt;i&gt;[External SaaS]&lt;/i&gt;&lt;br&gt;🏷️ Standards: PCI-DSS Level 1" style="rounded=1;fillColor=#E2E8F0;strokeColor=#94A3B8;strokeWidth=1.5;fontColor=#334155;fontFamily=Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;fontSize=12;html=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="40" y="360" width="240" height="100" as="geometry"/></mxCell>
         <mxCell id="n-PER_OPERATOR" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFBEB;strokeColor=#FBBF24;strokeWidth=1.5;fontColor=#B45309;fontFamily=Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;fontSize=12;html=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="140" y="40" width="40" height="80" as="geometry"/></mxCell>
         <mxCell id="l-PER_OPERATOR" value="&lt;code&gt;[PER-OPERATOR]&lt;/code&gt;&lt;br&gt;&lt;b&gt;Merchant Operations Staff&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Person: external_person]&lt;/i&gt;" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=top;fontColor=#B45309;fontFamily=Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="120" width="240" height="20" as="geometry"/></mxCell>
         <mxCell id="n-SYS_PAY" value="&lt;code&gt;[SYS-PAY] Payment Processing Platform&lt;/code&gt;" style="rounded=1;dashed=1;dashPattern=4 4;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#1E293B;fontFamily=Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;fontSize=12;html=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="40" y="200" width="240" height="100" as="geometry"/></mxCell>
