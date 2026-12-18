@@ -30,6 +30,8 @@
 ### Release
 
 - Tag `v2.1.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.1.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50369060392> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50369068530> (green)
 
 ### Next Session
 
