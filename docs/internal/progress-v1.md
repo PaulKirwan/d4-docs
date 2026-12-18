@@ -32,11 +32,14 @@
 - Tag `v2.1.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.1.0>
 - Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50369060392> (green)
 - Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50369068530> (green)
+- Adoption request: `agent-comms/from-d4/032-v2.1.0-default-visual-style.md`
+  (sent after data-platform v2.0 adoption feedback 045).
 
 ### Next Session
 
 1. Monitor data-platform adoption feedback for v2.0/v2.1.
-2. If feedback requires schema/behavior changes, plan a v2.1.x patch or
+2. Track section-specific/code warning budgets as a v2.2 planning input.
+3. If feedback requires schema/behavior changes, plan a v2.1.x patch or
    component-level risk follow-up.
 
 ---
