@@ -6,6 +6,46 @@
 
 ---
 
+## 2026-12-18 — v2.3.1 PlantUML @enduml patch (agent)
+
+**Status after session:** v2.3.1 released
+
+### Completed
+
+- [x] Fixed the missing `@enduml` in generated `.puml` files (bug since
+      v1.3): the PlantUML CLI/server rejects unterminated files with
+      "No diagram found", blocking server-side rendering requested for
+      data-platform's tabbed multi-format diagram pages.
+- [x] Contract §8.1 documents the `@startuml`/`@enduml` rule; regression
+      test added for all levels; artifacts regenerated at `2.3.1`.
+- [x] Spike-verified both site-render paths against the pilot's committed
+      artifacts: PlantUML Docker render (1.2024.8, D4 tags applied) and
+      Structurizr CLI export (`2026.09.19`, `structurizr-*.puml` + key).
+- [x] Verified recipe passed to data-platform in
+      `agent-comms/from-d4/036-v2.3.1-tabbed-diagram-formats.md`; no changes
+      were made to their repository at their request.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `412 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- PlantUML render spike: fixed artifact → 71 KB SVG with D4 colors.
+- Structurizr export spike: `L3-agents.dsl` → `structurizr-L3.puml` +
+  `structurizr-L3-key.puml`.
+
+### Release
+
+- Tag `v2.3.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.3.1>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50406199478> (green)
+
+### Next Session
+
+1. Monitor the data-platform agent's implementation of the tabbed pages.
+2. Close the loop when they report back; remaining open planning input is
+   per-view/per-subject budget dimensions.
+
+---
+
 ## 2026-12-18 — v2.3 visual/print polish (agent)
 
 **Status after session:** v2.3.0 released and adopted

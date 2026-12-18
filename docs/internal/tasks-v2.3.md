@@ -90,3 +90,28 @@ pre-v2.1 look.
 - [x] Spec/docs/artifacts/goldens/tests are updated.
 - [x] `./scripts/check.sh` passes.
 - [x] `v2.3.0` tagged and released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.3.0>
+
+---
+
+## v2.3.1 PlantUML `@enduml` patch (2026-12-18)
+
+Data-platform requested server-side rendering of the generated `.puml` and
+`.dsl` artifacts for tabbed multi-format diagram pages. Spike verification
+against `plantuml/plantuml:1.2024.8` found the PlantUML CLI/server rejects
+the generated files with "No diagram found" because the compiler omitted
+`@enduml` (bug present since v1.3; contract §8.1 always showed the closing
+tag).
+
+- [x] `render_plantuml` emits a trailing `@enduml`; contract §8.1 documents
+      the `@startuml`/`@enduml` rule.
+- [x] Regression test `test_plantuml_output_is_closed` (all levels).
+- [x] Verified end-to-end: a fixed payment artifact renders to a 71 KB SVG
+      with D4 palette tags applied; Structurizr CLI export
+      (`structurizr/structurizr:2026.09.19 export -format plantuml`) verified
+      as the `.dsl` render path.
+- [x] Verified recipe and implementation notes passed to data-platform in
+      `agent-comms/from-d4/036-v2.3.1-tabbed-diagram-formats.md` (they
+      implement the tabs in their site build; d4-docs made no changes to
+      their repository at their request).
+- [x] Reference artifacts and goldens regenerated at `2.3.1`.
+- [x] `v2.3.1` tagged and released.
