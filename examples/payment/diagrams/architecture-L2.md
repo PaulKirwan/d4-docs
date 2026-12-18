@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5b4a03ea347c35d8c46c5734a62222342d23354bb9a413d7a60ceda1ed1066c7 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=2 focus=- target=markdown generator=d4-compiler/2.0.0 -->
+<!-- d4-generated: model-sha256=5b4a03ea347c35d8c46c5734a62222342d23354bb9a413d7a60ceda1ed1066c7 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=2 focus=- target=markdown generator=d4-compiler/2.1.0 -->
 # [SYS-PAY] Payment Processing Platform — L2 Container View
 
 **View:** L2 Container View · **Focus:** —
@@ -20,16 +20,16 @@ This container view shows the deployable/runtime units inside **Payment Processi
 
 ```mermaid
 flowchart TD
-  classDef sysBoundary fill:#F8FAFC,stroke:#64748B,stroke-width:2px,stroke-dasharray: 4 4,color:#334155
-  classDef container fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
-  classDef datastore fill:#E0E7FF,stroke:#4338CA,stroke-width:2px,color:#312E81
-  classDef queue fill:#FCE7F3,stroke:#BE185D,stroke-width:2px,color:#831843
-  classDef cache fill:#CCFBF1,stroke:#0F766E,stroke-width:2px,color:#134E4A
-  classDef component fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
-  classDef external fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#1E293B
-  classDef personInternal fill:#DBEAFE,stroke:#1D4ED8,stroke-width:2px,color:#1E3A8A
-  classDef personExternal fill:#FEF3C7,stroke:#B45309,stroke-width:2px,color:#78350F
-  classDef deprecated fill:#F1F5F9,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 4 2,color:#64748B
+  classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef datastore fill:#EEF2FF,stroke:#818CF8,stroke-width:1.5px,color:#3730A3,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef queue fill:#FFF1F2,stroke:#FB7185,stroke-width:1.5px,color:#BE123C,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef cache fill:#F0FDFA,stroke:#2DD4BF,stroke-width:1.5px,color:#0F766E,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef component fill:#F8FAFC,stroke:#38BDF8,stroke-width:1.25px,color:#0369A1,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef external fill:#F1F5F9,stroke:#94A3B8,stroke-width:1.5px,color:#334155,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personInternal fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef personExternal fill:#FFFBEB,stroke:#FBBF24,stroke-width:1.5px,color:#B45309,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
+  classDef deprecated fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,stroke-dasharray: 4 2,color:#64748B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   subgraph SYS_PAY["[SYS-PAY] Payment Processing Platform"]
     SYS_PAY_CNT_API["<code>[SYS-PAY.CNT-API]</code><br/><b>Payment Gateway API</b><br/><i>[Container: service; Go, gRPC, REST]</i><br/>🏷️ Standards: PCI-DSS v4.0"]:::container
     SYS_PAY_CNT_CACHE["<code>[SYS-PAY.CNT-CACHE]</code><br/><b>Payment Cache</b><br/><i>[Container: cache; Redis]</i>"]:::cache
@@ -41,7 +41,7 @@ flowchart TD
   class SYS_PAY sysBoundary
   PER_OPERATOR -->|"[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)"| SYS_PAY_CNT_API
   SYS_PAY_CNT_API -->|"[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
-  linkStyle 1 stroke:#DC2626,stroke-width:2px,color:#DC2626
+  linkStyle 1 stroke:#DC2626,stroke-width:1.5px,color:#DC2626
   SYS_PAY_CNT_API -->|"[REL-API-CACHE-01] Read idempotency key (Redis / TLS)"| SYS_PAY_CNT_CACHE
   SYS_PAY_CNT_API -.->|"[REL-API-EVENTS-01] Publish payment authorized (Kafka)"| SYS_PAY_CNT_EVENTS
   SYS_PAY_CNT_API -->|"[REL-API-LEDGER-01] Record pending authorization (SQL / TLS 1.3)"| SYS_PAY_CNT_LEDGER

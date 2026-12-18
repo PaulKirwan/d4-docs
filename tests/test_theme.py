@@ -32,11 +32,14 @@ def write_theme(tmp_path: Path, data: dict) -> Path:
     return path
 
 
-def test_default_theme_matches_the_v1_palette() -> None:
+def test_default_theme_matches_the_v2_1_palette() -> None:
     theme = default_theme()
-    assert theme["palette"]["container"]["fill"] == "#DBEAFE"
-    assert theme["palette"]["component"]["border_width"] == 1.5
+    assert theme["palette"]["container"]["fill"] == "#EFF6FF"
+    assert theme["palette"]["component"]["border_width"] == 1.25
     assert theme["palette"]["cross_boundary"]["stroke"] == "#DC2626"
+    assert theme["typography"]["font_family"][0] == "Inter"
+    assert theme["canvas"]["background"] == "#F8FAFC"
+    assert theme["shapes"]["component"] == "rounded_rectangle"
     assert theme["edges"]["async_arrow"] == "open"
     assert is_default_theme(theme)
     assert theme_name(theme) == "default"
@@ -163,6 +166,32 @@ def test_config_loads_theme_path(tmp_path: Path) -> None:
 def test_default_theme_file_matches_builtin() -> None:
     path = REPO_ROOT / "templates" / "project" / "themes" / "default.yaml"
     assert theme_sha256(load_theme(path)) == theme_sha256(default_theme())
+
+
+def test_default_theme_typography_and_canvas_are_applied(tmp_path: Path) -> None:
+    out_mmd = tmp_path / "L2.mmd"
+    out_drawio = tmp_path / "L2.drawio"
+    out_puml = tmp_path / "L2.puml"
+    assert run_compile(
+        "render", "--arch", str(EXAMPLE_ARCH), "--target", "mermaid",
+        "--level", "2", "--out", str(out_mmd),
+    ).returncode == 0
+    mermaid = out_mmd.read_text(encoding="utf-8")
+    assert "font-family:Inter,Segoe UI" in mermaid
+    assert run_compile(
+        "render", "--arch", str(EXAMPLE_ARCH), "--target", "drawio",
+        "--level", "2", "--out", str(out_drawio),
+    ).returncode == 0
+    drawio = out_drawio.read_text(encoding="utf-8")
+    assert "fontFamily=Inter,Segoe UI" in drawio
+    assert 'background="#F8FAFC"' in drawio
+    assert run_compile(
+        "render", "--arch", str(EXAMPLE_ARCH), "--target", "plantuml",
+        "--level", "2", "--out", str(out_puml),
+    ).returncode == 0
+    puml = out_puml.read_text(encoding="utf-8")
+    assert "skinparam defaultFontName Inter" in puml
+    assert "skinparam backgroundColor #F8FAFC" in puml
 
 
 def test_compiler_accepts_theme_and_reports_it(tmp_path: Path) -> None:

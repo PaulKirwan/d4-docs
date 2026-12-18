@@ -4,6 +4,33 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] — 2026-12-18
+
+**Status:** released. Tag `v2.1.0`.
+
+The v2.1 release modernizes the built-in default diagram style. It keeps the
+semantic visual contract, sidecar schema, model, and linter behavior unchanged;
+projects can still override every token in `d4.theme.yaml`.
+
+### Added
+
+- Modern default palette, typography stack, rounded component/external shapes,
+  and light canvas (`#F8FAFC`).
+- Consistent application of `typography.font_family`, `typography.body_size`,
+  and `canvas.background` for the default theme across Mermaid, Draw.io, and
+  PlantUML.
+
+### Changed
+
+- Spec §4.1 and theming docs describe the new default visual contract.
+- Payment and minimal reference artifacts were regenerated at `2.1.0`.
+- Existing custom themes remain supported; unsupported tokens still warn.
+
+### Deferred
+
+- Icons/logos, theme inheritance beyond `default`, per-sidecar themes, richer
+  theme tokens, and layout token changes.
+
 ## [2.0.0] — 2026-12-18
 
 **Status:** released. Tag `v2.0.0`.

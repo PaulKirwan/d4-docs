@@ -1,10 +1,13 @@
-# Diagram Themes (v1.3)
+# Diagram Themes (v2.1)
 
-**Status:** v1.3 implemented. The default theme, loader, config key, CLI
+**Status:** v2.1 implemented. The default theme, loader, config key, CLI
 selection, adapter application, theme provenance, layered layout, and
 readability tokens are implemented.
 
-D4 ships a built-in `default` theme that reproduces the v1.0 visual contract.
+D4 ships a built-in `default` theme with a modern presentation:
+a light slate canvas, soft blue/indigo/rose/teal accents, rounded component and
+external nodes, and the sans-serif stack
+`Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif`.
 Projects can override presentation tokens to match an in-house style without
 changing the sidecar, IDs, traceability, or semantic diagram rules.
 
@@ -63,7 +66,8 @@ inheritance and per-sidecar themes are deferred.
   (`system_boundary`, `container`, `datastore`, `queue`, `cache`, `component`,
   `external`, `person_internal`, `person_external`, `deprecated`, and
   `cross_boundary`).
-- `typography` — font family, title/body/code sizes, title weight.
+- `typography` — font family, title/body/code sizes, title weight. The default
+  font stack is applied consistently in Mermaid, Draw.io, and PlantUML.
 - `layout` — node dimensions, gaps, boundary padding, outside column, layered
   layout width and height caps, and edge-label wrapping:
   - `node_width` / `node_height` — node box size.
@@ -80,7 +84,9 @@ inheritance and per-sidecar themes are deferred.
     full text remains in the Draw.io tooltip.
 - `edges` — routing, rounding, sync arrow, async dash.
 - `shapes` — shape variants from a fixed enum per visual class.
-- `canvas` — background.
+- `canvas` — background. The default canvas is `#F8FAFC`. Structurizr rounds
+  relationship thickness to the nearest positive integer when a theme requests
+  a fractional width.
 
 The schema is [`schema/d4-theme.schema.json`](../schema/d4-theme.schema.json).
 

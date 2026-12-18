@@ -6,6 +6,39 @@
 
 ---
 
+## 2026-12-18 — v2.1 Modern Default Visual Style (agent)
+
+**Status after session:** v2.1.0 released
+
+### Completed
+
+- [x] Modern default palette, typography stack, rounded component/external
+      shapes, and light canvas.
+- [x] Mermaid/Draw.io/PlantUML apply default typography/canvas consistently;
+      Structurizr stays palette/style-only.
+- [x] Structurizr relationship thickness rounding documented and validated.
+- [x] Spec §4.1, theming guide, quick reference/theming notes, and release
+      notes updated; payment/minimal artifacts and goldens regenerated.
+- [x] Full gate and tag CI green.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `387 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- `python3 scripts/check-doc-links.py` → `checked 128 files; broken links: 0`.
+
+### Release
+
+- Tag `v2.1.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.1.0>
+
+### Next Session
+
+1. Monitor data-platform adoption feedback for v2.0/v2.1.
+2. If feedback requires schema/behavior changes, plan a v2.1.x patch or
+   component-level risk follow-up.
+
+---
+
 ## 2026-12-18 — v2.0 Operational Conformance and Risk-Based Governance (agent)
 
 **Status after session:** v2.0.0 released

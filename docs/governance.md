@@ -67,6 +67,7 @@ sidecar schema remains `1.0`; every governance artifact is separately versioned.
 | v1.6 | Governed Agent Execution | Agent profiles, execution requests/pre-flight checks, approvals, EWP transitions |
 | v1.7 | Continuous Assurance | Runtime snapshots, drift detection, assurance drift section, portfolio rollup |
 | v2.0 | Consolidation | Governance policy, risk tiers, conformance evaluation, portfolio `--policy`, consolidated overview |
+| v2.1 | Modern Default Visual Style | Default palette/typography/shapes/canvas and consistent adapter application |
 
 ## Templates
 

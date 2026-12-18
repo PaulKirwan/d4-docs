@@ -2877,3 +2877,65 @@ platform or collecting new data.
   boundaries and traceable diagnostics.
 - Negative: more docs to maintain; index/link checks keep navigation honest.
 - Follow-ups: T-4.1–T-4.4; pilot evidence and release.
+
+---
+
+## DEC-D4-075 — v2.1 modernizes the default visual style only
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-010
+
+### Context
+
+The built-in default theme was functional but visually dated. Diagrams are the
+primary human-facing interface for D4, so a modern default look improves
+adoption without changing traceability.
+
+### Decision
+
+- Update the **default** theme palette, typography stack, rounded component and
+  external shapes, and light canvas.
+- Keep every semantic visual invariant (ID badge, anatomy, status suffixes,
+  async dashes, cross-boundary lock, deprecated muting, deterministic
+  ordering) unchanged.
+- Do not change the sidecar schema, model, linter diagnostics, or custom-theme
+  compatibility.
+
+### Consequences
+
+- Positive: diagrams look modern and readable without hand-styling.
+- Negative: existing default-theme artifacts must be regenerated.
+- Follow-ups: PLAN-D4-010 T-1.1–T-2.3.
+
+---
+
+## DEC-D4-076 — Default typography/canvas tokens are applied by adapters
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-010 T-1.2
+
+### Context
+
+Typography and canvas were applied only when a non-default theme was active, so
+the built-in default could not reliably use a modern font stack or canvas tone.
+
+### Decision
+
+- Mermaid applies `typography.font_family`.
+- Draw.io applies `typography.font_family`, `typography.body_size`, and
+  `canvas.background`.
+- PlantUML applies `typography.font_family`, `typography.body_size`, and
+  `canvas.background`.
+- Structurizr remains palette/style-only and does not silently apply unsupported
+  typography.
+- Warnings for unsupported tokens remain unchanged.
+
+### Consequences
+
+- Positive: default and custom themes render consistently.
+- Negative: default artifacts change and must be regenerated.
+- Follow-ups: PLAN-D4-010 T-1.2; docs/spec update.
