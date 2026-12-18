@@ -1,7 +1,7 @@
 # Plan: D4 v2.1 — Modern Default Visual Style
 
 **Plan ID:** PLAN-D4-010
-**Status:** released — v2.1.0 published
+**Status:** v2.1.0 released; v2.1.1 actor-glyph patch in progress
 **Author:** Architecture
 **Date:** 2026-12-18
 **Parent:** [`plan-v2.0.md`](plan-v2.0.md) · [v2.0.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.0.0)
@@ -90,6 +90,7 @@ own tokens.
 | :--- | :--- | :--- |
 | D1 | v2.1 modernizes the default visual style without schema/model change | accepted — DEC-D4-075 |
 | D2 | Default typography/canvas tokens are applied by adapters, not only custom themes | accepted — DEC-D4-076 |
+| D3 | Draw.io actor glyphs render at a fixed size with a companion label cell | accepted — DEC-D4-077 (v2.1.1) |
 
 ## 7. Risks
 

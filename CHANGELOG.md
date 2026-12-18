@@ -4,6 +4,29 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] — 2026-12-18
+
+**Status:** released. Tag `v2.1.1`.
+
+The v2.1.1 patch fixes stretched person actors in Draw.io output, reported by
+the data-platform v2.1 adoption feedback. The sidecar schema remains `1.0`.
+
+### Fixed
+
+- Draw.io `umlActor` glyphs no longer stretch to the layout box: person nodes
+  with the default `actor` shape render a fixed 40×80 glyph (clamped to the
+  box) with the full label in a companion `l-<id>` text cell that keeps the
+  layout-box width (compiler contract §7.1/§7.2).
+- Draw.io actor edge ports use compensating glyph-relative fractions (not
+  clamped) so every port still resolves to the original layout-box port point;
+  waypoints and edge orthogonality are unchanged.
+
+### Changed
+
+- Compiler contract §7.2 style table was refreshed to the v2.1 default
+  palette (missed in the v2.1.0 release).
+- Payment reference and theme-fixture goldens regenerated at `2.1.1`.
+
 ## [2.1.0] — 2026-12-18
 
 **Status:** released. Tag `v2.1.0`.

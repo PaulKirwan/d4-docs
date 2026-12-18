@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.1.0
+**Status:** Definitive — v2.1.1
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -202,7 +202,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.1.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.1.1" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -221,6 +221,8 @@ flowchart TD
 - Do not emit a `modified` timestamp or any environment-dependent attribute.
 - Boundary cell ID: `b-<sanitized-node-id>`.
 - Node cell ID: `n-<sanitized-node-id>`.
+- Actor label cell ID: `l-<sanitized-node-id>` (companion of the `n-` actor
+  glyph; see the actor glyph rule below).
 - Edge cell ID: `e-<sorted-constituent-rel-ids-joined>`.
 - Every edge `source`/`target` MUST reference an existing cell. At L3, an edge
   endpoint that is the focus container references `b-<focus>`; other endpoints
@@ -237,6 +239,22 @@ flowchart TD
   wraps over-wide layers. Boundary and node boxes use theme `layout` tokens.
   Contained nodes are children of the boundary with coordinates relative to it;
   outer nodes are absolute and may wrap into multiple columns.
+- Actor glyph rule (v2.1.1): the `umlActor` shape paints across its whole cell,
+  so a full-size node cell stretches the figure. When a person node uses the
+  `actor` shape (default `shapes.person`), the compiler instead emits:
+  - a glyph cell `n-<id>` with `value=""` at a fixed draw.io-native size of
+    40×80, clamped to `min(40, box.width)` × `min(80, box.height)`,
+    horizontally centered and top-aligned inside the layout box, and
+  - a label cell `l-<id>` (`text;html=1;whiteSpace=wrap;align=center;
+    verticalAlign=top;`) carrying the full four-part label, spanning the
+    layout box width directly below the glyph.
+  Non-actor `shapes.person` themes keep the single labeled node cell.
+- Actor edge ports (v2.1.1): `exitX`/`exitY`/`entryX`/`entryY` for glyph
+  endpoints are fractions of the **glyph** cell, not clamped to `[0, 1]`, so
+  each port still resolves to the original layout-box port point (e.g. a
+  bottom port on a 100-high box against an 80-high glyph is `exitY=1.25`).
+  Draw.io resolves unclamped fractions to exact points because the style pins
+  `exitPerimeter=0`/`entryPerimeter=0`; all waypoints stay unchanged.
 - Edges carry explicit ports and waypoints. Every segment is axis-aligned.
   Edge-label cells are children of the edge with a relative `x` chosen to clear
   all node boxes. The compiler does not emit a `modified` timestamp or any
@@ -248,16 +266,18 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 
 | Class | Style |
 | :--- | :--- |
-| System boundary | `rounded=1;dashed=1;dashPattern=4 4;fillColor=#F8FAFC;strokeColor=#64748B;fontColor=#334155;` |
-| Container | `rounded=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;` |
-| Datastore | `shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#E0E7FF;strokeColor=#4338CA;strokeWidth=2;fontColor=#312E81;` |
-| Queue | `shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;fillColor=#FCE7F3;strokeColor=#BE185D;strokeWidth=2;fontColor=#831843;` |
-| Cache | `shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontColor=#134E4A;` |
-| Component | `rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;fontColor=#0C4A6E;` |
-| External | `rounded=0;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontColor=#1E293B;` |
-| Person internal | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#1E3A8A;` |
-| Person external | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=2;fontColor=#78350F;` |
-| Deprecated modifier | append `dashed=1;dashPattern=4 2;fillColor=#F1F5F9;strokeColor=#94A3B8;fontColor=#64748B;` |
+| System boundary | `rounded=1;dashed=1;dashPattern=4 4;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#1E293B;` |
+| Container | `rounded=1;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1D4ED8;` |
+| Datastore | `shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#EEF2FF;strokeColor=#818CF8;strokeWidth=1.5;fontColor=#3730A3;` |
+| Queue | `shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;fillColor=#FFF1F2;strokeColor=#FB7185;strokeWidth=1.5;fontColor=#BE123C;` |
+| Cache | `shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#F0FDFA;strokeColor=#2DD4BF;strokeWidth=1.5;fontColor=#0F766E;` |
+| Component | `rounded=0;fillColor=#F8FAFC;strokeColor=#38BDF8;strokeWidth=1.25;fontColor=#0369A1;` |
+| External | `rounded=0;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.5;fontColor=#334155;` |
+| Person internal | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1D4ED8;` |
+| Person external | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFBEB;strokeColor=#FBBF24;strokeWidth=1.5;fontColor=#B45309;` |
+| Actor label (internal) | `text;html=1;whiteSpace=wrap;align=center;verticalAlign=top;fontColor=#1D4ED8;` on cell `l-<id>` |
+| Actor label (external) | `text;html=1;whiteSpace=wrap;align=center;verticalAlign=top;fontColor=#B45309;` on cell `l-<id>` |
+| Deprecated modifier | append `dashed=1;dashPattern=4 2;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontColor=#64748B;` |
 
 Boundary cells append `html=1;whiteSpace=wrap;verticalAlign=top;`. The top
 alignment keeps the boundary title in the container's top padding instead of

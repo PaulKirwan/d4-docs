@@ -2939,3 +2939,42 @@ the built-in default could not reliably use a modern font stack or canvas tone.
 - Positive: default and custom themes render consistently.
 - Negative: default artifacts change and must be regenerated.
 - Follow-ups: PLAN-D4-010 T-1.2; docs/spec update.
+
+---
+
+## DEC-D4-077 — Draw.io actor glyphs render at a fixed size with a companion label cell
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-010 (v2.1.1 patch); data-platform adoption feedback
+
+### Context
+
+Draw.io's `umlActor` shape paints across its entire cell, so person nodes on
+full layout boxes (e.g. 340×100) render as stretched, wide figures. Data-platform
+v2.1 adoption feedback reported actors as "very wide and stretched".
+
+### Decision
+
+- Person nodes using the `actor` shape emit a fixed draw.io-native glyph cell
+  (`n-<id>`, `value=""`, 40×80, clamped to the layout box, horizontally
+  centered, top-aligned).
+- The full four-part label moves to a companion text cell (`l-<id>`) that
+  spans the layout-box width directly below the glyph, so label wrapping is
+  unchanged.
+- Actor edge ports use compensating glyph-relative `exitX/exitY`/`entryX/entryY`
+  fractions, not clamped to `[0, 1]`; with `exitPerimeter=0`/`entryPerimeter=0`
+  every port resolves to the original layout-box port point, so waypoints,
+  orthogonality, and geometry diagnostics are unchanged.
+- Non-actor `shapes.person` themes keep the single labeled node cell; Mermaid,
+  PlantUML, and Structurizr are unaffected.
+
+### Consequences
+
+- Positive: actors keep human proportions at any node size; labels and edge
+  behavior are unchanged.
+- Negative: default-theme drawio artifacts change and must be regenerated;
+  contract §7.1/§7.2 gains the glyph and label-cell rules.
+- Follow-ups: compiler contract §7.1/§7.2; spec §4.1 renderer row;
+  `tests/test_drawio_actors.py`.

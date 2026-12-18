@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-010 (v2.1)
 
-**Status:** released — v2.1.0 published
+**Status:** v2.1.0 released; v2.1.1 actor-glyph patch in progress
 **Last updated:** 2026-12-18
 **Plan:** [`plan-v2.1.md`](plan-v2.1.md)
 **Decisions:** DEC-D4-075–076
@@ -77,6 +77,29 @@
   - [x] Release notes state added, changed, and deferred items.
 
 ---
+
+## v2.1.1 actor-glyph patch (2026-12-18)
+
+Data-platform adoption feedback (agent-comms 046) reported person actors
+"very wide and stretched" in Draw.io output: `umlActor` paints across its
+whole cell, so a 340×100 node box stretched the figure.
+
+- [x] Draw.io person nodes with the default `actor` shape emit a fixed 40×80
+      glyph (clamped to the box, horizontally centered, top-aligned) plus an
+      `l-<id>` text label cell that keeps the layout-box width.
+- [x] Draw.io actor edge ports use compensating glyph-relative fractions (not
+      clamped) that resolve to the original layout-box port points; waypoints
+      and orthogonality are unchanged.
+- [x] Add `tests/test_drawio_actors.py`: glyph/label cells, port compensation,
+      lint-clean output, non-actor `shapes.person` single-cell behavior, and
+      glyph clamping to small layout boxes.
+- [x] Compiler contract §7.1/§7.2 updated (actor glyph rule, label cell IDs,
+      port fractions); §7.2 style table refreshed to the v2.1 palette; spec
+      §4.1 Draw.io renderer row updated; DEC-D4-077 recorded.
+- [x] Regenerate payment reference artifacts and theme-fixture goldens at
+      `2.1.1`; bump compiler/linter/tool version strings.
+- [x] Full gate passes.
+- [ ] `v2.1.1` released.
 
 ## Done definition
 

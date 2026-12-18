@@ -6,6 +6,34 @@
 
 ---
 
+## 2026-12-18 — v2.1.1 Draw.io actor-glyph patch (agent)
+
+**Status after session:** v2.1.1 patch in progress
+
+### Completed
+
+- [x] Draw.io `umlActor` glyphs render at a fixed 40×80 size (clamped,
+      centered, top-aligned) with the full label in a companion `l-<id>` text
+      cell; actor edge ports use compensating glyph-relative fractions so
+      ports, waypoints, and geometry diagnostics are unchanged.
+- [x] Added `tests/test_drawio_actors.py` (5 tests): glyph/label cells, port
+      compensation, lint-clean output, non-actor `shapes.person` behavior, and
+      small-box clamping.
+- [x] Compiler contract §7.1/§7.2 updated (actor glyph rule, `l-` label cell
+      IDs, port fractions); §7.2 style table refreshed to the v2.1 palette
+      (stale since the v2.1.0 release); spec §4.1 renderer row updated;
+      DEC-D4-077 recorded.
+- [x] Payment reference artifacts and theme-fixture goldens regenerated at
+      `2.1.1`; compiler/linter/tool version strings bumped.
+
+### Next Session
+
+1. Run the full gate and link check; commit, tag `v2.1.1`, verify CI.
+2. Send the data-platform adoption note; update vendored compiler and
+   regenerate their drawio artifacts so actors render unstretched.
+
+---
+
 ## 2026-12-18 — v2.1 Modern Default Visual Style (agent)
 
 **Status after session:** v2.1.0 released
