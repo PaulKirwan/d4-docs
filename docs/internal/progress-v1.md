@@ -23,7 +23,7 @@
 
 ### Evidence
 
-- `python3 -m pytest tests/ -q` → `387 passed`.
+- `python3 -m pytest tests/ -q` → `388 passed`.
 - `./scripts/check.sh` → `All D4 checks passed.`
 - `python3 scripts/check-doc-links.py` → `checked 128 files; broken links: 0`.
 

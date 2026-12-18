@@ -128,6 +128,12 @@ def test_drawio_does_not_warn_for_supported_layout(tmp_path: Path) -> None:
     assert "layout tokens are not applied" not in result.stderr
 
 
+def test_structurizr_rounds_relationship_thickness(tmp_path: Path) -> None:
+    text = render(tmp_path, "structurizr")
+    assert "thickness 2" in text
+    assert "thickness 1.5" not in text
+
+
 def test_default_theme_still_matches_committed_goldens(tmp_path: Path) -> None:
     out = tmp_path / "default.mmd"
     result = run_compile(
