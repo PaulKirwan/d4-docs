@@ -6,6 +6,33 @@
 
 ---
 
+## 2026-12-19 — v2.8 page template (agent)
+
+**Status after session:** v2.8.0 released (PLAN-D4-016 Phase 2)
+
+### Completed
+
+- [x] 050 items 1–7 (DEC-D4-086): Name-first titles with the ID as a
+      metadata chip; named-view names in the H1; Focus omitted when absent;
+      `Mermaid source` label; Nodes/Relationships as HTML tables with
+      `d4-*` hooks and flat one-row-per-relationship; dropped empty columns;
+      human Kind labels; name-first node notes; `## Legend` with
+      theme-styled chips (closes 049 P3.16).
+- [x] `templates/publishing/d4-docs.css` recipe + `docs/publishing.md` §7;
+      contract §10 updated; 7 new tests (`test_page_template.py`).
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `434 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. Commit, tag `v2.8.0`, verify CI, publish the release; comms 043.
+2. Pilot adoption of v2.7.0+v2.8.0 and contact-sheet re-review.
+
+---
+
 ## 2026-12-19 — v2.7 budget-aware sizing (agent)
 
 **Status after session:** v2.7.0 released (PLAN-D4-016 Phase 1); Phase 2 (page template) next

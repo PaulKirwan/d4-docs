@@ -3357,3 +3357,51 @@ published bounds (+34 % on L1).
   dense models may still warn until placement is fully label-aware.
 - Follow-ups: pilot three-theme re-verification; page-template items (050)
   remain staged in PLAN-D4-016 Phase 2.
+
+---
+
+## DEC-D4-086 — Generated pages use a Name-first template with HTML table hooks, flat relationship rows, and a class legend
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-016 Phase 2; data-platform review 050 (D4 items 1–7)
+
+### Context
+
+Review 050 audited the generated Markdown pages: four filtered views shared
+one ID-first H1, the metadata line carried `Focus: —` and `Raw Mermaid`
+jargon, the Nodes table duplicated Kind/Type enums and shipped always-empty
+Standards columns, the Relationships table overflowed the content column
+with stacked ID chips (rows up to 509 px), node notes buried the owner, and
+no legend explained the visual classes.
+
+### Decision
+
+- Titles are `Name — L<level> <View>`, appending the named-view name for
+  filtered views so no two pages share an H1; the traceability ID moves to
+  the metadata line as a code chip.
+- The metadata line omits `Focus` when absent and labels the Mermaid link
+  `Mermaid source`.
+- Nodes and Relationships render as HTML tables with `d4-*` class hooks
+  (`d4-table`, `d4-id`, `d4-status`, `d4-std`, `d4-muted`); the Kind column
+  shows human kind/type labels (never the raw enum); columns empty in every
+  row are omitted; relationships expand to one row per relationship with
+  the endpoint's human name and a muted ID beneath.
+- Node notes render name-first with the ID chip and `owner:` meta before the
+  description.
+- A `## Legend` section renders one theme-styled chip per visual class in
+  the view, plus cross-boundary and async notes (closes 049 P3.16).
+- The styling ships as `templates/publishing/d4-docs.css`, documented in
+  `docs/publishing.md` §7.
+
+### Consequences
+
+- Positive: pages read as documentation rather than a database dump; tables
+  fit the content column; the legend closes the 049 item; filtered pages
+  are distinguishable.
+- Negative: Markdown artifacts change wholesale (regeneration required);
+  HTML tables are heavier than Markdown pipes; the pilot's Zensical
+  verification (tabbed pages, MCP tests) must be re-run after adoption.
+- Follow-ups: pilot adoption + their local fixes (050 items 7–11); contact
+  sheets for the P2 anatomy redesign remain staged.

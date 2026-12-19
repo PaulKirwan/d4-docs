@@ -118,6 +118,17 @@ Upload `site/` to GitHub Pages, an object store, nginx, or any static host. Keep
 the Zensical image pinned per release. Re-run the nav check whenever a render
 target is added, renamed, or moved.
 
+## 7. Style the generated page
+
+The D4 markdown adapter emits class hooks on its Nodes/Relationships tables
+(`table.d4-table`, `td.d4-id`, `td.d4-status`, `td.d4-std`, `span.d4-muted`)
+and on the class-legend chips (`span.d4-chip`). Copy the small recipe
+stylesheet
+[`templates/publishing/d4-docs.css`](../templates/publishing/d4-docs.css)
+into your site's extra CSS to get compact rows, unbreakable ID chips, muted
+endpoint IDs, and styled legend chips. Without it the pages render fine but
+unstyled.
+
 ## Troubleshooting
 
 | Symptom | Fix |

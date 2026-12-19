@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.7.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.8.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -72,6 +72,7 @@ from d4_model import (  # noqa: E402
     load_sidecar_file,
     model_sha256,
     node_label,
+    EXTERNAL_TYPE_LABEL,
     node_parts,
     placeholder_count,
     provenance_header,
@@ -1390,61 +1391,168 @@ def markdown_review_sections(nodes: List[Dict[str, Any]],
     return lines
 
 
+def markdown_view_label(level: int) -> str:
+    return {1: "System Context", 2: "Container View",
+            3: "Component View"}[level]
+
+
+VISUAL_CLASS_LABELS = {
+    "sysBoundary": ("System boundary", "system_boundary"),
+    "container": ("Container", "container"),
+    "datastore": ("Datastore", "datastore"),
+    "queue": ("Queue", "queue"),
+    "cache": ("Cache", "cache"),
+    "component": ("Component", "component"),
+    "external": ("External system", "external"),
+    "personInternal": ("Person (internal)", "person_internal"),
+    "personExternal": ("Person (external)", "person_external"),
+    "deprecated": ("Deprecated element", "deprecated"),
+}
+
+PERSON_TYPE_LABELS = {"internal_person": "internal",
+                      "external_person": "external"}
+
+
+def markdown_legend_section(nodes: List[Dict[str, Any]],
+                            edges: List[Dict[str, Any]], level: int,
+                            theme: Dict[str, Any]) -> List[str]:
+    """Class legend (050 item 7): one theme-styled chip per visual class
+    present in the view, plus edge semantics when applicable."""
+    palette = theme["palette"]
+    present: List[str] = []
+    for node in nodes:
+        cls = visual_class(node)
+        if cls not in present:
+            present.append(cls)
+    if level in (2, 3) and "sysBoundary" not in present:
+        # The boundary cluster is styled even when the boundary entity is
+        # not a listed node (L2 system, L3 focus container).
+        present.insert(0, "sysBoundary")
+    lines = ["## Legend", ""]
+    for cls in present:
+        label, key = VISUAL_CLASS_LABELS[cls]
+        style = palette[key]
+        lines.append(
+            f'<span class="d4-chip" style="background:{style["fill"]}; '
+            f'border:1.5px solid {style["stroke"]}; color:{style["text"]}">'
+            f"{label}</span>")
+    if any(edge["cross_boundary"] for edge in edges):
+        cross = palette["cross_boundary"]
+        lines.append(
+            f'<span class="d4-chip" style="border:1.5px solid '
+            f'{cross["stroke"]}; color:{cross["text"]}">🔒 '
+            "Cross-boundary</span> — requires security review.")
+    if any(not edge["sync"] for edge in edges):
+        lines.append("Dashed connectors are asynchronous (open arrowhead).")
+    lines.append("")
+    return lines
+
+
 def markdown_node_sections(nodes: List[Dict[str, Any]],
                            edges: List[Dict[str, Any]]) -> List[str]:
     names = {n["id"]: n.get("name", "") for n in nodes}
+    show_status = any(md_node_status(n) != "—" and n.get("status", "active")
+                      != "active" for n in nodes)
+    show_standards = any(n.get("standards") for n in nodes)
+
+    def kind_cell(node: Dict[str, Any]) -> str:
+        kind = md_node_kind(node)
+        raw_type = node.get("type", "")
+        if node.get("kind") == "PER":
+            type_label = PERSON_TYPE_LABELS.get(raw_type, raw_type)
+        else:
+            type_label = EXTERNAL_TYPE_LABEL.get(raw_type, raw_type)
+        return f"{kind} · {type_label}" if type_label else kind
+
     lines = [
         "## Nodes",
         "",
-        "| ID | Name | Kind | Type / technology | Status | Standards |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        '<table class="d4-table">',
+        "  <thead>",
+        "    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th>"
+        + ("<th>Status</th>" if show_status else "")
+        + ("<th>Standards</th>" if show_standards else "")
+        + "</tr>",
+        "  </thead>",
+        "  <tbody>",
     ]
     for node in nodes:
-        standards = ", ".join(node.get("standards") or []) or "—"
-        lines.append(
-            f"| `{md_cell('[' + node['id'] + ']')}` | {md_cell(node.get('name', ''))} "
-            f"| {md_node_kind(node)} | {md_cell(md_node_type(node))} "
-            f"| {md_node_status(node)} | {md_cell(standards)} |"
-        )
+        tech = node.get("tech_stack") or []
+        technology = ", ".join(tech) if tech else ""
+        cells = [
+            f'      <td class="d4-id"><code>[{esc(node["id"])}]</code></td>',
+            f"      <td>{esc(node.get('name', ''))}</td>",
+            f"      <td>{esc(kind_cell(node))}</td>",
+            f"      <td>{esc(technology)}</td>",
+        ]
+        if show_status:
+            cells.append(
+                f'      <td class="d4-status">{esc(md_node_status(node))}'
+                "</td>")
+        if show_standards:
+            standards = ", ".join(node.get("standards") or [])
+            cells.append(f'      <td class="d4-std">{esc(standards)}</td>')
+        lines.append("    <tr>\n" + "\n".join(cells) + "\n    </tr>")
+    lines.extend(["  </tbody>", "</table>", ""])
+
     notes = [n for n in nodes if n.get("description") or n.get("owner")]
     if notes:
-        lines.extend(["", "### Node notes", ""])
+        lines.extend(["### Node notes", ""])
         for node in notes:
-            bits = []
-            if node.get("description"):
-                bits.append(md_cell(node["description"]))
+            head = (f"- **{esc(node.get('name', ''))}** "
+                    f"`[{node['id']}]`")
             if node.get("owner"):
-                bits.append(f"Owner: {md_cell(node['owner'])}")
-            lines.append(f"- **{md_node_ref(node)}** — " + " ".join(bits))
+                head += f" · owner: {esc(node['owner'])}"
+            if node.get("description"):
+                head += f" — {esc(node['description'])}"
+            lines.append(head)
+
     lines.extend([
         "",
         "## Relationships",
         "",
-        "| Relationship IDs | From | To | Action | Protocol | Sync | Status |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        '<table class="d4-table">',
+        "  <thead>",
+        "    <tr><th>Relationship</th><th>From</th><th>To</th>"
+        "<th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>",
+        "  </thead>",
+        "  <tbody>",
     ])
+
+    def endpoint(name: str, node_id: str) -> str:
+        display = names.get(node_id, "") or node_id
+        return (f"{esc(display)}<br>"
+                f'<span class="d4-muted"><code>[{esc(node_id)}]</code>'
+                "</span>")
+
     for edge in edges:
-        rels = ", ".join(edge["rel_ids"])
-        source = f"[{edge['source']}] {names.get(edge['source'], '')}".strip()
-        target = f"[{edge['target']}] {names.get(edge['target'], '')}".strip()
-        action = "; ".join(edge["labels"])
-        protocol = "; ".join(edge["protocols"]) or "—"
-        lines.append(
-            f"| `[{md_cell(rels)}]` | {md_cell(source)} | {md_cell(target)} "
-            f"| {md_cell(action)} | {md_cell(protocol)} "
-            f"| {'sync' if edge['sync'] else 'async'} | {edge['status']} |"
-        )
+        for rel_id in edge["rel_ids"]:
+            action = "; ".join(edge["labels"])
+            protocol = "; ".join(edge["protocols"]) or "—"
+            lines.append(
+                "    <tr>\n"
+                f'      <td class="d4-id"><code>[{esc(rel_id)}]</code></td>\n'
+                f"      <td>{endpoint('', edge['source'])}</td>\n"
+                f"      <td>{endpoint('', edge['target'])}</td>\n"
+                f"      <td>{esc(action)}</td>\n"
+                f"      <td>{esc(protocol)}</td>\n"
+                f"      <td>{'sync' if edge['sync'] else 'async'}</td>\n"
+                f"      <td class=\"d4-status\">{esc(edge['status'])}</td>\n"
+                "    </tr>")
+    lines.extend(["  </tbody>", "</table>", ""])
+
     crossings = [e for e in edges if e["cross_boundary"]]
     if crossings:
-        lines.extend(["", "## Boundary crossings", "",
+        lines.extend(["## Boundary crossings", "",
                       "These relationships cross the system boundary and require "
                       "security review.", ""])
         for edge in crossings:
-            rels = ", ".join(edge["rel_ids"])
-            lines.append(
-                f"- **[{md_cell(rels)}]** {md_cell(edge['source'])} → "
-                f"{md_cell(edge['target'])} — {md_cell('; '.join(edge['labels']))}"
-            )
+            for rel_id in edge["rel_ids"]:
+                lines.append(
+                    f"- **`[{esc(rel_id)}]`** {esc(edge['source'])} → "
+                    f"{esc(edge['target'])} — "
+                    f"{esc('; '.join(edge['labels']))}"
+                )
     return lines
 
 
@@ -1453,7 +1561,8 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                     arch_path: str, out_path: str,
                     theme: Optional[Dict[str, Any]] = None,
                     docs_dir: str = DEFAULT_DOCS_DIR,
-                    project_root: Optional[str] = None) -> str:
+                    project_root: Optional[str] = None,
+                    view_name: Optional[str] = None) -> str:
     theme = theme or DEFAULT_THEME
     sys_node = model["system"]
     header = provenance_header(model, "markdown", level, focus, theme=theme)
@@ -1491,23 +1600,32 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         )
         raw_link = os.path.relpath(raw_abs, start=out_dir)
 
-    view_name = {1: "System Context", 2: "Container View", 3: "Component View"}[level]
+    view_label = markdown_view_label(level)
     title_id = sys_node["id"] if level < 3 else focus
     title_name = sys_node.get("name", "")
     if level == 3:
         focus_node = next((n for n in nodes if n["id"] == focus), None)
         if focus_node:
             title_name = focus_node.get("name", "")
-    title = f"[{title_id}] {title_name} — L{level} {view_name}"
+    # 050 item 1: `Name — View` with the ID as a metadata chip; filtered
+    # views append the view name so two pages never share an H1.
+    title = f"{title_name} — L{level} {view_label}"
+    if view_name and view_name != view_label:
+        title += f" — {view_name}"
+    metadata = f"**View:** L{level} {view_label}"
+    if view_name and view_name != view_label:
+        metadata += f" · **Named view:** {view_name}"
+    if focus:
+        metadata += f" · **Focus:** `{focus}`"
+    metadata += f" · **Traceability:** `{title_id}`"
     lines = [
         f"<!-- {header} -->",
         f"# {title}",
         "",
-        f"**View:** L{level} {view_name} · **Focus:** "
-        f"{('`' + focus + '`') if focus else '—'}",
+        metadata,
         "",
         f"**Sidecar:** [`{os.path.basename(arch_path)}`]({sidecar_link})"
-        + (f" · **Raw Mermaid:** [`{os.path.basename(raw_link)}`]({raw_link})"
+        + (f" · **Mermaid source:** [`{os.path.basename(raw_link)}`]({raw_link})"
            if raw_link else ""),
         "",
         "> Generated by D4. Do not edit this page; edit the sidecar and recompile.",
@@ -1520,6 +1638,7 @@ def render_markdown(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         "```",
         "",
     ])
+    lines.extend(markdown_legend_section(nodes, edges, level, theme))
     lines.extend(markdown_node_sections(nodes, edges))
     return "\n".join(lines) + "\n"
 
@@ -1873,6 +1992,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             nodes, edges, model, args.level, args.focus,
             args.arch, args.out, theme=theme, docs_dir=docs_dir,
             project_root=project_root,
+            view_name=(view.name if view is not None else None),
         )
     else:
         content = render_architecture_index(

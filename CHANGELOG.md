@@ -4,6 +4,35 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] — 2026-12-19
+
+**Status:** released. Tag `v2.8.0`.
+
+The v2.8 release implements the generated page template from data-platform
+review 050 (D4 items 1–7, PLAN-D4-016 Phase 2, DEC-D4-086). The sidecar
+schema remains `1.0`.
+
+### Changed
+
+- **Name-first titles:** `Name — L<level> <View>` with the traceability ID
+  as a metadata chip; named views append the view name so no two pages
+  share an H1 (fixes four duplicate H1s in the pilot).
+- **Metadata:** `Focus` omitted when absent; the Mermaid link is labelled
+  `Mermaid source` (was `Raw Mermaid`).
+- **HTML tables with class hooks:** Nodes and Relationships render as
+  `table.d4-table` with `td.d4-id` code chips, `td.d4-status`, `td.d4-std`,
+  and `span.d4-muted` endpoint IDs; the Kind column shows human labels (no
+  raw enum); columns empty in every row are omitted.
+- **Flat relationship rows:** one row per relationship (aggregated groups
+  expand) — no more stacked-ID rows up to 509 px.
+- **Node notes** render name-first with the ID chip and `owner:` meta before
+  the description.
+- **`## Legend` section:** one theme-styled chip per visual class in the
+  view (closes 049 P3.16), plus cross-boundary and async notes.
+- **`templates/publishing/d4-docs.css`** ships the styling recipe,
+  documented in `docs/publishing.md` §7; pages render unstyled without it.
+- Compiler contract §10 updated; DEC-D4-086 recorded.
+
 ## [2.7.0] — 2026-12-19
 
 **Status:** released. Tag `v2.7.0`.

@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-016 (v2.7)
 
-**Status:** v2.7.0 released (Phase 1); Phase 2 (page template) planned
+**Status:** v2.7.0 (Phase 1) and v2.8.0 (Phase 2) released
 **Last updated:** 2026-12-19
 **Plan:** [`plan-v2.7.md`](plan-v2.7.md)
 **Decisions:** DEC-D4-085 (to record)
@@ -24,17 +24,19 @@ work.
 Acceptance gate: the pilot's 21-view model at `node_width: 340` with reader
 tokens lints with 0 errors — **pending pilot re-verification**.
 
-## Phase 2 — Page template (050 items 1–7)
+## Phase 2 — Page template (050 items 1–7) — **done in v2.8.0**
 
-### T-2.1 — Titles, metadata, view names
-### T-2.2 — Table hooks + `templates/publishing/` CSS recipe
-### T-2.3 — Column/relationship/note restructuring
-### T-2.4 — Class legend block (also 049 P3.16)
+### T-2.1 — Titles, metadata, view names — **done (DEC-D4-086)**
+### T-2.2 — Table hooks + `templates/publishing/` CSS recipe — **done (d4-docs.css; publishing.md §7)**
+### T-2.3 — Column/relationship/note restructuring — **done (flat one-row-per-rel; dropped empty columns; human Kind labels)**
+### T-2.4 — Class legend block (also 049 P3.16) — **done (theme-styled chips)**
+
+Phase 2 shipped as v2.8.0 (page template is a feature, hence a minor bump).
 
 ## Phase 3 — Docs, release, adoption
 
-Contract/template updates, DEC-D4-085, goldens, gate, release, pilot
-re-review with contact sheets.
+Contract/template updates, DEC-D4-085/086, goldens, gate, releases (v2.7.0,
+v2.8.0), pilot re-review with contact sheets — **re-verification pending**.
 
 ---
 

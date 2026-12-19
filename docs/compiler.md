@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.7.0
+**Status:** Definitive — v2.8.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.7.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.8.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -505,17 +505,36 @@ relationship "deprecated" { color "#94A3B8" style dashed }
 **Artifact:** `.md`
 
 - Emit a provenance header as an HTML comment on the first line.
-- Add a Markdown title containing the expected node ID for the view: the system
-  ID for L1/L2 and the focus container ID for L3.
+- Title (v2.8): `Name — L<level> <View>` — the human name first, with the
+  traceability ID as a code chip on the metadata line
+  (`**Traceability:** `[ID]``). When compiled from a named view
+  (`d4.views.yaml`), the view name is appended to the title and the
+  metadata line (`**Named view:** <name>`) so two pages never share an H1.
+- Metadata line: `**View:**` plus the named view and `**Focus:**` only when
+  a focus exists (never `Focus: —`); the Mermaid link is labelled
+  `Mermaid source`.
 - Add a human-readable `## Overview` with the view scope and node/relationship
   counts.
 - Embed the Mermaid adapter body in a fenced `mermaid` block.
-- Add `## Nodes` and `## Relationships` tables with IDs, names, kinds, types,
-  technologies, status, standards, actions, protocols, and sync mode.
+- Add a `## Legend` section (v2.8): one theme-styled chip
+  (`span.d4-chip` with the palette fill/stroke/text) per visual class
+  present in the view (system boundary included at L2/L3), a
+  cross-boundary chip when any crossing exists, and an async note when any
+  async edge exists.
+- Add `## Nodes` and `## Relationships` as HTML tables with the `d4-table`
+  class hooks (v2.8): `td.d4-id` code chips, `td.d4-status`, `td.d4-std`,
+  and `span.d4-muted` endpoint IDs under the human name. The Kind column
+  shows the human kind and type label — never the raw enum. Columns that
+  are empty in every row (Status all-active, no Standards) are omitted.
+  Relationships render one row per relationship (aggregated groups expand).
+- Add a `### Node notes` section: name first, ID chip, `owner:` meta, then
+  the description.
 - Add a `## Boundary crossings` section when any edge crosses an `EXT-*`
-  boundary.
+  boundary, one bullet per relationship ID.
+- Ship the styling hooks as a recipe: `templates/publishing/d4-docs.css`
+  (see [publishing.md](publishing.md)); the pages render unstyled without it.
 - Link to the sidecar and, when a Mermaid target exists for the same
-  level/focus, the raw `.mmd` file. Links are computed from the declared
+  level/focus, the `.mmd` file. Links are computed from the declared
   Markdown output path so output is byte-identical when compiled elsewhere.
 - Mark the page as generated; it is never hand-edited.
 
