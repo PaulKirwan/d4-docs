@@ -6,6 +6,40 @@
 
 ---
 
+## 2026-12-19 — v2.12 anatomy candidate refinements (agent)
+
+**Status after session:** v2.12.0 released; pilot re-verification requested
+
+### Completed
+
+- [x] Processed verification 056 (v2.10 fixes hold; anatomy reviewed; pilot
+      on v2.11.0 with the anatomy candidate at node_width 340).
+- [x] Auto node height tokens (auto_node_height / max_node_height) using
+      the D4-L058 wrap estimate; body-scaled actor label bands.
+- [x] Candidate theme: per-class tints >=1.05:1 vs canvas, display_width 688,
+      auto_node_height with cap 136.
+- [x] Long-ID node_width 340 guidance in docs/theming.md; contract §7.1;
+      DEC-D4-091; PLAN-D4-019; tests; goldens.
+- [x] Verified on the pilot snapshot: anatomy-340 0 geometry/0 density
+      errors, 0 D4-L058, max height 1516 <= 1600.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `455 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Release
+
+- Tag `v2.12.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.12.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50534507580> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50534764282> (green)
+
+### Next Session
+
+1. Comms 048 with the 056 follow-up responses and re-verification request.
+
+---
+
 ## 2026-12-19 — v2.11 anatomy candidate tokens and theme (agent)
 
 **Status after session:** v2.11.0 released; contact-sheet review requested
