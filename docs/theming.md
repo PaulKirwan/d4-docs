@@ -81,6 +81,9 @@ inheritance and per-sidecar themes are deferred.
     layout uses `outside_gap` as the gap between the boundary and outer columns.
   - `max_layer_width` — wrap a layer into extra rows above this width.
   - `outer_max_height` — wrap outer nodes into extra columns above this height.
+  - `display_width` (v2.6) — the width the diagram is displayed at (for
+    example the documentation content column). Recorded in the provenance
+    header; the linter evaluates the reader budget against it (D4-L062).
   - `label_max_chars` / `label_max_lines` — edge-label line width and maximum
     lines.
   - `label_max_action_chars` — maximum action/protocol text before ellipsis; the
@@ -113,6 +116,20 @@ palette:
 Keep the cross-boundary and deprecated colors as-is: both sit near the WCAG AA
 threshold and should not be lightened. If a print pipeline needs more, prefer
 raising the cross-boundary width over changing colors.
+
+## The reader profile
+
+[`themes/reader.yaml`](../themes/reader.yaml) is the recommended publishing
+profile (DEC-D4-084, from pilot review 049): body 14 / title 18, layout wrap
+at 1100, and `layout.display_width: 688` declaring the docs content column.
+With a display width declared, the compiler records `display-width=<n>` in
+the provenance header and the linter warns (`D4-L062`) when the effective
+body font size at that width drops below 9 px — the bar for text a reader can
+actually read in the page column. Views that still warn are too dense for
+the column: split the view (see the D4-L057 density budget) rather than
+shrinking text further. Select it with
+`--theme themes/reader.yaml`, or copy the tokens into a project theme (keep
+the project's `node_width` override if long IDs need it).
 
 ## The classic theme
 

@@ -278,12 +278,17 @@ def canvas_size(path: str | Path) -> Tuple[float, float]:
 
 
 def geometry_findings(path: str | Path,
-                      max_label_chars: int = 36) -> List[Tuple[str, str, str]]:
+                      max_label_chars: int = 36,
+                      body_size: float = 12.0
+                      ) -> List[Tuple[str, str, str]]:
     """Return (code, severity, message) readability findings."""
     vertices, edges = parse_drawio(path)
     findings: List[Tuple[str, str, str]] = []
 
-    char_width = 6.5
+    # Character and line metrics scale with the theme body size (6.5 px and
+    # 16 px are the 12 px defaults).
+    scale = body_size / 12.0
+    char_width = 6.5 * scale
     for vertex in vertices.values():
         if vertex.is_container:
             continue
@@ -329,7 +334,7 @@ def geometry_findings(path: str | Path,
             midpoint = (midpoint[0] + edge.label_offset[0],
                         midpoint[1] + edge.label_offset[1])
             width = max(len(line) for line in lines) * char_width
-            height = len(lines) * 16.0
+            height = len(lines) * 16.0 * scale
             left = midpoint[0] - width / 2
             top = midpoint[1] - height / 2
             label_box = Box(left, top, width, height)

@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v2.5.0
+**Status:** Definitive — v2.6.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -1310,6 +1310,8 @@ automatic exception approval.
 | 2026-12-18 | 2.1.0 | Modern default visual style: softer palette, sans-serif typography stack, rounded component/external shapes, light canvas, and consistent typography/canvas application across adapters. No sidecar schema or semantic change. |
 | 2026-12-18 | 2.1.1 | Draw.io `umlActor` glyphs render at a fixed draw.io-native size with the node label in a companion `l-<id>` text cell; actor edge ports use compensating glyph-relative fractions. No sidecar schema or semantic change. |
 | 2026-12-19 | 2.4.0 | Actor slot labels: person slots rendered with the `actor` shape reserve label height (`max(node_height, 80 + lines × 16)`), the Draw.io label cell fills the slot, and rows/channels become height-aware — ports and edge labels clear actor label text. No sidecar schema change. |
+| 2026-12-19 | 2.5.0 | Adapter visual parity: PlantUML tags/boundary palette with `hide stereotype` and four-part creole labels (no tag-id or raw-enum leaks), Structurizr elements without sidecar prose, Mermaid explicit boundary style, and one shared label truncation budget in every adapter. No sidecar schema change. |
+| 2026-12-19 | 2.6.0 | Reader-first sizing: shipped `themes/reader.yaml`, `layout.display_width` recorded in the provenance header, and linter diagnostic D4-L062 warning when the effective body font at the declared display width drops below 9 px. No sidecar schema change. |
 | 2026-12-18 | 2.2.0 | Scoped warning budgets: optional `max_warnings_by_code` and `max_section_warnings` tier fields in `d4.policy.yaml`, enforced by `d4 conformance` with `D4-G126`/`D4-G127` and surfaced through `d4 portfolio --policy`. `policy_version` stays `1.0`; no sidecar schema change. |
 | 2026-12-18 | 2.3.0 | Visual/print polish: default external fill strengthened to `#E2E8F0`, cross-boundary width applied by every adapter (PlantUML gains `AddRelTag $lineThickness`), and the pre-v2.1 look ships as vendored `themes/classic.yaml`. No sidecar schema change. |
 | 2026-12-18 | 2.0.0 | Operational Conformance and Risk-Based Governance: versioned `d4.policy.yaml` risk tiers and system assignments, deterministic `d4 conformance` evaluation of assurance reports, additive `d4 portfolio --policy` risk/conformance attention, and consolidated governance overview. No sidecar schema change. |

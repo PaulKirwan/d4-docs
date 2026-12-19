@@ -3259,3 +3259,53 @@ budget.
   text remains in the generated page's relationships table).
 - Follow-ups: compiler contract §6/§8/§9; docker render spikes; pilot
   re-review of regenerated artifacts.
+
+---
+
+## DEC-D4-084 — Reader-first sizing is a declared display width, a shipped profile, and a linter budget
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-015; data-platform review 049 (§B, P1)
+
+### Context
+
+Review 049 measured the core problem: at a 688 px docs column the generated
+diagrams render at a median 0.34 scale (Draw.io), so a 12 px body lands at
+≈ 4 px — and the readability budget in the linter is computed from Draw.io
+geometry only, so every render passes. P1 asked for a reader profile with a
+larger type scale and tighter wrap as the default for published
+documentation, a lint rule for effective font size at the declared display
+width, and display-width/min-scale in the provenance header.
+
+### Decision
+
+- New optional theme token `layout.display_width` (default absent): the
+  width the diagram is displayed at (for example the docs content column).
+- When declared, the provenance header records ` display-width=<n>` on every
+  artifact; the linter verifies it against the theme (D4-L020 on mismatch).
+- New linter diagnostic `D4-L062` (warning): for Draw.io artifacts, when
+  `body_size × display_width / natural canvas width < 9` — the review's
+  reader-first bar. Geometry label metrics (D4-L058/L061) scale with the
+  theme body size instead of assuming 12 px.
+- Ship `themes/reader.yaml` (body 14 / title 18, wrap 1100,
+  display_width 688) as the recommended publishing profile. The modern
+  default remains the full-size profile; publishers opt in per theme, which
+  makes the reader profile the default for published documentation without
+  changing inspection-size output for existing projects.
+- Non-Draw.io artifacts have no compiler-known natural size: the declared
+  width still travels in their header, and per-renderer measurement stays
+  with publisher capture scripts. Extending the budget by parsing committed
+  rendered SVGs is recorded as a follow-up.
+- Dense views can still warn below 9 px at a column; splitting the view
+  (D4-L057) remains the fix — the standard does not shrink text further.
+
+### Consequences
+
+- Positive: the reader problem is measurable and enforceable at the
+  standard level; publishers get the numbers in provenance.
+- Negative: another theme token and header field to document; adopting the
+  reader profile changes an adopting project's artifacts.
+- Follow-ups: pilot adoption and re-measurement (their capture scripts);
+  v2.7 page-template and anatomy work (PLAN-D4-016 to follow).

@@ -4,6 +4,41 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] — 2026-12-19
+
+**Status:** released. Tag `v2.6.0`.
+
+The v2.6 release adds reader-first sizing governance from data-platform
+review 049 (P1): a shipped reader profile theme, a declared display width in
+the provenance header, and a linter budget for effective font size at that
+width. The sidecar schema remains `1.0`.
+
+### Added
+
+- `themes/reader.yaml` (DEC-D4-084): the recommended publishing profile —
+  body 14 / title 18, layout wrap at 1100, and
+  `layout.display_width: 688` declaring the docs content column the diagram
+  is displayed at.
+- Provenance header gains ` display-width=<n>` when the theme declares
+  `layout.display_width` (contract §5; verified by the linter against the
+  theme on every run).
+- Linter diagnostic **D4-L062** (warning): when a display width is declared,
+  warn when the effective body font size
+  (`body_size × display_width / natural canvas width`) drops below 9 px —
+  the review's reader-first bar. Geometry label metrics (D4-L058/L061) now
+  scale with the theme body size instead of assuming 12 px.
+
+### Notes
+
+- The modern default remains the full-size profile; the reader profile is
+  opt-in per theme and intended as the default for published documentation.
+  Dense views can still warn below 9 px at a 688 px column — splitting the
+  view (D4-L057) remains the fix, not shrinking text further.
+- Non-Draw.io artifacts have no compiler-known natural size; the declared
+  display width still travels in their provenance header, and per-renderer
+  natural-size measurement stays with publisher capture scripts (deferred
+  SVG-parsing extension recorded in the plan).
+
 ## [2.5.0] — 2026-12-19
 
 **Status:** released. Tag `v2.5.0`.

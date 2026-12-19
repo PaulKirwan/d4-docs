@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.5.0
+**Status:** Definitive — v2.6.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -120,11 +120,16 @@ requirement and is checked by the CI determinism test.
 The compiler emits the exact header format from spec §4.6:
 
 ```text
-d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> [theme-name=<name> theme-sha256=<64-hex>] schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>
+d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> [theme-name=<name> theme-sha256=<64-hex>] schema_version=1.0 level=<1|2|3> focus=<CNT-ID|-> target=<mermaid|drawio|plantuml|structurizr|markdown> generator=d4-compiler/<semver>[ display-width=<int>]
 ```
 
 - `model-sha256`: canonicalized filtered model, as defined in spec §4.6.
 - `sidecar-sha256`: canonicalized full sidecar.
+- `display-width` (v2.6): present when the theme declares
+  `layout.display_width` — the width the diagram is displayed at (for
+  example the documentation content column). The linter verifies it against
+  the theme on every run and evaluates the reader budget (see
+  [linter.md](linter.md) D4-L062).
 - `theme-name` / `theme-sha256`: present only when a custom theme is active; the
   default theme omits them so v1.0 artifacts remain valid.
 - `focus=-` when no focus.
@@ -212,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.5.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.6.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"

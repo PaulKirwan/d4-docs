@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v2.5.0
+**Status:** Definitive — v2.6.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -249,6 +249,7 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Edge route passes through a non-incident node or view has excessive crossings | `D4-L059` | error/warning |
 | View references a sidecar that is not loaded | `D4-L060` | error |
 | Label placement overlaps a node or another label | `D4-L061` | error |
+| Effective body font below 9 px at the declared display width | `D4-L062` | warning |
 
 `D4-L046` warns per component with zero incident relationships; a container is
 warned only when neither it nor any of its components has an incident
@@ -364,7 +365,16 @@ budgets to each declared view:
 - `D4-L059` fails when an edge segment passes through a non-incident node or is
   not orthogonal, and warns above 40 edge crossings.
 - All three are computed from Draw.io geometry (ports, waypoints, label offsets);
-  text targets get density checks only.
+  text targets get density checks only. Label metrics scale with the theme
+  body size (v2.6): the 6.5 px character width and 16 px line height are the
+  12 px defaults.
+- `D4-L062` (v2.6) warns when the theme declares `layout.display_width` and
+  the effective body font size at that width (`body_size × display_width /
+  natural canvas width`) drops below 9 px — the reader-first bar from pilot
+  review 049. The declared display width is verified against the theme in
+  every header check (D4-L020 on mismatch). Non-Draw.io artifacts have no
+  compiler-known natural size; per-renderer measurement stays with publisher
+  capture scripts.
 
 ## 8. Drift verification
 

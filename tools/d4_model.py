@@ -34,6 +34,7 @@ DIAG_CODES = {
     "lint_index_missing": "D4-L045",
     "lint_isolated": "D4-L046",
     "lint_duplicate_in_artifact": "D4-L047",
+    "lint_reader": "D4-L062",
     "lint_schema": "D4-L003",
     "lint_dup": "D4-L001",
     "lint_endpoint": "D4-L004",
@@ -92,7 +93,7 @@ ID_PATTERNS = {
     "REL": re.compile(r"^REL-[A-Z0-9]+(-[A-Z0-9]+)*-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"),
 }
 
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 SCHEMA_VERSION = "1.0"
 GENERATOR = f"d4-compiler/{VERSION}"
 SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index")
@@ -630,6 +631,7 @@ def provenance_header(model: Dict[str, Any], target: str, level: int,
                       theme: Optional[Dict[str, Any]] = None) -> str:
     focus_field = focus if (level == 3 and focus) else "-"
     theme_fields = ""
+    display_field = ""
     if theme is not None:
         from d4_theme import is_default_theme, theme_name, theme_sha256
 
@@ -638,11 +640,15 @@ def provenance_header(model: Dict[str, Any], target: str, level: int,
                 f" theme-name={theme_name(theme)}"
                 f" theme-sha256={theme_sha256(theme)}"
             )
+        width = int((theme.get("layout") or {}).get("display_width", 0) or 0)
+        if width > 0:
+            display_field = f" display-width={width}"
     return (
         f"d4-generated: model-sha256={model_sha256(model, target, level, focus)} "
         f"sidecar-sha256={sidecar_sha256(model)}{theme_fields} "
         f"schema_version={SCHEMA_VERSION} "
         f"level={level} focus={focus_field} target={target} generator={GENERATOR}"
+        f"{display_field}"
     )
 
 

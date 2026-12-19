@@ -6,6 +6,41 @@
 
 ---
 
+## 2026-12-19 — v2.6 reader-first sizing (agent)
+
+**Status after session:** v2.6.0 implementation complete; release pending
+
+### Completed
+
+- [x] `layout.display_width` theme token (additive); shipped
+      `themes/reader.yaml` (body 14 / title 18, wrap 1100, width 688).
+- [x] Provenance header gains ` display-width=<n>` when declared; linter
+      verifies it against the theme both ways (D4-L020).
+- [x] Linter D4-L062 warning: effective body font
+      (`body_size × display_width / natural width`) below 9 px for Draw.io
+      artifacts under a declared width; geometry label metrics now scale
+      with the theme body size.
+- [x] Contract §5 header format, linter diagnostics + notes, theming token +
+      reader-profile section; DEC-D4-084; CHANGELOG; spec changelog rows for
+      2.5.0 (previously missed) and 2.6.0.
+- [x] `tests/test_reader_profile.py` (5 tests); artifacts/goldens
+      regenerated at 2.6.0.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `420 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- Spike: payment L2 under the reader theme → `display-width=688` in the
+  header; effective 7.9 px → D4-L062 fires with the hint to split or wrap.
+
+### Next Session
+
+1. Commit, tag `v2.6.0`, verify CI, publish the release.
+2. Comms 040 (049 P1 shipped; v2.7 = 050 page template + P2 candidates);
+   pilot adoption + re-measurement with their capture scripts.
+
+---
+
 ## 2026-12-19 — v2.5 adapter visual parity (agent)
 
 **Status after session:** v2.5.0 released; pilot re-review requested

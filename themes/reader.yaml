@@ -1,0 +1,26 @@
+# D4 reader theme (theme_version 1.0).
+#
+# Reader-first profile (DEC-D4-084): a larger type scale and a narrower
+# layout wrap so generated diagrams stay legible at a documentation column
+# width. Recommended default profile for published documentation; use the
+# modern default for full-size inspection.
+#
+#   python3 tools/d4_compile.py render --arch system.arch.yaml \
+#     --target drawio --level 2 --out diagram-L2.drawio \
+#     --theme themes/reader.yaml
+#
+# `layout.display_width` declares the width the diagram is displayed at (the
+# docs content column). The compiler records it in the provenance header and
+# the linter warns (D4-L062) when the effective body font size at that width
+# drops below 9 px.
+theme_version: "1.0"
+name: reader
+
+typography:
+  title_size: 18
+  body_size: 14
+  code_size: 12
+
+layout:
+  display_width: 688
+  max_layer_width: 1100
