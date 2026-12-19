@@ -84,7 +84,23 @@ untouched): all 21 views lint clean under reader tokens at both
   tests for wider offsets, compact, degraded); d4-docs release
   <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.9.0>.
 
-### EVD-05 — Layout-engine trigger answer (053)
+### EVD-05 — v2.6.1 verification and endpoint text-band rule (054)
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** DEC-D4-088; v2.9.1
+- **Type:** feedback / test
+- **Observed Result:** pilot verified v2.6.1 fixes 051 and reported the
+  last-resort label covering its own target node (a class D4-L061 could not
+  see because endpoints were skipped). v2.9.0's ladder already keeps the
+  rejected slot clear of the target; v2.9.1 adds the D4-L061 endpoint
+  text-band check and endpoint-box avoidance in the last-resort pass.
+  Re-verified on the pilot's 21 views: 0 errors across reader-340,
+  reader-240, and current themes.
+- **Proof Artifact:** `agent-comms/from-data-platform/054-v2.6.1-verification.md`;
+  `tests/test_labels.py` (endpoint band + avoid tests); v2.9.1 release.
+
+### EVD-06 — Layout-engine trigger answer (053)
 
 - **Date:** 2026-12-19
 - **Author:** Architecture
@@ -106,7 +122,8 @@ untouched): all 21 views lint clean under reader tokens at both
 | Reader-profile sizing blockers addressed | EVD-01, EVD-02 | [x] |
 | Generated page template items 1–7 shipped | EVD-03 | [x] |
 | Label placement budget-aware; pilot 21-view gate clean | EVD-01, EVD-04 | [x] |
-| Layout-engine triggers recorded and monitored | EVD-05 | [x] |
+| Layout-engine triggers recorded and monitored | EVD-06 | [x] |
+| Endpoint text bands visible to the gate and avoided in fallback | EVD-05 | [x] |
 
 ## Deferred
 

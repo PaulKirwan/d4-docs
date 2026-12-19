@@ -133,5 +133,5 @@ doctor preflight, registry validation, layered Draw.io layout, named views,
 readability diagnostics, EWPs, contract references, evidence records, semantic
 diff, registry verification, agent/execution governance, continuous assurance
 from ingested runtime snapshots, and risk-based governance policy/conformance.
-**v2.9.0 released 2026-12-19**. See the [changelog](../CHANGELOG.md) and the
+**v2.9.1 released 2026-12-19**. See the [changelog](../CHANGELOG.md) and the
 [governance overview](governance.md).

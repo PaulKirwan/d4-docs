@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.9.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.9.1.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -537,55 +537,67 @@ def find_label_slot(route, layout, width: float, height: float,
     candidates = _label_ratio_candidates()
     offsets = _label_offsets(height, offset_steps)
 
-    def search(active_segments, obstacles):
-        for ratio in candidates:
-            x, y, dx, dy = _path_segment(points, ratio)
-            if dy == 0 and dx != 0:
-                for offset in offsets:
-                    cy = y + offset
-                    if (_label_clears(x, cy, width, height, obstacles)
-                            and _label_clears_segments(
-                                x, cy, width, height, active_segments)):
-                        return ratio, 0.0, offset
-            elif dx == 0 and dy != 0:
-                for offset in offsets:
-                    cx = x + offset
-                    if (_label_clears(cx, y, width, height, obstacles)
-                            and _label_clears_segments(
-                                cx, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-            else:
-                for offset in offsets:
-                    if (_label_clears(x + offset, y, width, height, obstacles)
-                            and _label_clears_segments(
-                                x + offset, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-                    if (_label_clears(x, y + offset, width, height, obstacles)
-                            and _label_clears_segments(
-                                x, y + offset, width, height, active_segments)):
-                        return ratio, 0.0, offset
-        return None
-
-    preferred = search(segments, obstacles)
+    preferred = _search_label_slot(
+        points, candidates, offsets, width, height, obstacles, segments)
     if preferred is not None:
         return preferred
-    return search((), obstacles)
+    return _search_label_slot(
+        points, candidates, offsets, width, height, obstacles, ())
+
+
+def _search_label_slot(points, candidates, offsets, width: float,
+                       height: float, obstacles: Sequence[Any],
+                       active_segments: Sequence[Any]
+                       ) -> Optional[Tuple[float, float, float]]:
+    """Search path ratios and offsets for a label box clearing obstacles."""
+    for ratio in candidates:
+        x, y, dx, dy = _path_segment(points, ratio)
+        if dy == 0 and dx != 0:
+            for offset in offsets:
+                cy = y + offset
+                if (_label_clears(x, cy, width, height, obstacles)
+                        and _label_clears_segments(
+                            x, cy, width, height, active_segments)):
+                    return ratio, 0.0, offset
+        elif dx == 0 and dy != 0:
+            for offset in offsets:
+                cx = x + offset
+                if (_label_clears(cx, y, width, height, obstacles)
+                        and _label_clears_segments(
+                            cx, y, width, height, active_segments)):
+                    return ratio, offset, 0.0
+        else:
+            for offset in offsets:
+                if (_label_clears(x + offset, y, width, height, obstacles)
+                        and _label_clears_segments(
+                            x + offset, y, width, height, active_segments)):
+                    return ratio, offset, 0.0
+                if (_label_clears(x, y + offset, width, height, obstacles)
+                        and _label_clears_segments(
+                            x, y + offset, width, height, active_segments)):
+                    return ratio, 0.0, offset
+    return None
 
 
 def choose_label_position(route, layout, width: float, height: float,
                           placed: Sequence[Any] = (),
                           segments: Sequence[Tuple[int, int, int, int]] = (),
-                          offset_steps: int = 8
+                          offset_steps: int = 8,
+                          avoid: Sequence[Any] = ()
                           ) -> Tuple[float, float, float, bool]:
     """Pick a path point and offset that clears nodes, labels, and edges.
 
     Returns ``(ratio, offset_x, offset_y, shared_anchor)``. The caller should
     prefer the budget-aware ladder over this last-resort wrapper: it first
     uses ``find_label_slot`` across label variants/offset ranges and only
-    falls back here when nothing clears nodes and placed labels.
+    falls back here when nothing clears nodes and placed labels. ``avoid``
+    boxes (for example the edge's endpoint nodes, v2.9.1) are preferred
+    obstacles in the last-resort passes so degradation does not cover the
+    edge's own endpoints while another clear-of-placed slot exists.
     """
     points = [route.source_port, *route.points, route.target_port]
     placed_boxes = list(placed)
+    avoid_boxes = list(avoid)
     candidates = _label_ratio_candidates()
     offsets = _label_offsets(height, offset_steps)
 
@@ -594,41 +606,18 @@ def choose_label_position(route, layout, width: float, height: float,
     if slot is not None:
         return *slot, False
 
-    # Last resort (v2.6.1): never co-locate two labels on one anchor. Prefer
-    # a slot that still clears the labels placed so far even if it must
-    # cross a node; warn when even that is impossible.
-    def clears_placed(active_segments: Sequence[Any]):
-        for ratio in candidates:
-            x, y, dx, dy = _path_segment(points, ratio)
-            if dy == 0 and dx != 0:
-                for offset in offsets:
-                    cy = y + offset
-                    if (_label_clears(x, cy, width, height, placed_boxes)
-                            and _label_clears_segments(
-                                x, cy, width, height, active_segments)):
-                        return ratio, 0.0, offset
-            elif dx == 0 and dy != 0:
-                for offset in offsets:
-                    cx = x + offset
-                    if (_label_clears(cx, y, width, height, placed_boxes)
-                            and _label_clears_segments(
-                                cx, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-            else:
-                for offset in offsets:
-                    if (_label_clears(x + offset, y, width, height,
-                                      placed_boxes)
-                            and _label_clears_segments(
-                                x + offset, y, width, height, active_segments)):
-                        return ratio, offset, 0.0
-                    if (_label_clears(x, y + offset, width, height,
-                                      placed_boxes)
-                            and _label_clears_segments(
-                                x, y + offset, width, height, active_segments)):
-                        return ratio, 0.0, offset
-        return None
-
-    shared = clears_placed(())
+    # Last resort (v2.6.1, refined v2.9.1): never co-locate two labels on
+    # one anchor. Prefer a slot that clears the placed labels plus the avoid
+    # boxes (endpoint nodes), then placed labels alone, even if it must
+    # cross another node; warn when even that is impossible.
+    if avoid_boxes:
+        preferred = _search_label_slot(
+            points, candidates, offsets, width, height,
+            placed_boxes + avoid_boxes, ())
+        if preferred is not None:
+            return *preferred, False
+    shared = _search_label_slot(
+        points, candidates, offsets, width, height, placed_boxes, ())
     if shared is not None:
         return *shared, False
     return 0.5, 0.0, 0.0, True
@@ -638,7 +627,8 @@ def place_edge_label(route, layout,
                      full_lines: List[str], compact_lines: List[str],
                      placed_labels: Sequence[Any],
                      other_segments: Sequence[Tuple[int, int, int, int]],
-                     body_scale: float
+                     body_scale: float,
+                     avoid: Sequence[Any] = ()
                      ) -> Tuple[List[str], float, float, float, bool]:
     """Budget-aware label placement ladder (v2.9, contract §7.3).
 
@@ -670,7 +660,7 @@ def place_edge_label(route, layout,
     _, width, height, nearby = slot(compact_lines, 24)
     result = choose_label_position(
         route, layout, width, height, placed_labels, nearby,
-        offset_steps=24)
+        offset_steps=24, avoid=avoid)
     return compact_lines, result[0], result[1], result[2], True
 
 
@@ -894,10 +884,15 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                 if key != route_key
                 for segment in route_segments
             ]
+            endpoint_boxes = [
+                node.box for node in (layout.nodes.get(edge["source"]),
+                                      layout.nodes.get(edge["target"]))
+                if node is not None and node.role != "boundary"
+            ]
             label_lines, label_position, offset_x, offset_y, degraded = \
                 place_edge_label(
                     route, layout, full_lines, compact_lines, placed_labels,
-                    other_segments, body_scale)
+                    other_segments, body_scale, avoid=endpoint_boxes)
             if degraded and warnings is not None:
                 warnings.append(
                     "edge label placement found no clear slot at this "

@@ -298,3 +298,62 @@ def test_place_edge_label_reports_degraded_when_nothing_fits() -> None:
         route, layout, full, compact, [], [], 1.0)
     assert lines == compact
     assert degraded is True
+
+
+def _endpoint_label_xml(offset_x: float, ratio_x: float) -> str:
+    return (
+        '<mxfile host="d4"><diagram id="d4" name="t"><mxGraphModel><root>'
+        '<mxCell id="0"/><mxCell id="1" parent="0"/>'
+        '<mxCell id="n-a" value="A" style="rounded=0;" vertex="1" parent="1">'
+        '<mxGeometry x="0" y="0" width="100" height="40" as="geometry"/>'
+        "</mxCell>"
+        '<mxCell id="n-b" value="B" style="rounded=0;" vertex="1" parent="1">'
+        '<mxGeometry x="400" y="0" width="100" height="40" as="geometry"/>'
+        "</mxCell>"
+        '<mxCell id="e" style="edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;'
+        'entryX=0;entryY=0.5;" edge="1" parent="1" source="n-a" target="n-b">'
+        '<mxGeometry relative="1" as="geometry"/></mxCell>'
+        f'<mxCell id="e-label" value="[REL-A-B-01] Action" style="edgeLabel;" '
+        'vertex="1" parent="e">'
+        f'<mxGeometry x="{ratio_x}" relative="1" as="geometry">'
+        f'<mxPoint x="{offset_x}" y="0" as="offset"/></mxGeometry></mxCell>'
+        "</root></mxGraphModel></diagram></mxfile>"
+    )
+
+
+def test_l061_flags_label_over_own_endpoint_text(tmp_path: Path) -> None:
+    """v2.9.1 (review 054): a label covering its own endpoint's text band is
+    a D4-L061 error, not invisible to the gate."""
+    artifact = tmp_path / "own-endpoint.drawio"
+    # Ratio 0 (path start x=100) with offset -50 puts the label over node A.
+    artifact.write_text(_endpoint_label_xml(-50.0, -1.0), encoding="utf-8")
+    findings = geometry_findings(artifact)
+    assert any(code == "D4-L061" and "n-a text" in message
+               for code, _, message in findings), findings
+
+
+def test_l061_ignores_label_clear_of_endpoint_text(tmp_path: Path) -> None:
+    artifact = tmp_path / "clear-endpoint.drawio"
+    # Midpoint (x=250) between the two nodes: clear of both text bands.
+    artifact.write_text(_endpoint_label_xml(0.0, 0.0), encoding="utf-8")
+    findings = geometry_findings(artifact)
+    assert not any(code == "D4-L061" for code, _, _ in findings), findings
+
+
+def test_last_resort_avoids_endpoint_boxes_when_possible() -> None:
+    """v2.9.1: the degraded fallback prefers slots clear of the edge's
+    endpoints (054) while still not co-locating labels."""
+    from d4_compile import choose_label_position
+    from d4_layout import Box
+
+    route, layout = _slot_fixture([
+        Box(-2000, -2000, 5000, 4000),  # all rungs blocked: degraded path
+    ])
+    avoid = [Box(0, 60, 600, 80)]  # endpoint covering the corridor at y=60..140
+    ratio, dx, dy, shared = choose_label_position(
+        route, layout, 120, 32, (), (), offset_steps=8, avoid=avoid)
+    assert shared is False
+    cx, cy = 600.0 * ratio + dx, 100.0 + dy
+    box = Box(cx - 60, cy - 16, 120, 32)
+    assert not (box.x < avoid[0].right and avoid[0].x < box.right
+                and box.y < avoid[0].bottom and avoid[0].y < box.bottom)

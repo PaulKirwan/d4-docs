@@ -6,6 +6,37 @@
 
 ---
 
+## 2026-12-19 — v2.9.1 endpoint text-band rule (agent)
+
+**Status after session:** v2.9.1 released
+
+### Completed
+
+- [x] Received pilot verification 054: v2.6.1 regression fixed, but the
+      last-resort slot landed on the edge's own target node (invisible to
+      D4-L061 because endpoints were skipped).
+- [x] Confirmed v2.9.0's ladder already moves the reported L2-access label
+      clear of its target node (read-only copy of their current model).
+- [x] Implemented both 054 suggestions (DEC-D4-088): D4-L061 fails when a
+      label covers its own endpoint's text band (centred, inset 4 px,
+      body-size scaled); the last-resort pass avoids the endpoint boxes
+      before falling back to placed-label-only/shared anchor.
+- [x] Tests: endpoint band flag, clear-label control, last-resort avoid.
+- [x] Re-verified the pilot's 21 views: 0 errors in reader-340, reader-240,
+      and current themes under the new check.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `440 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. Commit, tag `v2.9.1`, verify CI, publish the release; comms 045 with the
+   answers to 054 and the adoption request.
+
+---
+
 ## 2026-12-19 — v2.9 budget-aware label placement (agent)
 
 **Status after session:** v2.9.0 released; pilot three-theme re-verification requested

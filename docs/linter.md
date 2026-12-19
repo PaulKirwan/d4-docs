@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v2.9.0
+**Status:** Definitive — v2.9.1
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -248,7 +248,7 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Label is wider than its box or overlaps a node | `D4-L058` | warning |
 | Edge route passes through a non-incident node or view has excessive crossings | `D4-L059` | error/warning |
 | View references a sidecar that is not loaded | `D4-L060` | error |
-| Label placement overlaps a node or another label | `D4-L061` | error |
+| Label placement covers a node, another label, or its own endpoint's text | `D4-L061` | error |
 | Effective body font below 9 px at the declared display width | `D4-L062` | warning |
 
 `D4-L046` warns per component with zero incident relationships; a container is
@@ -361,7 +361,12 @@ budgets to each declared view:
 - `D4-L058` warns when a node or edge label is wider than its box.
 - `D4-L061` fails when an edge label overlaps a node or another edge label. It
   decodes the mxGraph `[-1, 1]` label position to a `[0, 1]` path ratio and
-  applies the label offset, so the check matches the Draw.io renderer.
+  applies the label offset, so the check matches the Draw.io renderer. Since
+  v2.9.1 it also fails when a label covers its own endpoint's **text band**
+  (the node's estimated label area, centred in the box and inset 4 px) —
+  overlapping the whole endpoint box is still allowed because a label may
+  touch the border next to its port, but covering the node's text hides the
+  node the edge points at.
 - `D4-L059` fails when an edge segment passes through a non-incident node or is
   not orthogonal, and warns above 40 edge crossings.
 - All three are computed from Draw.io geometry (ports, waypoints, label offsets);

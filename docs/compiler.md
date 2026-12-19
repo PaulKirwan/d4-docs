@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.9.0
+**Status:** Definitive — v2.9.1
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.9.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.9.1" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -336,6 +336,11 @@ drawing it across the first row of children and their edges.
   (edge-segment clearance is preferred but best-effort). Only when every rung
   fails does it fall back to the midpoint/placed-only position and emit a
   compile warning that the view is too dense for the theme's label budget.
+  In that last-resort fallback the edge's own endpoint node boxes are
+  preferred obstacles (v2.9.1): a degraded slot avoids the endpoints while
+  one that is still clear of placed labels exists, so degradation does not
+  hide the node the edge points at; the linter flags a label covering an
+  endpoint's text band as `D4-L061`.
 - Edges emit `exitX`/`exitY` and `entryX`/`entryY` ports and orthogonal
   `<Array as="points">` waypoints. Long edges route through side channels;
   boundary crossings route through row gaps and inter-column channels.

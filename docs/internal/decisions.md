@@ -3451,3 +3451,52 @@ model at 14 px (L2-access) confirmed 16 placement errors even after v2.7.0
   tooltip/page table); labels may sit a few label-heights from their edge.
 - Follow-ups: contract §7.3; `tests/test_labels.py` ladder tests; pilot
   three-theme re-verification and contact-sheet review.
+
+---
+
+## DEC-D4-088 — Endpoint text bands are label obstacles and a D4-L061 class
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-016; data-platform verification 054
+
+### Context
+
+Pilot verification 054 confirmed v2.6.1 fixed the 051 regression but found
+the relocated label in L2-access landed on the edge's **own target node**
+(`e-rel-portal-ontology-01` covered `n-SYS_DATA_PLATFORM_CNT_ONTOLOGY` text).
+D4-L061 deliberately skips an edge's own endpoints (a label may touch the
+border next to its port), so the linter stayed green over a label/own-node
+overlap — an invisible class. The pilot asked for the endpoint text band to
+be an obstacle in the last-resort pass and for D4-L061 to test own-endpoint
+text bands.
+
+### Decision
+
+- `D4-L061` (v2.9.1) additionally fails when an edge label overlaps its own
+  endpoint's **text band** — the estimated node-label area (lines × line
+  height, scaled by body size, centred in the box, inset 4 px). Whole-endpoint
+  box overlap stays permitted (port-adjacent labels).
+- The last-resort placement pass treats the edge's endpoint node boxes as
+  preferred obstacles (`avoid`): a degraded slot clears placed labels plus
+  the endpoints when any such slot exists, before falling back to
+  placed-label-only clearance and finally the shared anchor warning.
+- The v2.9.0 ladder already keeps every rung clear of all nodes including
+  endpoints, so the reported L2-access label now sits clear of its target
+  node.
+
+### Consequences
+
+- Positive: the trade-off from v2.6.1 (label/label overlap → label/own-node
+  overlap) is no longer invisible; the fallback prefers keeping endpoints
+  readable; degenerate cases warn at compile time.
+- Negative: D4-L061 can now flag degraded placements that were previously
+  accepted; the fallback direction may share an anchor slightly sooner when
+  avoiding endpoints is impossible.
+- Follow-ups: contract §7.3, `linter.md`; tests
+  `test_labels.py::test_l061_flags_label_over_own_endpoint_text`,
+  `test_l061_ignores_label_clear_of_endpoint_text`,
+  `test_last_resort_avoids_endpoint_boxes_when_possible`; re-verified all 21
+  pilot views: 0 errors in all three variants (reader 340, reader 240,
+  current theme).

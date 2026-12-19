@@ -4,6 +4,33 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.1] — 2026-12-19
+
+**Status:** released. Tag `v2.9.1`.
+
+The v2.9.1 patch closes the invisible overlap class from pilot verification
+054: an edge label covering its own endpoint node was not visible to the
+gate and the last-resort placement could land there. The sidecar schema
+remains `1.0`.
+
+### Fixed
+
+- **D4-L061 extended:** an edge label overlapping its own endpoint's text
+  band (the node's estimated label area, centred and inset 4 px) is now an
+  error. Whole-endpoint overlap near the port stays permitted.
+- **Last-resort avoidance:** the degraded placement prefers slots clear of
+  the edge's own endpoint node boxes (then placed labels only, then the
+  shared-anchor warning).
+- The v2.9.0 ladder already keeps the reported L2-access label clear of
+  its target node; re-verified on the pilot's model: 0 errors across all 21
+  views in the reader-340, reader-240, and current themes under the new
+  check.
+
+### Coverage
+
+- `tests/test_labels.py`: endpoint text-band flag, clear-label control,
+  last-resort avoid test.
+
 ## [2.9.0] — 2026-12-19
 
 **Status:** released. Tag `v2.9.0`.

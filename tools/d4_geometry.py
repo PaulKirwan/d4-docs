@@ -296,6 +296,26 @@ def canvas_size(path: str | Path) -> Tuple[float, float]:
     return max_x, max_y
 
 
+def _endpoint_text_band(vertex: Vertex, scale: float) -> Optional[Box]:
+    """Estimated text area inside an endpoint node's box (v2.9.1).
+
+    D4-L061 skips an edge's own endpoints for whole-box overlap because a
+    label may touch the border next to its port; but a label covering the
+    endpoint's text (the node's HTML label) hides the very node it points
+    at. The band is horizontally inset 4 px and vertically centred, sized
+    by the node's estimated label lines.
+    """
+    lines = _plain_text(vertex.value)
+    if not lines:
+        return None
+    height = max(1.0, len(lines) * 16.0 * scale)
+    height = min(height, max(1.0, vertex.box.height - 8.0))
+    width = max(1.0, vertex.box.width - 8.0)
+    return Box(vertex.box.x + 4.0,
+               vertex.box.cy - height / 2.0,
+               width, height)
+
+
 def geometry_findings(path: str | Path,
                       max_label_chars: int = 36,
                       body_size: float = 12.0
@@ -370,6 +390,23 @@ def geometry_findings(path: str | Path,
                     findings.append((
                         "D4-L061", "error",
                         f"{edge.id}: label overlaps {vertex.id}",
+                    ))
+                    break
+            # v2.9.1: an edge label must not cover its own endpoint's text
+            # band either (review 054 — previously invisible to the gate).
+            for endpoint_id in (edge.source, edge.target):
+                endpoint = vertices.get(endpoint_id)
+                if endpoint is None or endpoint.is_container:
+                    continue
+                band = _endpoint_text_band(endpoint, scale)
+                if band is None:
+                    continue
+                if (label_box.x < band.right and band.x < label_box.right
+                        and label_box.y < band.bottom
+                        and band.y < label_box.bottom):
+                    findings.append((
+                        "D4-L061", "error",
+                        f"{edge.id}: label overlaps {endpoint_id} text",
                     ))
                     break
 
