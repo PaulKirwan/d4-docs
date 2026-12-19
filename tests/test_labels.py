@@ -177,11 +177,59 @@ def test_label_avoids_other_edge_segments() -> None:
     route = SimpleNamespace(
         source_port=(0, 100), points=((200, 100),), target_port=(200, 100))
     layout = SimpleNamespace(nodes={}, boundary=None)
-    ratio, dx, dy = choose_label_position(
+    ratio, dx, dy, shared = choose_label_position(
         route, layout, 40, 20, [], [(100, 60, 100, 140)])
     x, y = 200 * ratio, 100.0
     cx, cy = x + dx, y + dy
     left, top = cx - 20, cy - 10
     right, bottom = cx + 20, cy + 10
     assert not (left < 100 < right and top < 140 and bottom > 60)
-    assert choose_label_position(route, layout, 40, 20) == (0.5, 0.0, 0.0)
+    # No obstacles: the first fallback candidate (the midpoint) is clear.
+    assert choose_label_position(route, layout, 40, 20) == \
+        (0.5, 0.0, 0.0, False)
+
+
+def test_label_fallback_never_shares_a_placed_anchor() -> None:
+    """v2.6.1: the last-resort pass must not co-locate two labels."""
+    from types import SimpleNamespace
+
+    from d4_compile import choose_label_position
+    from d4_layout import Box
+
+    route = SimpleNamespace(
+        source_port=(0, 100), points=((200, 100),), target_port=(200, 100))
+    # Node walls above and below the path corridor: every node-aware slot is
+    # blocked, and the placed label blocks the corridor at the midpoint.
+    layout = SimpleNamespace(nodes={
+        "a": SimpleNamespace(box=Box(0, 0, 400, 90), role="outer"),
+        "b": SimpleNamespace(box=Box(0, 110, 400, 200), role="outer"),
+    }, boundary=None)
+    placed = [Box(160, 90, 80, 20)]
+    ratio, dx, dy, shared = choose_label_position(
+        route, layout, 40, 20, placed)
+    cx, cy = 200.0 * ratio + dx, 100.0 + dy
+    # The new label (40x20 at cx,cy) must not overlap the placed label box.
+    assert not (cx - 20 < 240 and cx + 20 > 160
+                and cy - 10 < 110 and cy + 10 > 90), (cx, cy, shared)
+    assert shared is False
+
+
+def test_shared_anchor_is_reported_when_nothing_clears() -> None:
+    from types import SimpleNamespace
+
+    from d4_compile import choose_label_position
+    from d4_layout import Box
+
+    route = SimpleNamespace(
+        source_port=(0, 100), points=((200, 100),), target_port=(200, 100))
+    layout = SimpleNamespace(nodes={
+        "a": SimpleNamespace(box=Box(0, 0, 400, 90), role="outer"),
+        "b": SimpleNamespace(box=Box(0, 110, 400, 300), role="outer"),
+    }, boundary=None)
+    # One placed label blankets the entire candidate space, so no candidate
+    # can clear it and the midpoint fallback is shared (warned by the
+    # caller).
+    placed = [Box(-100, -300, 700, 800)]
+    ratio, dx, dy, shared = choose_label_position(
+        route, layout, 40, 20, placed)
+    assert (ratio, dx, dy, shared) == (0.5, 0.0, 0.0, True)

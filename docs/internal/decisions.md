@@ -3185,7 +3185,9 @@ Pilot views top out at 27 nodes, which the current pipeline handles.
      survive in-pipeline tuning.
   2. A concrete defect class the pipeline cannot fix appears in pilot
      feedback (channel congestion, many parallel same-pair edges, mixed
-     directions).
+     directions). Sharpened per pilot feedback 053: "label placement cannot
+     find a clear slot at the theme's declared display width" — measurable
+     as the `D4-L061` count under a reader profile.
   3. The ecosystem standardizes a deterministic path — e.g., draw.io's
      bundled ELK becomes CLI-exposed and version-stable — making an
      externally pinned engine cheaper to adopt.

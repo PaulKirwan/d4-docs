@@ -64,6 +64,8 @@ and linter are implemented and covered by `tests/` and
    - [v2.5 tasks](docs/internal/tasks-v2.5.md)
    - [v2.6 plan](docs/internal/plan-v2.6.md)
    - [v2.6 tasks](docs/internal/tasks-v2.6.md)
+   - [v2.7 plan](docs/internal/plan-v2.7.md)
+   - [v2.7 tasks](docs/internal/tasks-v2.7.md)
    - [v2.3 pilot evidence](docs/internal/pilot-data-platform-v2.3.md)
    - [v2.0 pilot evidence](docs/internal/pilot-data-platform-v2.0.md)
    - [v2.1/v2.1.1 pilot evidence](docs/internal/pilot-data-platform-v2.1.md)

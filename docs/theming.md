@@ -131,6 +131,13 @@ shrinking text further. Select it with
 `--theme themes/reader.yaml`, or copy the tokens into a project theme (keep
 the project's `node_width` override if long IDs need it).
 
+**Status caveat (pilot review 052):** the reader profile is opt-in and not
+yet the default. Dense models can fail `D4-L061`/`D4-L058` under the larger
+type scale until label placement becomes budget-aware, outer columns gain a
+width cap, and the viewport budget scales with the type scale — all staged
+in [`plan-v2.7.md`](internal/plan-v2.7.md). Verify with the linter before
+publishing.
+
 ## The classic theme
 
 [`themes/classic.yaml`](../themes/classic.yaml) reproduces the pre-v2.1

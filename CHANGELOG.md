@@ -4,6 +4,39 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.1] — 2026-12-19
+
+**Status:** released. Tag `v2.6.1`.
+
+The v2.6.1 patch fixes the label-placement regression from data-platform
+verification 051 and adds the interim safeguards from review 052. The
+sidecar schema remains `1.0`.
+
+### Fixed
+
+- **No co-located edge labels (051):** the Draw.io label-placement fallback
+  could drop two labels on the same anchor (reported as two overlapping
+  `D4-L061` errors in L2-access after the v2.4 slot change). The last-resort
+  pass now prefers a slot that still clears the labels placed so far — even
+  if it must cross a node or an edge segment — before falling back to the
+  shared midpoint.
+- **Shared-anchor warning (052 item 6):** when no candidate clears the
+  placed labels, the compiler emits a warning stating the view is too dense
+  for the theme's label budget (split the view or tighten the budget), so
+  the degradation is visible at compile time.
+
+### Documented
+
+- The reader profile is documented as **opt-in and pending budget-aware
+  placement** (052): dense models can fail `D4-L061`/`D4-L058` under the
+  larger type scale; verify with the linter before publishing. The full fix
+  set (placement obstacle scaling, node-width/text fit, outer column width
+  cap, viewport vs type scale, published-bounds D4-L062) is staged as
+  PLAN-D4-016 (v2.7).
+- DEC-D4-082 trigger 2 sharpened per pilot feedback 053: "label placement
+  cannot find a clear slot at the theme's declared display width"
+  (measurable as the D4-L061 count under a reader profile).
+
 ## [2.6.0] — 2026-12-19
 
 **Status:** released. Tag `v2.6.0`.

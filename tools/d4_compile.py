@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.6.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.6.1.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -503,11 +503,18 @@ def _label_clears_segments(cx: float, cy: float, width: float, height: float,
 def choose_label_position(route, layout, width: float, height: float,
                           placed: Sequence[Any] = (),
                           segments: Sequence[Tuple[int, int, int, int]] = ()
-                          ) -> Tuple[float, float, float]:
-    """Pick a path point and offset that clears nodes, labels, and edges."""
+                          ) -> Tuple[float, float, float, bool]:
+    """Pick a path point and offset that clears nodes, labels, and edges.
+
+    Returns ``(ratio, offset_x, offset_y, shared_anchor)``. ``shared_anchor``
+    is True when every candidate position collided with a previously placed
+    label and the midpoint fallback was used — the caller should warn that
+    the view is too dense for the theme's label budget.
+    """
     points = [route.source_port, *route.points, route.target_port]
-    obstacles = [node.box for node in layout.nodes.values()
-                 if node.role != "boundary"] + list(placed)
+    node_boxes = [node.box for node in layout.nodes.values()
+                  if node.role != "boundary"]
+    obstacles = node_boxes + list(placed)
     candidates = [0.5]
     for index in range(1, 51):
         candidates.extend([0.5 - index * 0.01, 0.5 + index * 0.01])
@@ -516,7 +523,7 @@ def choose_label_position(route, layout, width: float, height: float,
     for index in range(1, 9):
         offsets.extend([-index * offset_step, index * offset_step])
 
-    def search(active_segments):
+    def search(active_segments, obstacles):
         for ratio in candidates:
             if not 0.0 <= ratio <= 1.0:
                 continue
@@ -547,14 +554,21 @@ def choose_label_position(route, layout, width: float, height: float,
                         return ratio, 0.0, offset
         return None
 
-    preferred = search(segments)
+    preferred = search(segments, obstacles)
     if preferred is not None:
-        return preferred
+        return *preferred, False
     # Edge-line avoidance is best-effort; never regress node/label clearance.
-    fallback = search(())
+    fallback = search((), obstacles)
     if fallback is not None:
-        return fallback
-    return 0.5, 0.0, 0.0
+        return *fallback, False
+    # Last resort (v2.6.1): never co-locate two labels on one anchor. Prefer
+    # a slot that still clears the labels placed so far even if it must
+    # cross a node or an edge segment; the caller warns when even that is
+    # impossible and the midpoint fallback is shared.
+    shared = search((), list(placed))
+    if shared is not None:
+        return *shared, False
+    return 0.5, 0.0, 0.0, True
 
 
 def _port_style_exact(box, point: Tuple[int, int], side: str,
@@ -588,7 +602,8 @@ def _glyph_port_style(glyph_box: Box, point: Tuple[int, int],
 
 def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                   model: Dict[str, Any], level: int, focus: Optional[str],
-                  theme: Optional[Dict[str, Any]] = None) -> str:
+                  theme: Optional[Dict[str, Any]] = None,
+                  warnings: Optional[List[str]] = None) -> str:
     theme = theme or DEFAULT_THEME
     styles = drawio_styles(theme)
     sys_id = model["system"]["id"]
@@ -780,9 +795,16 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                 + 8 * (label_height / 2 + 6) + 20
             )
             nearby = _segments_near(route, other_segments, max_shift)
-            label_position, offset_x, offset_y = choose_label_position(
-                route, layout, label_width, label_height, placed_labels,
-                nearby)
+            label_position, offset_x, offset_y, shared_anchor = \
+                choose_label_position(
+                    route, layout, label_width, label_height, placed_labels,
+                    nearby)
+            if shared_anchor and warnings is not None:
+                warnings.append(
+                    "edge label placement found no clear slot at this "
+                    "theme's label budget and shared an anchor; the view is "
+                    "too dense for the theme (split the view or tighten the "
+                    "label budget)")
             path_points = [route.source_port, *route.points,
                            route.target_port]
             center_x, center_y = _path_point(path_points, label_position)
@@ -1831,12 +1853,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(msg, file=sys.stderr)
         return 2
 
+    render_warnings: List[str] = []
     if args.target == "mermaid":
         content = render_mermaid(nodes, edges, model, args.level, args.focus,
                                  theme=theme)
     elif args.target == "drawio":
         content = render_drawio(nodes, edges, model, args.level, args.focus,
-                                theme=theme)
+                                theme=theme, warnings=render_warnings)
     elif args.target == "plantuml":
         content = render_plantuml(nodes, edges, model, args.level, args.focus,
                                   theme=theme)
@@ -1875,11 +1898,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             "model_sha256": model_sha256(model, args.target, args.level, args.focus),
             "theme": theme["name"] if theme else "default",
             "view": view.id if view else None,
-            "warnings": theme_warnings,
+            "warnings": theme_warnings + render_warnings,
             "out": args.out,
         }))
     else:
-        for warning in theme_warnings:
+        for warning in theme_warnings + render_warnings:
             print(f"warning: {warning}", file=sys.stderr)
     return 0
 

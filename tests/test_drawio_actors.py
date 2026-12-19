@@ -20,7 +20,7 @@ from conftest import (  # noqa: E402
     run_linter,
 )
 
-from d4_geometry import parse_drawio  # noqa: E402
+from d4_geometry import geometry_findings, parse_drawio  # noqa: E402
 
 SIDECAR = """schema_version: "1.0"
 system:
@@ -149,3 +149,59 @@ def test_non_actor_person_stays_single_cell(tmp_path: Path) -> None:
     assert 'id="l-PER_OP"' not in text
     node = next(line for line in text.splitlines() if 'id="n-PER_OP"' in line)
     assert "[PER-OP]" in node
+
+
+def test_dense_actor_views_have_no_geometry_errors(tmp_path: Path) -> None:
+    """051 follow-up: slot-height changes must not silently create overlaps.
+
+    An actor-bearing L2 with several containers, persons, and relationships
+    must lint free of placement errors under the default theme.
+    """
+    arch = tmp_path / "system.arch.yaml"
+    containers = "".join(
+        f"    - id: SYS-A.CNT-{i}\n"
+        f"      name: Service {i}\n"
+        "      type: service\n"
+        "      status: planned\n"
+        for i in ("ALPHA", "BETA", "GAMMA"))
+    arch.write_text(
+        'schema_version: "1.0"\n'
+        "system:\n"
+        "  id: SYS-A\n"
+        "  name: Dense Actors\n"
+        "  render_targets:\n"
+        "    - format: drawio\n"
+        "      output: diagram.drawio\n"
+        "      zoom_level: 2\n"
+        f"  containers:\n{containers}"
+        "  persons:\n"
+        "    - id: PER-OP\n      name: Operator\n"
+        "      type: internal_person\n"
+        "    - id: PER-ADMIN\n      name: Administrator\n"
+        "      type: internal_person\n"
+        "  relationships:\n"
+        "    - id: REL-OP-ALPHA-01\n      source: PER-OP\n"
+        "      target: SYS-A.CNT-ALPHA\n      label: Uses\n"
+        "      status: planned\n"
+        "    - id: REL-OP-BETA-01\n      source: PER-OP\n"
+        "      target: SYS-A.CNT-BETA\n      label: Configures\n"
+        "      status: planned\n"
+        "    - id: REL-ADMIN-GAMMA-01\n      source: PER-ADMIN\n"
+        "      target: SYS-A.CNT-GAMMA\n      label: Administers\n"
+        "      status: planned\n"
+        "    - id: REL-ALPHA-BETA-01\n      source: SYS-A.CNT-ALPHA\n"
+        "      target: SYS-A.CNT-BETA\n      label: Calls\n"
+        "      status: planned\n"
+        "    - id: REL-BETA-GAMMA-01\n      source: SYS-A.CNT-BETA\n"
+        "      target: SYS-A.CNT-GAMMA\n      label: Enqueues\n"
+        "      status: planned\n",
+        encoding="utf-8")
+    artifact = tmp_path / "diagram.drawio"
+    result = run_compile(
+        "render", "--arch", str(arch), "--target", "drawio",
+        "--level", "2", "--out", str(artifact),
+    )
+    assert result.returncode == 0, result.stderr
+    findings = geometry_findings(artifact)
+    errors = [f for f in findings if f[1] == "error"]
+    assert errors == [], errors
