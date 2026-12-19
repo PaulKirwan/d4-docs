@@ -1,7 +1,7 @@
 # Plan: D4 v2.5 — Adapter Visual Parity
 
 **Plan ID:** PLAN-D4-014
-**Status:** in progress
+**Status:** released — v2.5.0 published
 **Author:** Architecture
 **Date:** 2026-12-19
 **Parent:** [`plan-v2.4.md`](plan-v2.4.md) · [v2.4.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.4.0)

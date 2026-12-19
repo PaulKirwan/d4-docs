@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-014 (v2.5)
 
-**Status:** in progress
+**Status:** v2.5.0 released; pilot re-review requested
 **Last updated:** 2026-12-19
 **Plan:** [`plan-v2.5.md`](plan-v2.5.md)
 **Decisions:** DEC-D4-083
@@ -70,13 +70,13 @@ template are deferred to the next round with the pilot's re-review loop.
 
 ### T-3.3 — Release `v2.5.0` and adoption
 
-- **Status:** in progress
+- **Status:** done
 - **Depends on:** T-3.2
 - **Acceptance:**
   - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `2.5.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
   - [ ] Comms 039 acknowledges 049/050 with the triage and staged plan;
         pilot evidence updated.
 
@@ -84,8 +84,8 @@ template are deferred to the next round with the pilot's re-review loop.
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred.
-- [ ] One model, one anatomy, one palette, one label budget in all adapters.
-- [ ] Spec/docs/artifacts/goldens/tests are updated.
-- [ ] `./scripts/check.sh` passes.
-- [ ] `v2.5.0` tagged and released.
+- [x] All tasks done or explicitly deferred.
+- [x] One model, one anatomy, one palette, one label budget in all adapters.
+- [x] Spec/docs/artifacts/goldens/tests are updated.
+- [x] `./scripts/check.sh` passes.
+- [x] `v2.5.0` tagged and released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.5.0>

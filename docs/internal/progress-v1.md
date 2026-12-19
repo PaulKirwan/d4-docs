@@ -6,6 +6,48 @@
 
 ---
 
+## 2026-12-19 — v2.5 adapter visual parity (agent)
+
+**Status after session:** v2.5.0 released; pilot re-review requested
+
+### Completed
+
+- [x] Triage of reviews 049/050 into PLAN-D4-014 (adapter parity, shipped)
+      and the v2.6 deferred set (reader profile, anatomy redesign, legends,
+      fonts, page template) with the pilot's re-review loop.
+- [x] PlantUML parity: d4_system/boundary tagging, `hide stereotype`,
+      creole four-part labels (no raw enums, empty tech/description
+      params), truncated multi-line rel labels, `ArrowFontName`.
+- [x] Structurizr parity: empty description positional (prose in node
+      notes), truncated rel labels.
+- [x] Mermaid parity: explicit boundary `style` line (sysBoundary palette),
+      truncated `<br/>` edge labels.
+- [x] Shared truncation moved to `d4_model.edge_label_lines`; Draw.io
+      byte-identical.
+- [x] Docker render spikes: zero tag-id leaks, D4 system palette, bold/
+      italic anatomy; contract §6/§8/§9; DEC-D4-083; goldens regenerated.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `415 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- Spike: PlantUML L1 SVG — no `d4_*` text, no `#1168BD`, no raw enums.
+
+### Release
+
+- Tag `v2.5.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.5.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50482817375> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50483008620> (green)
+
+### Next Session
+
+1. Comms 039 acknowledging 049/050 with the triage, release, and staged
+   v2.6 plan; request their re-review of the regenerated artifacts.
+2. v2.6 planning: reader profile + effective-font lint (P1), page template
+   (050 items 1–7), anatomy iteration (P2) with contact sheets.
+
+---
+
 ## 2026-12-19 — External layout engine evaluation (agent)
 
 **Status after session:** evaluation recorded; no code change
