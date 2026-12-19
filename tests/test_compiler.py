@@ -75,7 +75,7 @@ def test_provenance_header_fields(tmp_path, target, level):
         assert first.strip().startswith("<!-- d4-generated: ")
     assert "model-sha256=" in first and "sidecar-sha256=" in first
     assert f"level={level}" in first and f"target={target}" in first
-    assert "generator=d4-compiler/2.8.0" in first
+    assert "generator=d4-compiler/2.9.0" in first
     assert f"focus={'SYS-PAY.CNT-API' if level == 3 else '-'}" in first
 
 

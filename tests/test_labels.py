@@ -233,3 +233,68 @@ def test_shared_anchor_is_reported_when_nothing_clears() -> None:
     ratio, dx, dy, shared = choose_label_position(
         route, layout, 40, 20, placed)
     assert (ratio, dx, dy, shared) == (0.5, 0.0, 0.0, True)
+
+
+def _slot_fixture(walls):
+    """Route along y=100 with a list of wall boxes as the only nodes."""
+    from types import SimpleNamespace
+
+    route = SimpleNamespace(
+        source_port=(0, 100), points=((600, 100),), target_port=(600, 100))
+    nodes = {f"wall-{i}": SimpleNamespace(box=box, role="outer")
+             for i, box in enumerate(walls)}
+    layout = SimpleNamespace(nodes=nodes, boundary=None)
+    return route, layout
+
+
+def test_place_edge_label_widens_offsets_before_compacting() -> None:
+    from d4_compile import place_edge_label
+    from d4_layout import Box
+
+    # Tunnel 40 px tall centred at y=496: reachable only after ~18 label
+    # heights of offset (beyond the standard 8-step range).
+    route, layout = _slot_fixture([
+        Box(-1000, -2000, 3000, 2476),  # above, ends y=476
+        Box(-1000, 516, 3000, 1500),    # below, starts y=516
+    ])
+    full = ["A" * 30, "B" * 30]  # height 32 at 12 px: steps of 22 px
+    compact = ["[REL-X]"]
+    lines, ratio, dx, dy, degraded = place_edge_label(
+        route, layout, full, compact, [], [], 1.0)
+    assert lines == full
+    assert abs(dy) >= 396 - 1, dy  # far outside the 8-step (176 px) range
+    assert degraded is False
+
+
+def test_place_edge_label_compacts_when_full_cannot_fit() -> None:
+    from d4_compile import place_edge_label
+    from d4_layout import Box
+
+    # Tunnel only 20 px tall (centred y=380): a 32 px full label can never
+    # fit, but the compact ID-only label (16 px) fits at 20 compact steps.
+    route, layout = _slot_fixture([
+        Box(-1000, -2000, 3000, 2370),  # above, ends y=370
+        Box(-1000, 390, 3000, 1500),    # below, starts y=390
+    ])
+    full = ["A" * 30, "B" * 30]
+    compact = ["C" * 20]
+    lines, ratio, dx, dy, degraded = place_edge_label(
+        route, layout, full, compact, [], [], 1.0)
+    assert lines == compact
+    assert abs(dy) >= 280 - 1, dy
+    assert degraded is False
+
+
+def test_place_edge_label_reports_degraded_when_nothing_fits() -> None:
+    from d4_compile import place_edge_label
+    from d4_layout import Box
+
+    route, layout = _slot_fixture([
+        Box(-2000, -2000, 5000, 4000),  # everything is blocked
+    ])
+    full = ["A" * 30, "B" * 30]
+    compact = ["[REL-X]"]
+    lines, ratio, dx, dy, degraded = place_edge_label(
+        route, layout, full, compact, [], [], 1.0)
+    assert lines == compact
+    assert degraded is True

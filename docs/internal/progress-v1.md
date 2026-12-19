@@ -6,6 +6,38 @@
 
 ---
 
+## 2026-12-19 — v2.9 budget-aware label placement (agent)
+
+**Status after session:** v2.9.0 released; pilot three-theme re-verification requested
+
+### Completed
+
+- [x] Reproduced 052 on the pilot's real 21-view model at 14 px node_width
+      340: 16 D4-L061 errors in L2-access (15 label-over-node, 1
+      label-over-label).
+- [x] Budget-aware ladder (DEC-D4-087): full@8 → compact@8 → full@16 →
+      compact@16 → full@24 → compact@24, every rung requiring all nodes and
+      placed labels clear; compact = ID-only with `🔒` kept and full label
+      in the tooltip; last-resort degrade emits a compile warning.
+- [x] Verified on the pilot model: 0 errors at both 340 and 240 variants
+      across all 21 views; only 3–4 of 344 labels compact; max offset 646 →
+      544 px vs full-first order.
+- [x] `find_label_slot` / `place_edge_label` / `edge_compact_label_lines`
+      factored for testability; contract §7.3; 3 ladder tests; DEC-D4-087.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → 437 passed (run below).
+- Pilot scratch verification: `errors=0` × 2 variants.
+
+### Next Session
+
+1. Commit, tag `v2.9.0`, verify CI, publish the release; comms 044 with the
+   pilot re-verification request (the reader profile should now pass their
+   21-view gate).
+
+---
+
 ## 2026-12-19 — v2.8 page template (agent)
 
 **Status after session:** v2.8.0 released (PLAN-D4-016 Phase 2)

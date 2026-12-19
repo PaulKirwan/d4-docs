@@ -15,14 +15,14 @@ work.
 
 ## Phase 1 — Budget-aware placement (052 items 1–5) — **done in v2.7.0**
 
-### T-1.1 — Placement obstacle model scales with the type scale — **done (metrics scaled; full label-aware placement open)**
+### T-1.1 — Placement obstacle model scales with the type scale — **done (metrics scaled v2.7.0; full label-aware ladder v2.9.0, DEC-D4-087)**
 ### T-1.2 — Node width fits the type scale (or wrap cap) — **done (reader node_width 280)**
 ### T-1.3 — Outer column width cap (`outer_max_width`) — **done**
 ### T-1.4 — Viewport budget vs type scale — **done (scaled with body size)**
 ### T-1.5 — Published-bounds D4-L062 — **done (edge-label boxes in bounds; geometry-estimate wording)**
 
 Acceptance gate: the pilot's 21-view model at `node_width: 340` with reader
-tokens lints with 0 errors — **pending pilot re-verification**.
+tokens lints with 0 errors — **verified on the pilot's 21 views: 0 errors at 340 and 240 (v2.9.0); pilot three-theme re-run requested**.
 
 ## Phase 2 — Page template (050 items 1–7) — **done in v2.8.0**
 

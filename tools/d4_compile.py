@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.8.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.9.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -66,6 +66,7 @@ from d4_model import (  # noqa: E402
     canonical_json,
     check_schema_version,
     collect_entities,
+    edge_compact_label_lines,
     edge_label,
     edge_label_lines,
     is_cross_boundary,
@@ -501,33 +502,43 @@ def _label_clears_segments(cx: float, cy: float, width: float, height: float,
     return True
 
 
-def choose_label_position(route, layout, width: float, height: float,
-                          placed: Sequence[Any] = (),
-                          segments: Sequence[Tuple[int, int, int, int]] = ()
-                          ) -> Tuple[float, float, float, bool]:
-    """Pick a path point and offset that clears nodes, labels, and edges.
+def _label_offsets(height: float, steps: int) -> List[float]:
+    offset_step = height / 2 + 6
+    offsets = [0.0]
+    for index in range(1, steps + 1):
+        offsets.extend([-index * offset_step, index * offset_step])
+    return offsets
 
-    Returns ``(ratio, offset_x, offset_y, shared_anchor)``. ``shared_anchor``
-    is True when every candidate position collided with a previously placed
-    label and the midpoint fallback was used — the caller should warn that
-    the view is too dense for the theme's label budget.
+
+def _label_ratio_candidates() -> List[float]:
+    candidates = [0.5]
+    for index in range(1, 51):
+        candidates.extend([0.5 - index * 0.01, 0.5 + index * 0.01])
+    return [ratio for ratio in candidates if 0.0 <= ratio <= 1.0]
+
+
+def find_label_slot(route, layout, width: float, height: float,
+                    placed: Sequence[Any] = (),
+                    segments: Sequence[Tuple[int, int, int, int]] = (),
+                    offset_steps: int = 8
+                    ) -> Optional[Tuple[float, float, float]]:
+    """Find a label slot clearing every node and placed label (budget-aware
+    placement, v2.9).
+
+    Prefers slots that also clear nearby edge segments; returns None when
+    no candidate clears nodes and placed labels at this label size and
+    offset range, so the caller can retry with wider offsets or a smaller
+    label before degrading.
     """
     points = [route.source_port, *route.points, route.target_port]
     node_boxes = [node.box for node in layout.nodes.values()
                   if node.role != "boundary"]
     obstacles = node_boxes + list(placed)
-    candidates = [0.5]
-    for index in range(1, 51):
-        candidates.extend([0.5 - index * 0.01, 0.5 + index * 0.01])
-    offset_step = height / 2 + 6
-    offsets = [0.0]
-    for index in range(1, 9):
-        offsets.extend([-index * offset_step, index * offset_step])
+    candidates = _label_ratio_candidates()
+    offsets = _label_offsets(height, offset_steps)
 
     def search(active_segments, obstacles):
         for ratio in candidates:
-            if not 0.0 <= ratio <= 1.0:
-                continue
             x, y, dx, dy = _path_segment(points, ratio)
             if dy == 0 and dx != 0:
                 for offset in offsets:
@@ -557,19 +568,110 @@ def choose_label_position(route, layout, width: float, height: float,
 
     preferred = search(segments, obstacles)
     if preferred is not None:
-        return *preferred, False
-    # Edge-line avoidance is best-effort; never regress node/label clearance.
-    fallback = search((), obstacles)
-    if fallback is not None:
-        return *fallback, False
+        return preferred
+    return search((), obstacles)
+
+
+def choose_label_position(route, layout, width: float, height: float,
+                          placed: Sequence[Any] = (),
+                          segments: Sequence[Tuple[int, int, int, int]] = (),
+                          offset_steps: int = 8
+                          ) -> Tuple[float, float, float, bool]:
+    """Pick a path point and offset that clears nodes, labels, and edges.
+
+    Returns ``(ratio, offset_x, offset_y, shared_anchor)``. The caller should
+    prefer the budget-aware ladder over this last-resort wrapper: it first
+    uses ``find_label_slot`` across label variants/offset ranges and only
+    falls back here when nothing clears nodes and placed labels.
+    """
+    points = [route.source_port, *route.points, route.target_port]
+    placed_boxes = list(placed)
+    candidates = _label_ratio_candidates()
+    offsets = _label_offsets(height, offset_steps)
+
+    slot = find_label_slot(route, layout, width, height, placed, segments,
+                           offset_steps)
+    if slot is not None:
+        return *slot, False
+
     # Last resort (v2.6.1): never co-locate two labels on one anchor. Prefer
     # a slot that still clears the labels placed so far even if it must
-    # cross a node or an edge segment; the caller warns when even that is
-    # impossible and the midpoint fallback is shared.
-    shared = search((), list(placed))
+    # cross a node; warn when even that is impossible.
+    def clears_placed(active_segments: Sequence[Any]):
+        for ratio in candidates:
+            x, y, dx, dy = _path_segment(points, ratio)
+            if dy == 0 and dx != 0:
+                for offset in offsets:
+                    cy = y + offset
+                    if (_label_clears(x, cy, width, height, placed_boxes)
+                            and _label_clears_segments(
+                                x, cy, width, height, active_segments)):
+                        return ratio, 0.0, offset
+            elif dx == 0 and dy != 0:
+                for offset in offsets:
+                    cx = x + offset
+                    if (_label_clears(cx, y, width, height, placed_boxes)
+                            and _label_clears_segments(
+                                cx, y, width, height, active_segments)):
+                        return ratio, offset, 0.0
+            else:
+                for offset in offsets:
+                    if (_label_clears(x + offset, y, width, height,
+                                      placed_boxes)
+                            and _label_clears_segments(
+                                x + offset, y, width, height, active_segments)):
+                        return ratio, offset, 0.0
+                    if (_label_clears(x, y + offset, width, height,
+                                      placed_boxes)
+                            and _label_clears_segments(
+                                x, y + offset, width, height, active_segments)):
+                        return ratio, 0.0, offset
+        return None
+
+    shared = clears_placed(())
     if shared is not None:
         return *shared, False
     return 0.5, 0.0, 0.0, True
+
+
+def place_edge_label(route, layout,
+                     full_lines: List[str], compact_lines: List[str],
+                     placed_labels: Sequence[Any],
+                     other_segments: Sequence[Tuple[int, int, int, int]],
+                     body_scale: float
+                     ) -> Tuple[List[str], float, float, float, bool]:
+    """Budget-aware label placement ladder (v2.9, contract §7.3).
+
+    Tries, in order: the full label at the standard offset range, the full
+    label at a wider range, the compact ID-only label at the standard range,
+    the compact label at the wider range. Every rung guarantees clearance of
+    all nodes and placed labels (and prefers edge-segment clearance). Only
+    when all rungs fail does it fall back to the last-resort position and
+    report ``degraded=True`` so the caller can warn.
+
+    Returns ``(label_lines, ratio, offset_x, offset_y, degraded)``.
+    """
+    def slot(lines: List[str], steps: int):
+        width = max(len(line) for line in lines) * 6.5 * body_scale
+        height = len(lines) * 16 * body_scale
+        max_shift = max(width, height) + steps * (height / 2 + 6) + 20
+        nearby = _segments_near(route, other_segments, max_shift)
+        found = find_label_slot(
+            route, layout, width, height, placed_labels, nearby,
+            offset_steps=steps)
+        return found, width, height, nearby
+
+    for lines, steps in ((full_lines, 8), (compact_lines, 8),
+                         (full_lines, 16), (compact_lines, 16),
+                         (full_lines, 24), (compact_lines, 24)):
+        found, _, _, _ = slot(lines, steps)
+        if found is not None:
+            return lines, found[0], found[1], found[2], False
+    _, width, height, nearby = slot(compact_lines, 24)
+    result = choose_label_position(
+        route, layout, width, height, placed_labels, nearby,
+        offset_steps=24)
+    return compact_lines, result[0], result[1], result[2], True
 
 
 def _port_style_exact(box, point: Tuple[int, int], side: str,
@@ -772,18 +874,17 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             dep = theme["palette"]["deprecated"]
             style += (f"dashed=1;strokeColor={dep['stroke']};"
                       f"fontColor={dep['text']};")
-        label_html = drawio_edge_label(
+        max_chars = int(theme["layout"].get("label_max_chars", 36))
+        full_lines = edge_label_lines(
             edge,
-            max_chars=int(theme["layout"].get("label_max_chars", 36)),
+            max_chars=max_chars,
             max_lines=int(theme["layout"].get("label_max_lines", 3)),
             max_action_chars=int(
                 theme["layout"].get("label_max_action_chars", 72)),
         )
+        compact_lines = edge_compact_label_lines(edge, max_chars)
+        label_lines = full_lines
         full_label = drawio_full_label(edge)
-        label = esc_attr(label_html)
-        label_lines = label_html.split("<br>")
-        label_width = max(len(line) for line in label_lines) * 6.5 * body_scale
-        label_height = len(label_lines) * 16 * body_scale
         label_position = 0.5
         offset_x = offset_y = 0.0
         if route is not None:
@@ -793,30 +894,30 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                 if key != route_key
                 for segment in route_segments
             ]
-            max_shift = (
-                max(label_width, label_height)
-                + 8 * (label_height / 2 + 6) + 20
-            )
-            nearby = _segments_near(route, other_segments, max_shift)
-            label_position, offset_x, offset_y, shared_anchor = \
-                choose_label_position(
-                    route, layout, label_width, label_height, placed_labels,
-                    nearby)
-            if shared_anchor and warnings is not None:
+            label_lines, label_position, offset_x, offset_y, degraded = \
+                place_edge_label(
+                    route, layout, full_lines, compact_lines, placed_labels,
+                    other_segments, body_scale)
+            if degraded and warnings is not None:
                 warnings.append(
                     "edge label placement found no clear slot at this "
-                    "theme's label budget and shared an anchor; the view is "
-                    "too dense for the theme (split the view or tighten the "
-                    "label budget)")
+                    "theme's label budget and degraded to an overlapping "
+                    "anchor; the view is too dense for the theme (split "
+                    "the view or tighten the label budget)")
             path_points = [route.source_port, *route.points,
                            route.target_port]
             center_x, center_y = _path_point(path_points, label_position)
+            label_width = (max(len(line) for line in label_lines)
+                           * 6.5 * body_scale)
+            label_height = len(label_lines) * 16 * body_scale
             placed_labels.append(Box(
                 x=center_x + offset_x - label_width / 2 - 4,
                 y=center_y + offset_y - label_height / 2 - 4,
                 width=label_width + 8,
                 height=label_height + 8,
             ))
+        label_html = "<br>".join(label_lines)
+        label = esc_attr(label_html)
         geometry = '<mxGeometry relative="1" as="geometry"/>'
         if route is not None and route.points:
             points = "".join(

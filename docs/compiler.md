@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.8.0
+**Status:** Definitive — v2.9.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.8.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.9.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -325,8 +325,17 @@ drawing it across the first row of children and their edges.
   An optional `mxPoint as="offset"` carries a pixel offset from that point.
 - The compiler treats nodes, previously placed labels, and other edges' segments
   as obstacles, tries path positions and offsets, and prefers an edge-free
-  position before falling back to a node/label-clear one. It falls back to the
-  midpoint only when no clear position exists.
+  position before falling back to a node/label-clear one.
+- Budget-aware placement ladder (v2.9): label dimensions scale with the theme
+  body size, and the obstacle model includes every node and placed label.
+  For each edge the compiler tries, in order: the full label at the standard
+  offset range (±8 label heights), the compact ID-only label (every
+  relationship ID visible, `🔒` kept for cross-boundary, full text in the
+  tooltip) at the standard range, then the same two variants at wider
+  ranges (±16, ±24). Every rung must clear all nodes and placed labels
+  (edge-segment clearance is preferred but best-effort). Only when every rung
+  fails does it fall back to the midpoint/placed-only position and emit a
+  compile warning that the view is too dense for the theme's label budget.
 - Edges emit `exitX`/`exitY` and `entryX`/`entryY` ports and orthogonal
   `<Array as="points">` waypoints. Long edges route through side channels;
   boundary crossings route through row gaps and inter-column channels.

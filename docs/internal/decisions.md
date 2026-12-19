@@ -3405,3 +3405,49 @@ no legend explained the visual classes.
   verification (tabbed pages, MCP tests) must be re-run after adoption.
 - Follow-ups: pilot adoption + their local fixes (050 items 7–11); contact
   sheets for the P2 anatomy redesign remain staged.
+
+---
+
+## DEC-D4-087 — Budget-aware label placement ladder: full → compact ID-only → warn
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-016 (open item from review 052); v2.9.0
+
+### Context
+
+The v2.7.0 scaled placement metrics and v2.6.1 shared-anchor safeguards were
+interim. The pilot's reader-profile verification (052) reported 120/111
+D4-L061 overlaps at node_width 340/240; reproducing on the pilot's 21-view
+model at 14 px (L2-access) confirmed 16 placement errors even after v2.7.0
+— the last-resort falls crossed nodes or co-located labels.
+
+### Decision
+
+- Extract `find_label_slot` (returns a slot clearing every node and placed
+  label, preferring edge-segment clearance) and `place_edge_label` — a
+  six-rung ladder per edge:
+  1. full label, standard offsets (±8 label heights);
+  2. compact ID-only label, standard offsets;
+  3. full label, ±16;  4. compact, ±16;
+  5. full, ±24;  6. compact, ±24.
+  Every rung guarantees clearance of nodes and placed labels. Compact
+  keeps every relationship ID visible and the `🔒` marker for
+  cross-boundary edges; the full label stays in the Draw.io tooltip and the
+  generated page's Relationships table (contract §7.3).
+- If all rungs fail, fall back to the v2.6.1 cleared-placed/anchor-sharing
+  last resort and emit a compile warning (the view is too dense for the
+  theme's label budget).
+- Interleaving compact at each offset range keeps labels local: wide full
+  labels are not pushed far before a compact one gets its chance.
+
+### Consequences
+
+- Positive: 0 D4-L061 errors across the pilot's 21 views under both reader
+  variants (340 and 240) at 14 px; only 3–4 of 344 labels degrade to
+  compact; max offset drops 646 → 544 px vs the full-at-24-first order.
+- Negative: dense views can show ID-only labels (action text only in the
+  tooltip/page table); labels may sit a few label-heights from their edge.
+- Follow-ups: contract §7.3; `tests/test_labels.py` ladder tests; pilot
+  three-theme re-verification and contact-sheet review.

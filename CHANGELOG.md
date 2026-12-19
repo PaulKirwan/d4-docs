@@ -4,6 +4,32 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] — 2026-12-19
+
+**Status:** released. Tag `v2.9.0`.
+
+The v2.9 release ships the budget-aware label placement ladder (DEC-D4-087),
+closing the last readers-profile blocker from pilot review 052. The sidecar
+schema remains `1.0`.
+
+### Added
+
+- **Budget-aware placement ladder** (Draw.io): each edge tries the full
+  label at the standard offset range, the compact ID-only label (IDs visible,
+  `🔒` kept for cross-boundary, full label in the tooltip) at the standard
+  range, then both variants at ±16 and ±24 label heights. Every rung
+  guarantees clearance of all nodes and placed labels; only when all fail
+  does the placement degrade with a compile warning.
+- `find_label_slot` (node/label-clear search) and `place_edge_label`
+  (ladder) in `d4_compile`; `edge_compact_label_lines` in `d4_model`.
+
+### Verification
+
+- Pilot model (21 views, 106 targets) at 14 px reader tokens: **0 D4-L061
+  errors at both node_width 340 and 240**; only 3–4 of 344 labels compact;
+  max offset 646 → 544 px vs the full-first ordering.
+- `test_labels.py` ladder tests (wider offsets, compact, degraded warning).
+
 ## [2.8.0] — 2026-12-19
 
 **Status:** released. Tag `v2.8.0`.

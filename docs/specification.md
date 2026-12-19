@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v2.8.0
+**Status:** Definitive — v2.9.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -1315,6 +1315,7 @@ automatic exception approval.
 | 2026-12-19 | 2.6.1 | Placement safeguard: the Draw.io label fallback never co-locates two labels and warns on shared anchors; the reader profile is documented as opt-in pending budget-aware placement. No sidecar schema change. |
 | 2026-12-19 | 2.7.0 | Budget-aware sizing: placement label metrics scale with the theme body size, `layout.outer_max_width` caps outer column width, the hard viewport budget scales with the type scale, and geometry bounds include edge labels. No sidecar schema change. |
 | 2026-12-19 | 2.8.0 | Page template: Name-first titles with named-view names, HTML tables with d4-* class hooks and flat relationship rows, node-note cards, a theme-styled class legend, and the publishing CSS recipe. No sidecar schema change. |
+| 2026-12-19 | 2.9.0 | Budget-aware label placement: Draw.io edges try the full label, then an ID-only compact label (full text in tooltip) across widening offsets, every rung clearing all nodes and placed labels; degradation emits a compile warning. No sidecar schema change. |
 | 2026-12-18 | 2.2.0 | Scoped warning budgets: optional `max_warnings_by_code` and `max_section_warnings` tier fields in `d4.policy.yaml`, enforced by `d4 conformance` with `D4-G126`/`D4-G127` and surfaced through `d4 portfolio --policy`. `policy_version` stays `1.0`; no sidecar schema change. |
 | 2026-12-18 | 2.3.0 | Visual/print polish: default external fill strengthened to `#E2E8F0`, cross-boundary width applied by every adapter (PlantUML gains `AddRelTag $lineThickness`), and the pre-v2.1 look ships as vendored `themes/classic.yaml`. No sidecar schema change. |
 | 2026-12-18 | 2.0.0 | Operational Conformance and Risk-Based Governance: versioned `d4.policy.yaml` risk tiers and system assignments, deterministic `d4 conformance` evaluation of assurance reports, additive `d4 portfolio --policy` risk/conformance attention, and consolidated governance overview. No sidecar schema change. |

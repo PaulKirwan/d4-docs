@@ -1,7 +1,7 @@
 # Plan: D4 v2.7 — Budget-Aware Placement and Page Template
 
 **Plan ID:** PLAN-D4-016
-**Status:** planned
+**Status:** implemented — v2.7.0 (Phase 1), v2.8.0 (page template), v2.9.0 (label-aware placement)
 **Author:** Architecture
 **Date:** 2026-12-19
 **Parent:** [`plan-v2.6.md`](plan-v2.6.md) · [v2.6.0 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.6.0)
@@ -36,7 +36,7 @@ profile documented as opt-in).
 
 ### Placement and sizing (052 items 1–5)
 
-1. **Budget-aware label placement:** scale the obstacle model with the theme
+1. **Budget-aware label placement (done v2.9.0, DEC-D4-087):** scale the obstacle model with the theme
    body size, guarantee a clear slot where one exists, and when none exists
    prefer tooltip/full-text degradation over emitting an overlap (the
    v2.6.1 shared-anchor warning becomes the trigger).
