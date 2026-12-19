@@ -3148,3 +3148,62 @@ the modeled label box did not contain the overflowed text.
   actor views change and must be regenerated.
 - Follow-ups: compiler contract §7.1; `tests/test_drawio_actors.py`;
   `tests/test_layout.py`; data-platform adoption (comms 037).
+
+---
+
+## DEC-D4-082 — External layout engines (ELK/Dagre/GraphViz) are deferred, with explicit reconsideration triggers
+
+- **Date:** 2026-12-19
+- **Status:** accepted (deferred)
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-001 (v1.3 deterministic layout); data-platform feedback 034/047
+
+### Context
+
+D4's Draw.io geometry comes from the custom deterministic Sugiyama pipeline in
+`tools/d4_layout.py` (SCC collapse, longest-path layering, barycenter sweeps
+with ID tie-breaks, layer wrapping, outer columns by connectivity, orthogonal
+port routing, label obstacle placement). The question was raised whether
+ELK, Dagre, or GraphViz should replace or augment it.
+
+Assessment: the custom pipeline governs only the Draw.io target (Mermaid,
+PlantUML, and Structurizr lay themselves out), the committed geometry is part
+of the assurance gate (provenance hashes, drift, linter checks
+`D4-L058`–`D4-L061`), and the v1.3 rewrite exists because auto-layout was
+"unusable at scale" (feedback 034). External engines add runtime
+dependencies (Node/JVM or a native binary) against a pure-Python vendored
+toolchain, are deterministic per-version rather than per-environment, and
+still require a new adapter to satisfy the orthogonal/port/label contract.
+Pilot views top out at 27 nodes, which the current pipeline handles.
+
+### Decision
+
+- Keep the custom deterministic pipeline as the default and contract of
+  record. Do not adopt an external layout engine now.
+- Record explicit triggers for reconsideration:
+  1. Pilot views routinely exceed ~40–50 nodes and crossing/label complaints
+     survive in-pipeline tuning.
+  2. A concrete defect class the pipeline cannot fix appears in pilot
+     feedback (channel congestion, many parallel same-pair edges, mixed
+     directions).
+  3. The ecosystem standardizes a deterministic path — e.g., draw.io's
+     bundled ELK becomes CLI-exposed and version-stable — making an
+     externally pinned engine cheaper to adopt.
+- If a trigger fires, adopt ELK (via pinned `elkjs` container) as an
+  **optional** layout backend: engine name/version stamped into the
+  provenance header, output required to satisfy the same §7.1 contract
+  (ports, orthogonal waypoints, channels), the linter geometry checks as the
+  acceptance gate, and the custom pipeline retained as default. Dev-time
+  comparison tooling (crossing counts, label collisions) never enters the
+  gate.
+- Cheaper in-pipeline improvements (barycenter sweeps, channel congestion,
+  label placement) remain the first response to layout-quality feedback.
+
+### Consequences
+
+- Positive: determinism, vendoring, and the geometry gate stay intact; the
+  reconsideration bar is explicit instead of ad-hoc.
+- Negative: dense-view layout quality depends on continued in-pipeline
+  investment; the triggers require pilot feedback to detect.
+- Follow-ups: ask the data-platform pilot whether any trigger is active
+  (comms 038); revisit at the next roadmap planning round.

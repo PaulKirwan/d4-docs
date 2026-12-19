@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-19 — External layout engine evaluation (agent)
+
+**Status after session:** evaluation recorded; no code change
+
+### Completed
+
+- [x] Evaluated ELK / Dagre / GraphViz against D4's constraints (determinism
+      gate, pure-Python vendoring, orthogonal/port/label contract, ≤ 27-node
+      pilot views): deferred, not adopted — **DEC-D4-082** with explicit
+      reconsideration triggers (view scale beyond ~40–50 nodes, an unfixable
+      defect class, or an ecosystem-standardized deterministic path).
+- [x] If a trigger fires: ELK via pinned `elkjs` container as an optional
+      backend, engine version in provenance, §7.1 contract and linter checks
+      as the acceptance gate, custom pipeline retained as default.
+- [x] Trigger check requested from the data-platform pilot in
+      `agent-comms/from-d4/038-external-layout-engines-deferred.md`.
+
+### Next Session
+
+1. Watch for the pilot's trigger answer; in-pipeline improvements (barycenter
+   sweeps, congestion, label placement) remain the first response to layout
+   quality.
+2. Monitor v2.4.0 actor-slot adoption from the pilot.
+
+---
+
 ## 2026-12-19 — v2.4 actor slot labels (agent)
 
 **Status after session:** v2.4.0 released
