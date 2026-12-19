@@ -30,10 +30,16 @@
 - `python3 -m pytest tests/ -q` → `440 passed`.
 - `./scripts/check.sh` → `All D4 checks passed.`
 
+### Release
+
+- Tag `v2.9.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.9.1>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50507376465> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50507567687> (green)
+
 ### Next Session
 
-1. Commit, tag `v2.9.1`, verify CI, publish the release; comms 045 with the
-   answers to 054 and the adoption request.
+1. Comms 045 answering 054 with both suggested changes shipped and the
+   adoption request (vendor v2.9.1).
 
 ---
 
