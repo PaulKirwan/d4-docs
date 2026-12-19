@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.11.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.12.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -877,7 +877,8 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             # fills the rest of the slot, which the layout sized to hold the
             # full label without overflow.
             width = min(ACTOR_GLYPH_WIDTH, box.width)
-            band = actor_label_band(entity)
+            band = actor_label_band(entity, float(
+                (theme.get("typography") or {}).get("body_size", 12) or 12))
             height = max(24, min(ACTOR_GLYPH_HEIGHT, box.height - band))
             glyph_x = x + (box.width - width) / 2
             if glyph_x == int(glyph_x):

@@ -3601,3 +3601,48 @@ before anything becomes the default.
   modern default intentionally uses the canvas colour for components).
 - Follow-ups: pilot contact-sheet review of the candidate; P4 font strategy;
   possible default switch in a later major/minor decision.
+
+---
+
+## DEC-D4-091 — Auto node height, body-scaled actor bands, and monochrome-safe candidate tints
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** data-platform verification 056 (items 1–4); v2.12.0
+
+### Context
+
+Verify 056 confirmed the v2.10.0 fixes hold and the pilot adopted v2.11.0
+with the anatomy candidate at `node_width: 340`. Four follow-ups: class fills
+were all white (identical in greyscale/print), the candidate did not declare
+`layout.display_width` so `D4-L062` never ran, raising `node_height` to 120
+cleared vertical warnings only by breaching the viewport in `L2-data`, and
+long-ID models need `node_width` guidance.
+
+### Decision
+
+- **Auto node height (opt-in):** new layout tokens `auto_node_height`
+  (boolean, default false) and `max_node_height` (cap). With it, each
+  non-actor node height becomes
+  `min(cap, max(node_height, ceil(wrapped lines × 16 × body/12) + 8))`
+  using the same greedy wrap estimate as the `D4-L058` vertical check.
+- **Body-scaled actor bands:** `actor_label_band` scales with the theme body
+  size (`ceil(lines × 16 × body/12)`), fixing `D4-L058` vertical overflow
+  for actor label cells at 14 px (e.g. 56 px vs 48 px) without changing
+  12 px geometry.
+- **Candidate theme:** per-class light tints with ≥1.05:1 contrast against
+  the `#F1F5F9` canvas (and text ≥3:1 on fill) so classes survive
+  greyscale/print; `layout.display_width: 688` (D4-L062 now runs on it);
+  `layout.auto_node_height: true`, `layout.max_node_height: 136`.
+- **Docs:** `docs/theming.md` documents `node_width: 340` for long-ID models
+  with the candidate (at 240 their IDs wrap mid-token, 056).
+
+### Consequences
+
+- Positive: on the pilot snapshot anatomy-340 with auto height: 0 geometry
+  and 0 density errors, 0 L058 warnings, max view height 1516 ≤ 1600;
+  body-scaled actor bands remove a reader-scale vertical warning.
+- Negative: auto height changes per-node heights only when opted in; with
+  `max_node_height` too small the vertical warning can remain by design.
+- Follow-ups: pilot re-verification of candidate v2.12.0; P4 font strategy.

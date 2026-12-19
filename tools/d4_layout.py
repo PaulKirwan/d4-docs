@@ -15,6 +15,7 @@ model and theme always produce byte-identical geometry.
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
@@ -42,21 +43,69 @@ def actor_uses_glyph(entity: Dict[str, Any],
     return shapes.get("person", "actor") == "actor"
 
 
-def actor_label_band(entity: Dict[str, Any]) -> int:
-    """Vertical space the node's label lines need below the glyph."""
-    return max(1, len(node_parts(entity))) * ACTOR_LINE_HEIGHT
+def actor_label_band(entity: Dict[str, Any], body_size: float = 12.0) -> int:
+    """Vertical space the node's label lines need below the glyph (v2.12:
+    scales with the theme body size, so actor labels fit at 14 px too)."""
+    lines = max(1, len(node_parts(entity)))
+    return int(math.ceil(lines * ACTOR_LINE_HEIGHT * body_size / 12.0))
+
+
+def _wrapped_label_lines(entity: Dict[str, Any], node_width: int,
+                         body_size: float) -> int:
+    """Estimated wrapped lines for a node label at the theme's type scale
+    (same greedy estimate the linter's D4-L058 vertical check uses)."""
+    scale = body_size / 12.0
+    char_width = 6.5 * scale
+    available = max(1.0, node_width - 16.0)
+    total = 0
+    for _, text in node_parts(entity):
+        words = text.split()
+        if not words:
+            total += 1
+            continue
+        current = 0.0
+        total += 1
+        for word in words:
+            width = len(word) * char_width
+            if current and current + char_width + width <= available:
+                current += char_width + width
+            else:
+                if current:
+                    total += 1
+                current = width
+    return total
 
 
 def node_heights(nodes: Sequence[Dict[str, Any]],
                  theme: Optional[Dict[str, Any]],
-                 node_height: int) -> Dict[str, int]:
-    """Per-node slot heights; actor slots reserve the label band."""
+                 node_height: int,
+                 node_width: int = 240) -> Dict[str, int]:
+    """Per-node slot heights.
+
+    Actor slots reserve the label band (body-size scaled). With the optional
+    ``layout.auto_node_height`` token (v2.12), other nodes grow to fit their
+    wrapped label lines (capped by ``layout.max_node_height`` when set) so a
+    long tech stack does not force a project-wide height increase.
+    """
+    tokens = (theme or {}).get("layout", {})
+    body_size = float(((theme or {}).get("typography") or {}).get(
+        "body_size", 12) or 12)
+    auto = bool(tokens.get("auto_node_height"))
+    cap_raw = tokens.get("max_node_height")
+    cap = int(cap_raw) if cap_raw is not None else None
+    scale = body_size / 12.0
     heights: Dict[str, int] = {}
     for node in nodes:
         height = node_height
         if actor_uses_glyph(node, theme):
             height = max(node_height,
-                         ACTOR_GLYPH_HEIGHT + actor_label_band(node))
+                         ACTOR_GLYPH_HEIGHT + actor_label_band(node, body_size))
+        elif auto:
+            lines = _wrapped_label_lines(node, node_width, body_size)
+            needed = int(math.ceil(lines * ACTOR_LINE_HEIGHT * scale)) + 8
+            height = max(node_height, needed)
+            if cap is not None:
+                height = min(height, max(node_height, cap))
         heights[node["id"]] = height
     return heights
 
@@ -559,7 +608,7 @@ def layout_diagram(nodes: Sequence[Dict[str, Any]],
     viewport_scale = body_size / 12.0
 
     by_id = {node["id"]: node for node in nodes}
-    heights = node_heights(nodes, theme, node_height)
+    heights = node_heights(nodes, theme, node_height, node_width)
     sys_id = next((node["id"] for node in nodes if node["kind"] == "SYS"),
                   None)
     boundary_id: Optional[str]

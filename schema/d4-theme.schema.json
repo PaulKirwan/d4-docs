@@ -106,6 +106,8 @@
       "properties": {
         "node_width": {"type": "number", "minimum": 1},
         "node_height": {"type": "number", "minimum": 1},
+        "auto_node_height": {"type": "boolean"},
+        "max_node_height": {"type": "number", "minimum": 1},
         "gap_x": {"type": "number", "minimum": 0},
         "gap_y": {"type": "number", "minimum": 0},
         "boundary_padding": {"type": "number", "minimum": 0},

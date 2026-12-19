@@ -32,6 +32,9 @@ def test_candidate_theme_loads_and_validates() -> None:
     assert theme["typography"]["id_size"] == 10
     assert theme["palette"]["id_text"] == "#64748B"
     assert theme["layout"]["label_align"] == "left"
+    assert theme["layout"]["display_width"] == 688
+    assert theme["layout"]["auto_node_height"] is True
+    assert theme["layout"]["max_node_height"] == 136
     assert theme["edges"]["stroke"] == "#64748B"
 
 
@@ -49,13 +52,15 @@ def test_candidate_render_applies_anatomy_tokens(tmp_path: Path) -> None:
     assert "font-size:15px;font-weight:700" in value
     assert "[SYS-PAY.CNT-API]" in value
     style = cells["n-SYS_PAY_CNT_API"].get("style", "")
-    assert "fillColor=#FFFFFF;strokeColor=#2563EB" in style
+    assert "fillColor=#DBEAFE;strokeColor=#2563EB" in style
     assert "align=left;spacingLeft=12;spacingRight=12" in style
     edge_style = cells["e-rel-operator-api-01"].get("style", "")
     assert "strokeColor=#64748B;strokeWidth=1.25" in edge_style
     label_style = cells["e-rel-operator-api-01-label"].get("style", "")
     assert "labelBorderColor=#CBD5E1;labelBorderWidth=1" in label_style
-    assert "background=\"#F1F5F9\"" in out.read_text(encoding="utf-8")
+    text = out.read_text(encoding="utf-8")
+    assert "background=\"#F1F5F9\"" in text
+    assert "display-width=688" in text
 
 
 def test_default_theme_render_has_no_anatomy_spans() -> None:
@@ -80,3 +85,61 @@ def test_id_text_contrast_is_validated() -> None:
         assert "id_text" in str(exc)
     else:
         raise AssertionError("low-contrast id_text should be rejected")
+
+
+def test_candidate_class_tints_survive_monochrome() -> None:
+    """056 item 1: every class fill is tinted at >= 1.05:1 vs the canvas so
+    classes are distinguishable in greyscale/print."""
+    from d4_theme import contrast_ratio
+    theme = load_theme(CANDIDATE)
+    canvas = theme["canvas"]["background"]
+    palette = theme["palette"]
+    for key in ("system_boundary", "container", "datastore", "queue",
+                "cache", "component", "external", "person_internal",
+                "person_external", "deprecated"):
+        fill = palette[key]["fill"]
+        assert contrast_ratio(fill, canvas) >= 1.05, (key, fill)
+        assert contrast_ratio(palette[key]["text"], fill) >= 3.0, key
+
+
+def test_auto_node_height_grows_and_caps() -> None:
+    """056 item 3: auto_node_height grows a node to fit its wrapped label
+    lines, capped by max_node_height."""
+    from d4_theme import default_theme
+    from d4_layout import node_heights
+
+    entity = {
+        "id": "SYS-X.CNT-A", "kind": "CNT", "name": "A",
+        "type": "service", "status": "active",
+        "tech_stack": ["VeryLongTechnologyName", "AnotherLongComponent",
+                       "ThirdLongPlatformName", "FourthLongThing",
+                       "FifthLongThing"],
+    }
+    theme = default_theme()
+    base = node_heights([entity], theme, 100)
+    assert base["SYS-X.CNT-A"] == 100
+
+    theme["layout"].update({"auto_node_height": True,
+                            "max_node_height": 160})
+    grown = node_heights([entity], theme, 100)
+    assert grown["SYS-X.CNT-A"] > 100
+    assert grown["SYS-X.CNT-A"] <= 160
+
+    theme["layout"]["max_node_height"] = 104
+    capped = node_heights([entity], theme, 100)
+    assert capped["SYS-X.CNT-A"] == 104
+
+
+def test_actor_label_band_scales_with_body_size() -> None:
+    """v2.12: actor slots clear the label at 14 px too."""
+    from d4_theme import default_theme
+    from d4_layout import actor_label_band, node_heights
+
+    person = {"id": "PER-A", "kind": "PER", "name": "A",
+              "type": "internal_person"}
+    theme = default_theme()
+    assert actor_label_band(person, 12.0) == 48
+    assert actor_label_band(person, 14.0) == 56
+    assert node_heights([person], theme, 100)["PER-A"] == 128
+    theme["typography"]["body_size"] = 14
+    assert node_heights([person], theme, 100)["PER-A"] == 136

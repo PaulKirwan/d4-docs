@@ -4,6 +4,33 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.0] — 2026-12-19
+
+**Status:** released. Tag `v2.12.0`.
+
+The v2.12 release addresses the four follow-ups from data-platform
+verification 056: monochrome-safe candidate tints, `display_width` on the
+candidate, auto node height for long labels, and long-ID `node_width`
+guidance. The sidecar schema remains `1.0`.
+
+### Added
+
+- Optional `layout.auto_node_height` and `layout.max_node_height` tokens
+  (v2.12): nodes grow to fit their wrapped label lines (same greedy estimate
+  as the `D4-L058` vertical check), capped, so long tech stacks do not force
+  a project-wide node_height increase that breaches the viewport.
+- `actor_label_band` scales with the theme body size, so actor label cells
+  fit at 14 px (fixes a `D4-L058` vertical warning at reader scales).
+
+### Changed
+
+- `themes/anatomy-candidate.yaml`: per-class light tints ≥1.05:1 against the
+  `#F1F5F9` canvas (monochrome/print-safe), `layout.display_width: 688`
+  (D4-L062 now runs), `layout.auto_node_height: true` with
+  `max_node_height: 136`.
+- `docs/theming.md`: `node_width: 340` guidance for long-ID models with the
+  candidate; auto-height token docs; contract §7.1 updated.
+
 ## [2.11.0] — 2026-12-19
 
 **Status:** released. Tag `v2.11.0`.

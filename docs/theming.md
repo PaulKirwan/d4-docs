@@ -80,6 +80,11 @@ inheritance and per-sidecar themes are deferred.
     (`center` default, or `left` for the reader-first anatomy) and the
     horizontal padding applied with left alignment.
   - `node_width` / `node_height` — node box size.
+  - `auto_node_height` / `max_node_height` (v2.12) — when `auto_node_height:
+    true`, each node grows to fit its wrapped label lines (the same greedy
+    estimate the linter's `D4-L058` vertical check uses) and is capped at
+    `max_node_height`, so a long tech stack does not force a project-wide
+    node_height increase that breaches the hard viewport. Default off.
   - `gap_x` / `gap_y` — horizontal and vertical spacing. `gap_y` is also the
     channel height used by edge routing and labels.
   - `boundary_padding` — inner padding of the system/focus boundary.
@@ -167,20 +172,30 @@ tokens are applied where supported.
 
 ## The anatomy candidate theme
 
-[`themes/anatomy-candidate.yaml`](../themes/anatomy-candidate.yaml) is a
-**candidate** for the P2 anatomy review (data-platform review 049): white
-class cards on a tinted `#F1F5F9` canvas with one accent hue per class, a
-left-aligned reader-first anatomy (small muted monospace ID, larger
-near-black title, muted stereotype), chip-style edge labels (white
-background, hairline `#CBD5E1` border), and muted slate connectors with
-colour reserved for cross-boundary edges. It uses the v2.11 tokens
-(`typography.id_size`, `palette.id_text`, `layout.label_align`,
+[`themes/anatomy-candidate.yaml`](../themes/anatomy-candidate.yaml) is the
+anatomy candidate from the P2 review (data-platform reviews 049/056): light
+per-class tinted cards (each ≥ 1.05:1 against the `#F1F5F9` canvas) with one
+accent hue per class, a left-aligned reader-first anatomy (small muted
+monospace ID, larger near-black title, muted stereotype), chip-style edge
+labels (white background, hairline `#CBD5E1` border), and muted slate
+connectors with colour reserved for cross-boundary edges. It uses the v2.11
+tokens (`typography.id_size`, `palette.id_text`, `layout.label_align`,
 `layout.node_padding`, `edges.stroke`, `edges.width`,
-`edges.label_background`, `edges.label_border`).
+`edges.label_background`, `edges.label_border`) plus the v2.12 tokens
+`layout.display_width: 688` and `layout.auto_node_height: true` with
+`layout.max_node_height: 136`.
 
-It is opt-in only — the default remains the modern style until the pilot's
-contact-sheet review decides otherwise. Draw.io applies all tokens;
-Mermaid/PlantUML/Structurizr emit their usual unsupported-token warnings.
+It is opt-in only — the default remains the modern style. Draw.io applies
+all tokens; Mermaid/PlantUML/Structurizr emit their usual unsupported-token
+warnings.
+
+**Long-ID models (read 056):** the candidate ships the default
+`node_width: 240`. Models with long traceability IDs (for example
+`SYS-DATA-PLATFORM.CNT-…`) need a wider card so the ID does not wrap
+mid-token and the last stereotype line stays inside it — copy the candidate
+into your project and set `layout.node_width: 340` (the pilot's model:
+identical geometry to the modern default there, and `D4-L058` width
+warnings clear; at 240 they do not).
 
 ## Layout and readability (v1.3)
 

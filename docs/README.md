@@ -101,6 +101,8 @@ Implementation history is kept separately and is not required to use D4:
 - [v2.10 tasks](internal/tasks-v2.10.md)
 - [v2.11 plan](internal/plan-v2.11.md)
 - [v2.11 tasks](internal/tasks-v2.11.md)
+- [v2.12 plan](internal/plan-v2.12.md)
+- [v2.12 tasks](internal/tasks-v2.12.md)
 - [v2.7–v2.9 pilot evidence](internal/pilot-data-platform-v2.7.md)
 - [v2.8 plan/tasks: see PLAN-D4-016](internal/tasks-v2.7.md)
 - [v2.3 pilot evidence](internal/pilot-data-platform-v2.3.md)
@@ -137,5 +139,5 @@ doctor preflight, registry validation, layered Draw.io layout, named views,
 readability diagnostics, EWPs, contract references, evidence records, semantic
 diff, registry verification, agent/execution governance, continuous assurance
 from ingested runtime snapshots, and risk-based governance policy/conformance.
-**v2.11.0 released 2026-12-19**. See the [changelog](../CHANGELOG.md) and the
+**v2.12.0 released 2026-12-19**. See the [changelog](../CHANGELOG.md) and the
 [governance overview](governance.md).
