@@ -201,3 +201,50 @@ def test_row_gap_reads_actual_row_geometry() -> None:
     # Uniform heights reproduce the pre-v2.4 channels exactly.
     assert _row_gap(("left", 0, 0, 0, 100), 60) == 130
     assert _row_gap(("left", 0, 2, 320, 100), 60) == 290
+
+
+def test_outer_max_width_caps_column_count() -> None:
+    from d4_layout import _row_gap, layout_diagram, node_heights
+
+    theme = default_theme()
+    theme["layout"]["outer_max_width"] = 700
+    nodes = [{"id": "SYS-X", "kind": "SYS", "name": "X"}]
+    for i in range(1, 7):
+        nodes.append({"id": f"EXT-{i:02d}", "kind": "EXT",
+                      "name": f"External {i:02d}",
+                      "type": "external_system"})
+    nodes.append({"id": "PER-01", "kind": "PER", "name": "User",
+                  "type": "internal_person"})
+    edges = [{"id": f"REL-X-{i:02d}-01", "rel_ids": (f"REL-X-{i:02d}-01",),
+              "source": f"EXT-{i:02d}", "target": "SYS-X", "sync": True,
+              "labels": ["Uses"], "protocols": [], "status": "active",
+              "cross_boundary": False}
+             for i in range(1, 7)]
+    heights = node_heights(nodes, theme, 100)
+    # outer_max_width 700 at pitch 280 allows at most 2 columns per side;
+    # seven outer members must stack at least 4 per column (taller columns).
+    layout = layout_diagram(nodes, edges, 2, None, theme)
+    outer = [n.box for n in layout.nodes.values() if n.role == "outer"]
+    assert len(outer) == 7
+    xs = sorted({box.x for box in outer})
+    assert len(xs) <= 2, xs
+    assert _row_gap(("left", 0, 0, 0, 100), 60) == 130
+
+
+def test_outer_columns_unlimited_without_the_cap() -> None:
+    theme = default_theme()
+    theme["layout"]["outer_max_height"] = 200  # force 1 node per column
+    nodes = [{"id": "SYS-X", "kind": "SYS", "name": "X"}]
+    for i in range(1, 4):
+        nodes.append({"id": f"EXT-{i:02d}", "kind": "EXT",
+                      "name": f"External {i:02d}",
+                      "type": "external_system"})
+    edges = [{"id": f"REL-X-{i:02d}-01", "rel_ids": (f"REL-X-{i:02d}-01",),
+              "source": f"EXT-{i:02d}", "target": "SYS-X", "sync": True,
+              "labels": ["Uses"], "protocols": [], "status": "active",
+              "cross_boundary": False}
+             for i in range(1, 4)]
+    layout = layout_diagram(nodes, edges, 2, None, theme)
+    xs = sorted({n.box.x for n in layout.nodes.values()
+                 if n.role == "outer"})
+    assert len(xs) == 3  # no cap: one column per node

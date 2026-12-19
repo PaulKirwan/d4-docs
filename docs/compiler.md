@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.6.1
+**Status:** Definitive — v2.7.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.6.1" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.7.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -270,6 +270,11 @@ flowchart TD
   label cell fits inside the slot without overflowing and bottom ports at
   the slot bottom sit below the label text. Rows and columns size to the
   tallest node in them; outer row channels use the actual row geometry.
+  Outer columns wrap by width as well as height (v2.7): when the theme sets
+  `layout.outer_max_width`, at most `outer_max_width / (node_width +
+  gap_x)` columns stack per side and additional outer nodes grow the
+  columns taller instead. Outer rows also align across a side's columns and
+  the channels between rows use the actual row heights.
   Non-actor `shapes.person` themes keep the single labeled node cell.
 - Actor edge ports (v2.1.1): `exitX`/`exitY`/`entryX`/`entryY` for glyph
   endpoints are fractions of the **glyph** cell, not clamped to `[0, 1]`, so

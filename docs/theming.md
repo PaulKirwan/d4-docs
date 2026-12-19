@@ -81,6 +81,9 @@ inheritance and per-sidecar themes are deferred.
     layout uses `outside_gap` as the gap between the boundary and outer columns.
   - `max_layer_width` — wrap a layer into extra rows above this width.
   - `outer_max_height` — wrap outer nodes into extra columns above this height.
+  - `outer_max_width` (v2.7) — cap the width outer columns contribute per
+    side; when more columns would be needed, columns stack more nodes and
+    grow taller instead (the height cap yields to the width cap).
   - `display_width` (v2.6) — the width the diagram is displayed at (for
     example the documentation content column). Recorded in the provenance
     header; the linter evaluates the reader budget against it (D4-L062).
@@ -132,10 +135,10 @@ shrinking text further. Select it with
 the project's `node_width` override if long IDs need it).
 
 **Status caveat (pilot review 052):** the reader profile is opt-in and not
-yet the default. Dense models can fail `D4-L061`/`D4-L058` under the larger
-type scale until label placement becomes budget-aware, outer columns gain a
-width cap, and the viewport budget scales with the type scale — all staged
-in [`plan-v2.7.md`](internal/plan-v2.7.md). Verify with the linter before
+yet the default. v2.7 (PLAN-D4-016) shipped the profile's own node width
+(280), an outer column width cap (`outer_max_width: 800`), and a type-scale
+viewport budget; dense models can still fail `D4-L061`/`D4-L058` until
+placement becomes fully budget-aware — verify with the linter before
 publishing.
 
 ## The classic theme

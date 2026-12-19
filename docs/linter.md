@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v2.6.1
+**Status:** Definitive — v2.7.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -374,7 +374,12 @@ budgets to each declared view:
   review 049. The declared display width is verified against the theme in
   every header check (D4-L020 on mismatch). Non-Draw.io artifacts have no
   compiler-known natural size; per-renderer measurement stays with publisher
-  capture scripts.
+  capture scripts. Since v2.7 the canvas includes edge-label boxes (closer
+  to published bounds) and the message states it is a geometry-based
+  estimate.
+- The hard viewport budget (D4-L057) scales with the theme body size (v2.7):
+  2400×1600 at the 12 px default, ×body/12 otherwise, so a reader profile's
+  taller rows are not penalized for the type scale itself.
 
 ## 8. Drift verification
 

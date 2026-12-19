@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.6.1.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.7.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -620,6 +620,8 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         boundary_entity = None
 
     layout = layout_diagram(nodes, edges, level, focus, theme)
+    body_scale = float((theme.get("typography") or {}).get(
+        "body_size", 12) or 12) / 12.0
 
     cells: List[str] = []
     cells.append('        <mxCell id="0"/>')
@@ -779,8 +781,8 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         full_label = drawio_full_label(edge)
         label = esc_attr(label_html)
         label_lines = label_html.split("<br>")
-        label_width = max(len(line) for line in label_lines) * 6.5
-        label_height = len(label_lines) * 16
+        label_width = max(len(line) for line in label_lines) * 6.5 * body_scale
+        label_height = len(label_lines) * 16 * body_scale
         label_position = 0.5
         offset_x = offset_y = 0.0
         if route is not None:

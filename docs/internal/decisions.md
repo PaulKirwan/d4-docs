@@ -3311,3 +3311,49 @@ width, and display-width/min-scale in the provenance header.
   reader profile changes an adopting project's artifacts.
 - Follow-ups: pilot adoption and re-measurement (their capture scripts);
   v2.7 page-template and anatomy work (PLAN-D4-016 to follow).
+
+---
+
+## DEC-D4-085 — Budget-aware sizing: type-scale-aware placement metrics, outer width cap, and scaled viewport budget
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-016; data-platform review 052 (items 1–5)
+
+### Context
+
+Pilot review 052 verified the v2.6 reader profile end to end but found it
+not adoptable on dense models: label placement did not scale its obstacle
+model with the 14 px type scale (120/111 `D4-L061` overlaps), narrow nodes
+could not hold the text (187 `D4-L058`), taller rows breached the hard
+viewport, `max_layer_width` did not constrain outer columns (L3-spark stayed
+2393 px wide), and `D4-L062` used geometry canvas bounds rather than
+published bounds (+34 % on L1).
+
+### Decision
+
+- Placement label metrics (width 6.5 px/char, height 16 px/line) scale with
+  the theme body size, matching the v2.6 geometry-check scaling.
+- New optional theme token `layout.outer_max_width` (default 0 = unlimited):
+  outer columns wrap by width as well as height — when more columns would be
+  needed than the cap allows, columns stack more nodes and grow taller (the
+  height cap yields to the width cap).
+- The D4-L057 hard viewport budget scales with the theme body size
+  (2400×1600 × body/12), so a reader profile's taller rows are not penalized
+  for the type scale itself.
+- `canvas_size` includes edge-label boxes (published-bounds estimate) and
+  the `D4-L062` message states it is a geometry-based estimate.
+- The reader profile ships `node_width: 280` (fits the 14 px scale) and
+  `outer_max_width: 800`; long-ID models keep their own `node_width`
+  override.
+
+### Consequences
+
+- Positive: the reader profile narrows views with many outer nodes, fits its
+  own type scale, and the viewport budget stops penalizing the type scale;
+  geometry-based bounds track published bounds more closely.
+- Negative: artifacts compiled under themes using the new tokens change;
+  dense models may still warn until placement is fully label-aware.
+- Follow-ups: pilot three-theme re-verification; page-template items (050)
+  remain staged in PLAN-D4-016 Phase 2.

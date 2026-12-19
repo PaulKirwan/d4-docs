@@ -102,3 +102,50 @@ def test_display_width_header_drift_is_reported(tmp_path: Path) -> None:
     diagnostics = json.loads(result.stdout)["diagnostics"]
     assert any(d["code"] == "D4-L020" and "display-width" in d["message"]
                for d in diagnostics), diagnostics
+
+
+def test_density_viewport_scales_with_body_size() -> None:
+    import sys
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
+    from d4_readability import density_findings
+
+    # A 2600 px view breaches the 12 px hard viewport (2400) but fits the
+    # 14 px scaled viewport (2800).
+    findings = density_findings(2, 5, 5, width=2600, height=1000,
+                                body_size=14.0)
+    assert not any("viewport" in m for _, m in findings), findings
+    findings = density_findings(2, 5, 5, width=2600, height=1000,
+                                body_size=12.0)
+    assert any("viewport" in m for _, m in findings), findings
+
+
+def test_canvas_size_includes_edge_label_boxes(tmp_path: Path) -> None:
+    import sys
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
+    from d4_geometry import canvas_size
+
+    artifact = tmp_path / "labels.drawio"
+    artifact.write_text(
+        '<mxfile host="d4"><diagram id="d4" name="t"><mxGraphModel><root>'
+        '<mxCell id="0"/><mxCell id="1" parent="0"/>'
+        '<mxCell id="n-a" value="A" style="rounded=0;" vertex="1" parent="1">'
+        '<mxGeometry x="0" y="0" width="100" height="40" as="geometry"/>'
+        "</mxCell>"
+        '<mxCell id="n-b" value="B" style="rounded=0;" vertex="1" parent="1">'
+        '<mxGeometry x="300" y="0" width="100" height="40" as="geometry"/>'
+        "</mxCell>"
+        '<mxCell id="e" style="edgeStyle=orthogonalEdgeStyle;" edge="1" '
+        'parent="1" source="n-a" target="n-b">'
+        '<mxGeometry relative="1" as="geometry"/>'
+        "</mxCell>"
+        '<mxCell id="e-label" value="'
+        + "x" * 100 +
+        '" style="edgeLabel;" vertex="1" parent="e">'
+        '<mxGeometry x="0.0" relative="1" as="geometry"/>'
+        "</mxCell>"
+        "</root></mxGraphModel></diagram></mxfile>",
+        encoding="utf-8")
+    # Without the label the canvas ends at 400; the 100-character label
+    # centred between the nodes extends ~325 px past the midpoint (200).
+    width, _ = canvas_size(artifact)
+    assert width > 500.0, width

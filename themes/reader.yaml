@@ -24,3 +24,9 @@ typography:
 layout:
   display_width: 688
   max_layer_width: 1100
+  # A node width that fits the 14 px type scale (long-ID models keep their
+  # own override, e.g. 340).
+  node_width: 280
+  # Cap the width outer columns contribute per side so views with many
+  # externals/persons still narrow under the profile (columns grow taller).
+  outer_max_width: 800

@@ -4,6 +4,41 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] — 2026-12-19
+
+**Status:** released. Tag `v2.7.0`.
+
+The v2.7 release implements the budget-aware sizing fixes from data-platform
+review 052 (items 1–5), making the reader profile viable on dense models.
+The sidecar schema remains `1.0`.
+
+### Added
+
+- `layout.outer_max_width` theme token (v2.7, default unlimited): outer
+  columns wrap by width as well as height, so the reader profile narrows
+  views with many externals/persons (`reader.yaml` ships 800).
+- The D4-L057 hard viewport budget scales with the theme body size
+  (2400×1600 × body/12), so a reader profile's taller rows are not penalized
+  for the type scale.
+- `canvas_size` includes edge-label boxes, so D4-L062/L057 bounds track
+  published bounds more closely; the D4-L062 message states it is a
+  geometry-based estimate.
+- The reader profile ships `node_width: 280` (fits its 14 px scale).
+
+### Changed
+
+- Placement label metrics (6.5 px/char, 16 px/line) scale with the theme
+  body size, matching the geometry-check scaling (052 item 1, partial —
+  full label-aware placement remains open).
+- Compiler contract §7.1, theming tokens, DEC-D4-085; linter contract
+  viewport/L062 notes.
+
+### Open
+
+- Full label-aware placement (clear-slot guarantee at any type scale) and
+  the generated page template (050 items 1–7) remain staged in
+  PLAN-D4-016 Phase 2.
+
 ## [2.6.1] — 2026-12-19
 
 **Status:** released. Tag `v2.6.1`.
