@@ -81,9 +81,10 @@ inheritance and per-sidecar themes are deferred.
     layout uses `outside_gap` as the gap between the boundary and outer columns.
   - `max_layer_width` — wrap a layer into extra rows above this width.
   - `outer_max_height` — wrap outer nodes into extra columns above this height.
-  - `outer_max_width` (v2.7) — cap the width outer columns contribute per
-    side; when more columns would be needed, columns stack more nodes and
-    grow taller instead (the height cap yields to the width cap).
+  - `outer_max_width` (v2.7, height-aware v2.10) — cap the width outer columns
+    contribute per side. Columns stack more nodes while they fit the scaled
+    hard-viewport height budget; if the cap would make the stack taller
+    than that, columns are added back so the height budget always wins.
   - `display_width` (v2.6) — the width the diagram is displayed at (for
     example the documentation content column). Recorded in the provenance
     header; the linter evaluates the reader budget against it (D4-L062).
@@ -134,12 +135,14 @@ shrinking text further. Select it with
 `--theme themes/reader.yaml`, or copy the tokens into a project theme (keep
 the project's `node_width` override if long IDs need it).
 
-**Status caveat (pilot review 052):** the reader profile is opt-in and not
-yet the default. v2.7 (PLAN-D4-016) shipped the profile's own node width
-(280), an outer column width cap (`outer_max_width: 800`), and a type-scale
-viewport budget; dense models can still fail `D4-L061`/`D4-L058` until
-placement becomes fully budget-aware — verify with the linter before
-publishing.
+**Status (pilot review 055):** the reader profile remains opt-in. v2.7–v2.10
+shipped the profile's node width (280), a height-aware outer column cap
+(`outer_max_width: 800`), a type-scale viewport budget, and the budget-aware
+placement ladder (fine offsets in label-height ranges, compact fallback,
+in-bounds preference) — the pilot's 21-view snapshot lints with 0 errors and
+0 D4-L061 overlaps in all reader variants, though dense views keep `D4-L058`
+vertical-fit warnings and `D4-L062` notes. Verify with the linter before
+publishing; split views that still exceed the density budget.
 
 ## The classic theme
 

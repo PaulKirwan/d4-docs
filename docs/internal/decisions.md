@@ -3500,3 +3500,55 @@ text bands.
   `test_last_resort_avoids_endpoint_boxes_when_possible`; re-verified all 21
   pilot views: 0 errors in all three variants (reader 340, reader 240,
   current theme).
+
+---
+
+## DEC-D4-089 — Reader-profile consistency fixes and published-bounds measurement (v2.10.0)
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-016 Phase 2 follow-up; data-platform verification 055
+
+### Context
+
+Review 055 confirmed v2.9.1 (0 D4-L061 in five variants; page template
+complete) and listed follow-ups: the outer width cap could stack columns past
+the scaled viewport (L3-telemetry 2025 px vs 1866), wide-offset rungs placed
+6–8 labels 300–500 px from their edge, D4-L058 ignored vertical overflow,
+`canvas_size` ignored negative extents (+9–25 % under-report), and page
+template gaps (empty-column rule only for Standards, aggregated
+label/protocol repeated per row, table 730–788 px in a 688 px column).
+
+### Decision
+
+- **Layout:** the outer width cap is height-aware — when the width cap would
+  stack outer columns past the scaled hard-viewport height (D4-L057 budget),
+  columns are added back instead of exceeding the height budget.
+- **Placement (v2.10):** offsets are expressed in label heights with fine
+  granularity (4 px or h/8) and a retuned ladder: standard ±2 label heights
+  (full then compact), wide ±4, escape ±8/±16/±24 only when no rung within
+  the wide cap is clear. Labels are placed largest-first in a pre-pass. Each
+  rung prefers slots inside the union of node boxes (in-bounds) so labels do
+  not expand the published canvas when an inside slot exists.
+- **D4-L058:** also warns when the estimated wrapped label lines are taller
+  than the box (lines × line height at the theme body size).
+- **canvas_size:** spans min..max coordinates (negative extents included) and
+  includes edge-label boxes, so D4-L057/D4-L062 track published bounds.
+- **Page template:** empty-column rule applies to every column (Technology
+  included); relationship rows use each relationship's own label, protocol,
+  sync and status (never aggregated edge values); the Relationships table
+  omits Sync/Status when constant in the view; tables are wrapped in
+  `div.d4-table-wrap` for column-width scrolling; `.d4-muted code` is
+  nowrap in the CSS recipe.
+
+### Consequences
+
+- Positive: pilot snapshot lints 0 geometry + 0 density errors in current and
+  both reader variants; compact degradation 11–21 of 344; labels stay close
+  (over-2-height placements down from 262 to 27); page tables fit the column
+  by scrolling inside it, with IDs unbroken.
+- Negative: artifacts change (goldens regenerated); the more accurate
+  canvas bounds surface previously hidden slightly-over-budget widths, which
+  the in-bounds placement preference mostly removes.
+- Follow-ups: P2 anatomy candidates and P4 font strategy remain staged.

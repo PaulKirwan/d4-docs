@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v2.9.1
+**Status:** Definitive — v2.10.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -245,7 +245,7 @@ boundary-audit findings; the v1.0 implementation defines them (DEC-D4-015):
 | Changed cross-system flow reported for review | `D4-L055` | warning |
 | Changed cross-system flow without review label | `D4-L056` | error (with `--fail-on-boundary`) |
 | View exceeds readability density budget | `D4-L057` | warning/error |
-| Label is wider than its box or overlaps a node | `D4-L058` | warning |
+| Label is wider or taller than its box | `D4-L058` | warning |
 | Edge route passes through a non-incident node or view has excessive crossings | `D4-L059` | error/warning |
 | View references a sidecar that is not loaded | `D4-L060` | error |
 | Label placement covers a node, another label, or its own endpoint's text | `D4-L061` | error |
@@ -358,7 +358,9 @@ budgets to each declared view:
   25/50; viewport hard 2400×1600.
 - A dense view must be legible, split into named views, or rejected with the
   diagnostic. Budgets are overrideable per view (v1.3 view config).
-- `D4-L058` warns when a node or edge label is wider than its box.
+- `D4-L058` warns when a node or edge label is wider than its box, and since
+  v2.10 also when the estimated wrapped label lines are taller than the box
+  (`lines × line height` at the theme body size).
 - `D4-L061` fails when an edge label overlaps a node or another edge label. It
   decodes the mxGraph `[-1, 1]` label position to a `[0, 1]` path ratio and
   applies the label offset, so the check matches the Draw.io renderer. Since
@@ -384,7 +386,10 @@ budgets to each declared view:
   estimate.
 - The hard viewport budget (D4-L057) scales with the theme body size (v2.7):
   2400×1600 at the 12 px default, ×body/12 otherwise, so a reader profile's
-  taller rows are not penalized for the type scale itself.
+  taller rows are not penalized for the type scale itself. Since v2.10 the
+  canvas spans min..max coordinates (negative extents included) and includes
+  edge-label boxes, so both D4-L057 and D4-L062 measure published bounds
+  rather than only the positive quadrant.
 
 ## 8. Drift verification
 

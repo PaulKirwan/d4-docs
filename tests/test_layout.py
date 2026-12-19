@@ -248,3 +248,58 @@ def test_outer_columns_unlimited_without_the_cap() -> None:
     xs = sorted({n.box.x for n in layout.nodes.values()
                  if n.role == "outer"})
     assert len(xs) == 3  # no cap: one column per node
+
+
+def test_outer_cap_respects_scaled_height_budget() -> None:
+    """v2.10 (055 item 1): when the width cap would stack outer columns past
+    the scaled hard-viewport height, add columns back instead of breaching."""
+    from d4_readability import density_findings
+
+    theme = default_theme()
+    theme["typography"]["body_size"] = 14
+    theme["layout"].update({"node_width": 340, "outer_max_width": 800,
+                            "display_width": 688, "max_layer_width": 1100})
+    nodes = [{"id": "SYS-X", "kind": "SYS", "name": "X"},
+             {"id": "SYS-X.CNT-A", "kind": "CNT", "name": "A",
+              "type": "service", "status": "planned"}]
+    for i in range(1, 24):
+        nodes.append({"id": f"EXT-{i:02d}", "kind": "EXT",
+                      "name": f"External {i:02d}",
+                      "type": "external_system"})
+    edges = [{"id": f"REL-X-{i:02d}-01",
+              "rel_ids": (f"REL-X-{i:02d}-01",),
+              "source": f"EXT-{i:02d}", "target": "SYS-X.CNT-A",
+              "sync": True, "labels": ["Uses"], "protocols": [],
+              "status": "active", "cross_boundary": False}
+             for i in range(1, 24)]
+    layout = layout_diagram(nodes, edges, 2, None, theme)
+    findings = density_findings(2, len(nodes), len(edges),
+                                layout.width, layout.height, body_size=14)
+    assert not any("viewport" in message for _, message in findings), \
+        (layout.width, layout.height, findings)
+    # The cap still applies when it fits: at most two 340 px columns per side.
+    outer = [n for n in layout.nodes.values() if n.role == "outer"]
+    xs = sorted({n.box.x for n in outer})
+    assert len(xs) <= 3, xs  # two capped columns + possibly a returned one
+
+
+def test_outer_cap_still_applies_when_height_fits() -> None:
+    theme = default_theme()
+    theme["layout"].update({"node_width": 240, "outer_max_width": 560})
+    nodes = [{"id": "SYS-X", "kind": "SYS", "name": "X"},
+             {"id": "SYS-X.CNT-A", "kind": "CNT", "name": "A",
+              "type": "service", "status": "planned"}]
+    for i in range(1, 19):
+        nodes.append({"id": f"EXT-{i:02d}", "kind": "EXT",
+                      "name": f"External {i:02d}",
+                      "type": "external_system"})
+    edges = [{"id": f"REL-X-{i:02d}-01",
+              "rel_ids": (f"REL-X-{i:02d}-01",),
+              "source": f"EXT-{i:02d}", "target": "SYS-X.CNT-A",
+              "sync": True, "labels": ["Uses"], "protocols": [],
+              "status": "active", "cross_boundary": False}
+             for i in range(1, 19)]
+    layout = layout_diagram(nodes, edges, 2, None, theme)
+    outer = [n for n in layout.nodes.values() if n.role == "outer"]
+    xs = sorted({n.box.x for n in outer})
+    assert len(xs) == 2, xs  # 560 // (240 + 40) = 2 columns

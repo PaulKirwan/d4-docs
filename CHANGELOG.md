@@ -4,6 +4,39 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] — 2026-12-19
+
+**Status:** released. Tag `v2.10.0`.
+
+The v2.10 release addresses the follow-ups from data-platform verification
+055: reader-profile consistency (height-aware outer cap, retuned placement
+ladder in label heights with in-bounds preference), a D4-L058 vertical-fit
+check, published-bounds `canvas_size` (negative extents), and page-template
+fixes. The sidecar schema remains `1.0`.
+
+### Changed
+
+- **Outer width cap is height-aware:** if `outer_max_width` would stack
+  outer columns past the scaled hard-viewport height, columns are added back.
+- **Placement ladder retuned:** offsets in label heights with fine
+  granularity — standard ±2h (full then compact), wide ±4h, escape
+  ±8/16/24h; labels placed largest-first; each rung prefers slots inside the
+  content bounds.
+- **D4-L058 vertical fit:** warns when wrapped label lines are taller than
+  the box (e.g. 8 lines ≈ 149 px in a 100 px box at 14 px).
+- **`canvas_size` negative extents:** spans min..max coordinates so D4-L057
+  and D4-L062 track published bounds.
+- **Page template:** empty-column rule for every column (Technology);
+  per-relationship label/protocol/sync/status rows; Sync/Status dropped when
+  constant; `div.d4-table-wrap` scroll wrappers; `.d4-muted code` nowrap.
+
+### Coverage
+
+- Tests for the cap budget, D4-L058 vertical fit, canvas negative extents,
+  per-relationship rows, constant-column drops, and table wrappers.
+- Pilot snapshot re-verification: 0 geometry and 0 density errors across
+  current and reader variants.
+
 ## [2.9.1] — 2026-12-19
 
 **Status:** released. Tag `v2.9.1`.

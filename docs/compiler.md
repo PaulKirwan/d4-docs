@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.9.1
+**Status:** Definitive — v2.10.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.9.1" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.10.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -270,10 +270,12 @@ flowchart TD
   label cell fits inside the slot without overflowing and bottom ports at
   the slot bottom sit below the label text. Rows and columns size to the
   tallest node in them; outer row channels use the actual row geometry.
-  Outer columns wrap by width as well as height (v2.7): when the theme sets
-  `layout.outer_max_width`, at most `outer_max_width / (node_width +
-  gap_x)` columns stack per side and additional outer nodes grow the
-  columns taller instead. Outer rows also align across a side's columns and
+  Outer columns wrap by width as well as height (v2.7; height-aware v2.10):
+  when the theme sets `layout.outer_max_width`, at most `outer_max_width /
+  (node_width + gap_x)` columns are preferred per side; but if the width cap
+  would stack the columns past the scaled hard-viewport height budget (the
+  D4-L057 viewport for the theme body size), columns are added back so the
+  height budget always wins. Outer rows also align across a side's columns and
   the channels between rows use the actual row heights.
   Non-actor `shapes.person` themes keep the single labeled node cell.
 - Actor edge ports (v2.1.1): `exitX`/`exitY`/`entryX`/`entryY` for glyph
@@ -326,16 +328,23 @@ drawing it across the first row of children and their edges.
 - The compiler treats nodes, previously placed labels, and other edges' segments
   as obstacles, tries path positions and offsets, and prefers an edge-free
   position before falling back to a node/label-clear one.
-- Budget-aware placement ladder (v2.9): label dimensions scale with the theme
-  body size, and the obstacle model includes every node and placed label.
-  For each edge the compiler tries, in order: the full label at the standard
-  offset range (±8 label heights), the compact ID-only label (every
-  relationship ID visible, `🔒` kept for cross-boundary, full text in the
-  tooltip) at the standard range, then the same two variants at wider
-  ranges (±16, ±24). Every rung must clear all nodes and placed labels
-  (edge-segment clearance is preferred but best-effort). Only when every rung
-  fails does it fall back to the midpoint/placed-only position and emit a
-  compile warning that the view is too dense for the theme's label budget.
+- Budget-aware placement ladder (v2.9, retuned v2.10): label dimensions
+  scale with the theme body size, and the obstacle model includes every
+  node and placed label. Labels are placed in a pre-pass ordered largest
+  label first, and offset ranges are expressed in **label heights** rather
+  than pixel steps:
+  - **standard** ±2 label heights, **wide** ±4 label heights — each tried
+    full label then compact ID-only label (every relationship ID visible,
+    `🔒` kept for cross-boundary, full text in the tooltip);
+  - **escape** rungs ±8, ±16, ±24 label heights only when no rung within
+    the wide cap finds a clear slot.
+  Within each rung the compiler prefers a slot inside the content bounds
+  (the union of node boxes) so labels do not expand the published canvas
+  when an in-bounds slot exists. Every rung must clear all nodes and placed
+  labels (edge-segment clearance is preferred but best-effort). Only when
+  every rung fails does it fall back to the midpoint/placed-only position
+  and emit a compile warning that the view is too dense for the theme's
+  label budget.
   In that last-resort fallback the edge's own endpoint node boxes are
   preferred obstacles (v2.9.1): a degraded slot avoids the endpoints while
   one that is still clear of placed labels exists, so degradation does not
@@ -535,12 +544,17 @@ relationship "deprecated" { color "#94A3B8" style dashed }
   present in the view (system boundary included at L2/L3), a
   cross-boundary chip when any crossing exists, and an async note when any
   async edge exists.
-- Add `## Nodes` and `## Relationships` as HTML tables with the `d4-table`
-  class hooks (v2.8): `td.d4-id` code chips, `td.d4-status`, `td.d4-std`,
+- Add `## Nodes` and `## Relationships` as HTML tables (wrapped in
+  `<div class="d4-table-wrap">` for column-width scrolling, v2.10) with the
+  `d4-table` class hooks: `td.d4-id` code chips, `td.d4-status`, `td.d4-std`,
   and `span.d4-muted` endpoint IDs under the human name. The Kind column
-  shows the human kind and type label — never the raw enum. Columns that
-  are empty in every row (Status all-active, no Standards) are omitted.
-  Relationships render one row per relationship (aggregated groups expand).
+  shows the human kind and type label — never the raw enum. Columns that are
+  empty in every row (Technology, Status all-active, no Standards) are
+  omitted, and the Relationships table also omits the Sync and Status
+  columns when those values are constant across the view (v2.10).
+  Relationships render one row per relationship (aggregated groups expand),
+  and each row carries the relationship's **own** label, protocol, sync mode
+  and status — never the aggregated edge's combined values (v2.10).
 - Add a `### Node notes` section: name first, ID chip, `owner:` meta, then
   the description.
 - Add a `## Boundary crossings` section when any edge crosses an `EXT-*`

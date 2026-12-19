@@ -100,6 +100,24 @@ untouched): all 21 views lint clean under reader tokens at both
 - **Proof Artifact:** `agent-comms/from-data-platform/054-v2.6.1-verification.md`;
   `tests/test_labels.py` (endpoint band + avoid tests); v2.9.1 release.
 
+### EVD-07 — v2.9.1 verification and v2.10 follow-ups (055)
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** DEC-D4-089; v2.10.0; PLAN-D4-017
+- **Type:** feedback / test
+- **Observed Result:** pilot verified v2.9.1 (0 D4-L061 across five variants,
+  compact 3–4 of 344, page template complete) and reported nine follow-ups:
+  outer cap vs scaled viewport, detached wide-offset labels, D4-L058 width
+  only, canvas_size negative extents, and page template gaps. v2.10.0 fixes
+  all nine; re-verified on the pilot snapshot: 0 geometry and 0 density errors
+  in current, reader-340, reader-240 and shipped-reader variants; compact
+  11–21 of 344; the pages' relationship tables scroll inside the 688 px
+  column with unbroken IDs.
+- **Proof Artifact:** `agent-comms/from-data-platform/055-v2.9.1-verification.md`;
+  v2.10.0 release; tests `test_layout.py` (cap budget), `test_labels.py`
+  (D4-L058 vertical, negative canvas), `test_page_template.py`.
+
 ### EVD-06 — Layout-engine trigger answer (053)
 
 - **Date:** 2026-12-19

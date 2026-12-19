@@ -251,18 +251,18 @@ def test_place_edge_label_widens_offsets_before_compacting() -> None:
     from d4_compile import place_edge_label
     from d4_layout import Box
 
-    # Tunnel 40 px tall centred at y=496: reachable only after ~18 label
-    # heights of offset (beyond the standard 8-step range).
+    # Tunnel 40 px tall centred at y=496: reachable only after ~12 label
+    # heights of offset (well beyond the ±2-height wide rungs).
     route, layout = _slot_fixture([
         Box(-1000, -2000, 3000, 2476),  # above, ends y=476
         Box(-1000, 516, 3000, 1500),    # below, starts y=516
     ])
-    full = ["A" * 30, "B" * 30]  # height 32 at 12 px: steps of 22 px
+    full = ["A" * 30, "B" * 30]  # height 32 at 12 px
     compact = ["[REL-X]"]
     lines, ratio, dx, dy, degraded = place_edge_label(
         route, layout, full, compact, [], [], 1.0)
     assert lines == full
-    assert abs(dy) >= 396 - 1, dy  # far outside the 8-step (176 px) range
+    assert 390 <= abs(dy) <= 402, dy  # inside the tunnel, far beyond the wide cap
     assert degraded is False
 
 
@@ -351,9 +351,48 @@ def test_last_resort_avoids_endpoint_boxes_when_possible() -> None:
     ])
     avoid = [Box(0, 60, 600, 80)]  # endpoint covering the corridor at y=60..140
     ratio, dx, dy, shared = choose_label_position(
-        route, layout, 120, 32, (), (), offset_steps=8, avoid=avoid)
+        route, layout, 120, 32, (), (), offset_cap=8, avoid=avoid)
     assert shared is False
     cx, cy = 600.0 * ratio + dx, 100.0 + dy
     box = Box(cx - 60, cy - 16, 120, 32)
     assert not (box.x < avoid[0].right and avoid[0].x < box.right
                 and box.y < avoid[0].bottom and avoid[0].y < box.bottom)
+
+
+def test_l058_flags_label_wrapped_taller_than_box(tmp_path: Path) -> None:
+    """v2.10 (review 055 item 5): D4-L058 also checks vertical fit."""
+    def xml(lines: int, height: int) -> str:
+        value = "&lt;br&gt;".join(["line"] * lines)
+        return (
+            '<mxfile host="d4"><diagram id="d4" name="t"><mxGraphModel><root>'
+            '<mxCell id="0"/><mxCell id="1" parent="0"/>'
+            f'<mxCell id="n-a" value="{value}" style="rounded=0;" '
+            'vertex="1" parent="1">'
+            f'<mxGeometry x="0" y="0" width="340" height="{height}" '
+            'as="geometry"/></mxCell>'
+            "</root></mxGraphModel></diagram></mxfile>"
+        )
+
+    tall = tmp_path / "tall.drawio"
+    tall.write_text(xml(8, 100), encoding="utf-8")
+    findings = geometry_findings(tall)
+    assert any(code == "D4-L058" and "wraps taller" in message
+               for code, _, message in findings), findings
+
+    fits = tmp_path / "fits.drawio"
+    fits.write_text(xml(3, 100), encoding="utf-8")
+    findings = geometry_findings(fits)
+    assert not any("wraps taller" in message
+                   for code, _, message in findings), findings
+
+
+def test_canvas_size_counts_negative_extents(tmp_path: Path) -> None:
+    """v2.10: canvas_size spans min..max, so labels left of the origin count."""
+    from d4_geometry import canvas_size
+
+    artifact = tmp_path / "negative.drawio"
+    # Label value "[REL-A-B-01] Action" = 19 chars * 6.5 = 123.5 px wide,
+    # centred at source port x=100 with offset -150 -> left edge -111.75.
+    artifact.write_text(_endpoint_label_xml(-150.0, -1.0), encoding="utf-8")
+    width, _ = canvas_size(artifact)
+    assert width >= 500 + 100, width  # 500 (max) + negative extent

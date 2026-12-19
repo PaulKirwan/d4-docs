@@ -264,17 +264,25 @@ def _path_midpoint(points: Sequence[Point]) -> Point:
 
 def canvas_size(path: str | Path) -> Tuple[float, float]:
     """Bounding size of every vertex, waypoint, and edge label in a
-    Draw.io file (v2.7 includes edge-label boxes for published bounds)."""
+    Draw.io file (v2.7 includes edge-label boxes; v2.10 includes negative
+    extents via min as well as max so it tracks the published bounds)."""
     vertices, edges = parse_drawio(path)
-    max_x = 0.0
-    max_y = 0.0
+    min_x = min_y = float("inf")
+    max_x = max_y = float("-inf")
+
+    def extend(x: float, y: float) -> None:
+        nonlocal min_x, min_y, max_x, max_y
+        min_x = min(min_x, x)
+        min_y = min(min_y, y)
+        max_x = max(max_x, x)
+        max_y = max(max_y, y)
+
     for vertex in vertices.values():
-        max_x = max(max_x, vertex.box.right)
-        max_y = max(max_y, vertex.box.bottom)
+        extend(vertex.box.x, vertex.box.y)
+        extend(vertex.box.right, vertex.box.bottom)
     for edge in edges:
         for x, y in edge.points:
-            max_x = max(max_x, x)
-            max_y = max(max_y, y)
+            extend(x, y)
         # Edge labels can extend past the routed path; include their
         # estimated boxes so geometry-based bounds track published bounds.
         lines = _plain_text(edge.label or edge.value)
@@ -291,9 +299,13 @@ def canvas_size(path: str | Path) -> Tuple[float, float]:
                         (source.box.cy + target.box.cy) / 2)
         width = max(len(line) for line in lines) * 6.5
         height = len(lines) * 16.0
-        max_x = max(max_x, midpoint[0] + edge.label_offset[0] + width / 2)
-        max_y = max(max_y, midpoint[1] + edge.label_offset[1] + height / 2)
-    return max_x, max_y
+        cx = midpoint[0] + edge.label_offset[0]
+        cy = midpoint[1] + edge.label_offset[1]
+        extend(cx - width / 2, cy - height / 2)
+        extend(cx + width / 2, cy + height / 2)
+    if min_x == float("inf"):
+        return 0.0, 0.0
+    return max_x - min_x, max_y - min_y
 
 
 def _endpoint_text_band(vertex: Vertex, scale: float) -> Optional[Box]:
@@ -341,6 +353,34 @@ def geometry_findings(path: str | Path,
                 "D4-L058", "warning",
                 f"{vertex.id}: label is wider than its box "
                 f"({widest} chars vs {int(vertex.box.width)} px)",
+            ))
+        # v2.10: also estimate vertical fit — wrapped label lines against the
+        # box height (review 055: at 14 px a long tech stack wraps past the
+        # node's bottom edge).
+        available = max(1.0, vertex.box.width - 16.0)
+        wrapped = 0
+        for line in lines:
+            words = line.split()
+            if not words:
+                wrapped += 1
+                continue
+            current = 0.0
+            wrapped += 1
+            for word in words:
+                word_width = len(word) * char_width
+                if current and current + char_width + word_width <= available:
+                    current += char_width + word_width
+                else:
+                    if current:
+                        wrapped += 1
+                    current = word_width
+        needed = wrapped * 16.0 * scale
+        if needed > vertex.box.height:
+            findings.append((
+                "D4-L058", "warning",
+                f"{vertex.id}: label wraps taller than its box "
+                f"({wrapped} lines ≈ {needed:.0f} px vs "
+                f"{int(vertex.box.height)} px box)",
             ))
 
     label_boxes: List[Tuple[str, Box]] = []

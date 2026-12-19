@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5fa14a37ef6396657a92b8c221f19c0df33bf0aa9dda74af88da93c1abb9e234 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=markdown generator=d4-compiler/2.9.1 -->
+<!-- d4-generated: model-sha256=5fa14a37ef6396657a92b8c221f19c0df33bf0aa9dda74af88da93c1abb9e234 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=markdown generator=d4-compiler/2.10.0 -->
 # Payment Gateway API — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-PAY.CNT-API` · **Traceability:** `SYS-PAY.CNT-API`
@@ -66,6 +66,7 @@ Dashed connectors are asynchronous (open arrowhead).
 
 ## Nodes
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
     <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Status</th><th>Standards</th></tr>
@@ -145,6 +146,7 @@ Dashed connectors are asynchronous (open arrowhead).
     </tr>
   </tbody>
 </table>
+</div>
 
 ### Node notes
 
@@ -155,9 +157,10 @@ Dashed connectors are asynchronous (open arrowhead).
 
 ## Relationships
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
-    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>
+    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th><th>Sync</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -167,7 +170,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Review payment exceptions</td>
       <td>HTTPS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-CACHE-01]</code></td>
@@ -176,7 +178,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Read idempotency key</td>
       <td>Redis / TLS</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-STRIPE-01]</code></td>
@@ -185,7 +186,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Execute charge</td>
       <td>HTTPS / JSON</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-EVENTS-01]</code></td>
@@ -194,7 +194,6 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Publish payment authorized</td>
       <td>Kafka</td>
       <td>async</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-LEDGER-01]</code></td>
@@ -203,10 +202,10 @@ Dashed connectors are asynchronous (open arrowhead).
       <td>Record pending authorization</td>
       <td>SQL / TLS 1.3</td>
       <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>
+</div>
 
 ## Boundary crossings
 

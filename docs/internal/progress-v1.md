@@ -6,6 +6,41 @@
 
 ---
 
+## 2026-12-19 — v2.10 reader-profile consistency and published bounds (agent)
+
+**Status after session:** v2.10.0 released
+
+### Completed
+
+- [x] Processed pilot verification 055: 9 follow-ups across layout,
+      placement, D4-L058, canvas bounds and page template.
+- [x] Height-aware outer width cap: columns added back before breaching the
+      scaled hard-viewport height.
+- [x] Placement ladder retuned: offsets in label heights with fine
+      granularity (standard ±2h / wide ±4h / escape ±8/16/24h), labels
+      largest-first, each rung prefers slots inside the content bounds.
+- [x] D4-L058 vertical-fit warning; `canvas_size` min..max extents.
+- [x] Page template: empty-column rule for every column; per-relationship
+      label/protocol/sync/status; constant Sync/Status dropped;
+      `div.d4-table-wrap` scroll wrappers; `.d4-muted code` nowrap; CSS
+      recipe retuned.
+- [x] Pilot snapshot re-verified: 0 geometry and 0 density errors in
+      current, reader-340, reader-240 and shipped-reader variants.
+- [x] DEC-D4-089; PLAN-D4-017 plan/tasks; contract §7.1/§7.3/§10, linter,
+      theming, publishing docs; full gate.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `447 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Next Session
+
+1. Commit, tag `v2.10.0`, verify CI, publish the release; comms 046 with the
+   055 follow-up table and re-verification request.
+
+---
+
 ## 2026-12-19 — v2.9.1 endpoint text-band rule (agent)
 
 **Status after session:** v2.9.1 released

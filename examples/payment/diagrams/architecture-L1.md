@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=df3c8661ef34f7dd117dc3a214294b39e9bae72aed074be5184a3a5422d4a177 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=markdown generator=d4-compiler/2.9.1 -->
+<!-- d4-generated: model-sha256=df3c8661ef34f7dd117dc3a214294b39e9bae72aed074be5184a3a5422d4a177 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=markdown generator=d4-compiler/2.10.0 -->
 # Payment Processing Platform — L1 System Context
 
 **View:** L1 System Context · **Traceability:** `SYS-PAY`
@@ -47,41 +47,41 @@ flowchart TD
 
 ## Nodes
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
-    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Technology</th><th>Standards</th></tr>
+    <tr><th>ID</th><th>Name</th><th>Kind</th><th>Standards</th></tr>
   </thead>
   <tbody>
     <tr>
       <td class="d4-id"><code>[EXT-STRIPE]</code></td>
       <td>Stripe Payment Gateway</td>
       <td>External · External SaaS</td>
-      <td></td>
       <td class="d4-std">PCI-DSS Level 1</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[PER-OPERATOR]</code></td>
       <td>Merchant Operations Staff</td>
       <td>Person · external</td>
-      <td></td>
       <td class="d4-std"></td>
     </tr>
     <tr>
       <td class="d4-id"><code>[SYS-PAY]</code></td>
       <td>Payment Processing Platform</td>
       <td>System</td>
-      <td></td>
       <td class="d4-std"></td>
     </tr>
   </tbody>
 </table>
+</div>
 
 
 ## Relationships
 
+<div class="d4-table-wrap">
 <table class="d4-table">
   <thead>
-    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th><th>Sync</th><th>Status</th></tr>
+    <tr><th>Relationship</th><th>From</th><th>To</th><th>Action</th><th>Protocol</th></tr>
   </thead>
   <tbody>
     <tr>
@@ -90,8 +90,6 @@ flowchart TD
       <td>Payment Processing Platform<br><span class="d4-muted"><code>[SYS-PAY]</code></span></td>
       <td>Review payment exceptions</td>
       <td>HTTPS</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
     <tr>
       <td class="d4-id"><code>[REL-API-STRIPE-01]</code></td>
@@ -99,11 +97,10 @@ flowchart TD
       <td>Stripe Payment Gateway<br><span class="d4-muted"><code>[EXT-STRIPE]</code></span></td>
       <td>Execute charge</td>
       <td>HTTPS / JSON</td>
-      <td>sync</td>
-      <td class="d4-status">active</td>
     </tr>
   </tbody>
 </table>
+</div>
 
 ## Boundary crossings
 

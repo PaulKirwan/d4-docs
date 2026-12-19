@@ -105,3 +105,66 @@ def test_named_view_name_lands_in_the_title(tmp_path: Path) -> None:
         out_path=str(tmp_path / "x.md"), view_name="data plane")
     assert "# Viewed System — L2 Container View — data plane" in text
     assert "**Named view:** data plane" in text
+
+
+def test_technology_column_only_when_present(tmp_path: Path) -> None:
+    """v2.10 (review 055 item 7): empty-column rule applies to every column."""
+    l1 = compile_markdown(tmp_path, 1)
+    nodes = l1.split("## Nodes", 1)[1].split("<tbody>", 1)[0]
+    assert "<th>Technology</th>" not in nodes  # L1 externals/persons have none
+    l2 = compile_markdown(tmp_path, 2)
+    nodes2 = l2.split("## Nodes", 1)[1].split("<tbody>", 1)[0]
+    assert "<th>Technology</th>" in nodes2  # containers carry tech_stack
+
+
+def test_relationships_use_own_label_protocol_and_drop_constants() -> None:
+    """v2.10 (055 item 8): one row per relationship with its own action and
+    protocol; Sync/Status columns dropped when constant in the view."""
+    from d4_compile import render_markdown
+    from d4_model import apply_defaults, render_view
+    import re
+
+    model = {
+        "schema_version": "1.0",
+        "system": {
+            "id": "SYS-T", "name": "T",
+            "containers": [
+                {"id": "SYS-T.CNT-A", "name": "A", "type": "service",
+                 "status": "active"},
+                {"id": "SYS-T.CNT-B", "name": "B", "type": "service",
+                 "status": "active"},
+            ],
+            "relationships": [
+                {"id": "REL-A-B-01", "source": "SYS-T.CNT-A",
+                 "target": "SYS-T.CNT-B", "label": "First action",
+                 "protocol": "HTTPS", "sync": True, "status": "active"},
+                {"id": "REL-A-B-02", "source": "SYS-T.CNT-A",
+                 "target": "SYS-T.CNT-B", "label": "Second action",
+                 "protocol": "gRPC", "sync": True, "status": "active"},
+            ],
+        },
+    }
+    apply_defaults(model)
+    nodes, edges = render_view(model, 2, None)
+    text = render_markdown(
+        nodes, edges, model, 2, None, arch_path="/tmp/x.arch.yaml",
+        out_path="/tmp/x.md")
+    rel = text.split("## Relationships", 1)[1]
+    headers = re.findall(r"<th>([^<]*)</th>", rel)
+    assert headers == ["Relationship", "From", "To", "Action", "Protocol"], \
+        headers
+    assert ">First action<" in rel and ">HTTPS<" in rel
+    assert ">Second action<" in rel and ">gRPC<" in rel
+    assert "First action; Second action" not in rel  # no aggregated action
+
+
+def test_tables_are_wrapped_and_css_keeps_ids_unbroken(tmp_path: Path) -> None:
+    """v2.10: tables scroll inside the content column; endpoint IDs stay on
+    one line (review 055 item 9)."""
+    root = Path(__file__).resolve().parent.parent
+    css = (root / "templates" / "publishing" / "d4-docs.css").read_text(
+        encoding="utf-8")
+    assert ".d4-table-wrap" in css and "overflow-x: auto" in css
+    assert ".d4-muted code" in css and "white-space: nowrap" in css
+    text = compile_markdown(tmp_path)
+    assert '<div class="d4-table-wrap">' in text

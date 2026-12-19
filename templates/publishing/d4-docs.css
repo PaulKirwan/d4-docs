@@ -8,15 +8,22 @@
  * See docs/publishing.md and docs/compiler.md §10.
  */
 
+/* Tables scroll inside the content column when their content cannot wrap
+ * (long traceability IDs stay unbroken, v2.10). */
+.d4-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 table.d4-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85em;
+  font-size: 0.78em;
 }
 
 table.d4-table th,
 table.d4-table td {
-  padding: 4px 8px;
+  padding: 3px 6px;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid rgba(128, 128, 128, 0.25);
@@ -25,8 +32,11 @@ table.d4-table td {
 /* Traceability IDs never break mid-token and stay compact. */
 table.d4-table td.d4-id,
 table.d4-table th {
-  white-space: nowrap;
   font-family: var(--md-code-font, ui-monospace, SFMono-Regular, monospace);
+}
+
+table.d4-table td.d4-id {
+  white-space: nowrap;
 }
 
 table.d4-table td.d4-id code {
@@ -37,6 +47,11 @@ table.d4-table td.d4-id code {
 .d4-muted {
   opacity: 0.65;
   font-size: 0.85em;
+}
+
+/* Endpoint IDs never break mid-token (review 055). */
+.d4-muted code {
+  white-space: nowrap;
 }
 
 /* Class legend chips under the diagram. */
