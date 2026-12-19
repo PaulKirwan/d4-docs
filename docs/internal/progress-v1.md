@@ -34,10 +34,15 @@
 - `python3 -m pytest tests/ -q` → `447 passed`.
 - `./scripts/check.sh` → `All D4 checks passed.`
 
+### Release
+
+- Tag `v2.10.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.10.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50514065443> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50514306544> (green)
+
 ### Next Session
 
-1. Commit, tag `v2.10.0`, verify CI, publish the release; comms 046 with the
-   055 follow-up table and re-verification request.
+1. Comms 046 with the 055 follow-up table and re-verification request.
 
 ---
 
