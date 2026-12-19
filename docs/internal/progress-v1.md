@@ -6,6 +6,42 @@
 
 ---
 
+## 2026-12-19 — v2.11 anatomy candidate tokens and theme (agent)
+
+**Status after session:** v2.11.0 released; contact-sheet review requested
+
+### Completed
+
+- [x] Added optional anatomy tokens (DEC-D4-090): typography.id_size,
+      palette.id_text (contrast validated), layout.label_align/node_padding,
+      edges.stroke/width/label_background/label_border.
+- [x] Draw.io styled anatomy spans, left alignment + padding, connector
+      stroke/width, edge-label background/border when anatomy tokens set;
+      themes without them unchanged.
+- [x] Shipped themes/anatomy-candidate.yaml (white cards on #F1F5F9, accent
+      hue per class, muted ID/title anatomy, chip labels, slate connectors)
+      as opt-in candidate for the P2 review.
+- [x] Schema, theming/contract docs, DEC-D4-090, PLAN-D4-018 plan/tasks,
+      5 tests, goldens regenerated at 2.11.0.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `452 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Release
+
+- Tag `v2.11.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.11.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50516201590> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50516429319> (green)
+
+### Next Session
+
+1. Comms 047 with the anatomy-candidate contact-sheet review request and
+   the 055/v2.10 re-verification reminder.
+
+---
+
 ## 2026-12-19 — v2.10 reader-profile consistency and published bounds (agent)
 
 **Status after session:** v2.10.0 released
