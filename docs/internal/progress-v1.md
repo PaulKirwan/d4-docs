@@ -6,6 +6,40 @@
 
 ---
 
+## 2026-12-19 — v2.7 budget-aware sizing (agent)
+
+**Status after session:** v2.7.0 released (PLAN-D4-016 Phase 1); Phase 2 (page template) next
+
+### Completed
+
+- [x] 052 items 1–5: placement label metrics scale with the theme body
+      size; `layout.outer_max_width` wraps outer columns by width (reader
+      ships 800 + node_width 280); D4-L057 hard viewport scales with the
+      type scale; `canvas_size` includes edge-label boxes and D4-L062
+      states it is a geometry-based estimate.
+- [x] DEC-D4-085; contract §7.1/theming/linter updates; PLAN-D4-016 Phase 1
+      marked; tests for the width cap, viewport scaling, and label-box
+      bounds; artifacts regenerated at 2.7.0.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `427 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Release
+
+- Tag `v2.7.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.7.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50499939283> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50500137348> (green)
+
+### Next Session
+
+1. Comms 042 responding to 052 with the shipped fixes and the pilot
+   re-verification request (three-theme, 106-target lint).
+2. PLAN-D4-016 Phase 2: the generated page template (050 items 1–7).
+
+---
+
 ## 2026-12-19 — v2.6.1 placement safeguards (agent)
 
 **Status after session:** v2.6.1 released; pilot adoption of v2.6.1+ requested
