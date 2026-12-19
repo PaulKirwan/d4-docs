@@ -8,7 +8,7 @@
 
 ## 2026-12-19 — v2.6 reader-first sizing (agent)
 
-**Status after session:** v2.6.0 implementation complete; release pending
+**Status after session:** v2.6.0 released
 
 ### Completed
 
@@ -33,10 +33,15 @@
 - Spike: payment L2 under the reader theme → `display-width=688` in the
   header; effective 7.9 px → D4-L062 fires with the hint to split or wrap.
 
+### Release
+
+- Tag `v2.6.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.6.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50484383512> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50484599190> (green)
+
 ### Next Session
 
-1. Commit, tag `v2.6.0`, verify CI, publish the release.
-2. Comms 040 (049 P1 shipped; v2.7 = 050 page template + P2 candidates);
+1. Comms 040 (049 P1 shipped; v2.7 = 050 page template + P2 candidates);
    pilot adoption + re-measurement with their capture scripts.
 
 ---

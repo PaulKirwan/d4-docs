@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-015 (v2.6)
 
-**Status:** released
+**Status:** v2.6.0 released; pilot adoption requested
 **Last updated:** 2026-12-19
 **Plan:** [`plan-v2.6.md`](plan-v2.6.md)
 **Decisions:** DEC-D4-084
@@ -41,13 +41,13 @@ shipped `themes/reader.yaml` profile.
 
 ### T-4 — Docs, tests, artifacts, release
 
-- **Status:** in progress
+- **Status:** done
 - **Acceptance:**
   - [x] `tests/test_reader_profile.py` (5 tests): header field on/off,
         budget warning and pass cases, header drift; full gate passes.
   - [x] Contract/decision/changelog/spec rows updated; PLAN-D4-015 indexed.
   - [x] Reference artifacts and goldens regenerated at `2.6.0`.
-  - [ ] Full gate and tag CI pass; `v2.6.0` tagged and released.
+  - [x] Full gate and tag CI pass; `v2.6.0` tagged and released.
   - [ ] Comms 040 with adoption request; pilot evidence updated.
 
 ---
@@ -57,4 +57,4 @@ shipped `themes/reader.yaml` profile.
 - [x] Reader-first sizing is measurable and enforceable at the standard level.
 - [x] Spec/docs/artifacts/goldens/tests are updated.
 - [x] `./scripts/check.sh` passes.
-- [ ] `v2.6.0` tagged and released.
+- [x] `v2.6.0` tagged and released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.6.0>
