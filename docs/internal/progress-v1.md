@@ -26,10 +26,19 @@
 - `python3 -m pytest tests/ -q` → `434 passed`.
 - `./scripts/check.sh` → `All D4 checks passed.`
 
+### Release
+
+- Tag `v2.8.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.8.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50501490137> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50501740026> (green)
+
 ### Next Session
 
-1. Commit, tag `v2.8.0`, verify CI, publish the release; comms 043.
-2. Pilot adoption of v2.7.0+v2.8.0 and contact-sheet re-review.
+1. Comms 043 responding to 052 (Phase 1 shipped) and 050 (page template
+   shipped); pilot adoption of v2.7.0+v2.8.0 with their three-theme
+   verification and the tabbed-pages re-run.
+2. Remaining staged work: full label-aware placement (Phase 2 open item),
+   P2 anatomy candidates for contact-sheet re-review, P4 font decision.
 
 ---
 
