@@ -86,13 +86,42 @@ def test_actor_glyph_and_label_cells(tmp_path: Path) -> None:
 def test_actor_bottom_port_resolves_to_layout_box(tmp_path: Path) -> None:
     _, artifact = compile_fixture(tmp_path, 1)
     text = artifact.read_text(encoding="utf-8")
-    # Bottom port of a 100-high layout box against an 80-high glyph: exitY is
-    # 100/80 = 1.25, not clamped, so draw.io attaches at the box bottom.
-    assert "exitY=1.250000" in text
+    # The actor slot is 80 (glyph) + 48 (three label lines) = 128 high; the
+    # bottom port of that slot against an 80-high glyph: exitY is 128/80 =
+    # 1.6, not clamped, so draw.io attaches at the slot bottom — below the
+    # label text.
+    assert "exitY=1.600000" in text
     vertices, edges = parse_drawio(artifact)
     edge = next(e for e in edges if e.id == "e-rel-op-api-01")
     glyph = vertices["n-PER_OP"]
-    assert edge.points[0] == (glyph.box.cx, glyph.box.y + 100)
+    label = vertices["l-PER_OP"]
+    assert edge.points[0] == (glyph.box.cx, glyph.box.y + 128)
+    # The port sits below the label text, never inside it.
+    assert label.box.bottom <= edge.points[0][1]
+
+
+def test_actor_slot_expands_for_small_layout_boxes(tmp_path: Path) -> None:
+    theme = tmp_path / "small.theme.yaml"
+    theme.write_text(
+        "theme_version: \"1.0\"\nname: small\nlayout:\n  node_height: 60\n",
+        encoding="utf-8")
+    arch = tmp_path / "system.arch.yaml"
+    arch.write_text(SIDECAR, encoding="utf-8")
+    artifact = tmp_path / "small.drawio"
+    result = run_compile(
+        "render", "--arch", str(arch), "--target", "drawio",
+        "--level", "2", "--out", str(artifact), "--theme", str(theme),
+    )
+    assert result.returncode == 0, result.stderr
+    vertices, _ = parse_drawio(artifact)
+    glyph = vertices["n-PER_OP"]
+    label = vertices["l-PER_OP"]
+    # The slot grows to hold glyph + label even when node_height is small.
+    assert glyph.box.height == 80
+    assert glyph.box.width == 40
+    assert label.box.height >= 3 * 16
+    assert label.box.y == glyph.box.bottom
+    assert label.box.bottom == label.box.y + label.box.height
 
 
 def test_actor_lint_clean(tmp_path: Path) -> None:
@@ -120,22 +149,3 @@ def test_non_actor_person_stays_single_cell(tmp_path: Path) -> None:
     assert 'id="l-PER_OP"' not in text
     node = next(line for line in text.splitlines() if 'id="n-PER_OP"' in line)
     assert "[PER-OP]" in node
-
-
-def test_actor_glyph_clamps_to_small_layout_box(tmp_path: Path) -> None:
-    theme = tmp_path / "small.theme.yaml"
-    theme.write_text(
-        "theme_version: \"1.0\"\nname: small\nlayout:\n  node_height: 60\n",
-        encoding="utf-8")
-    arch = tmp_path / "system.arch.yaml"
-    arch.write_text(SIDECAR, encoding="utf-8")
-    artifact = tmp_path / "small.drawio"
-    result = run_compile(
-        "render", "--arch", str(arch), "--target", "drawio",
-        "--level", "2", "--out", str(artifact), "--theme", str(theme),
-    )
-    assert result.returncode == 0, result.stderr
-    vertices, _ = parse_drawio(artifact)
-    glyph = vertices["n-PER_OP"]
-    assert glyph.box.height == 60
-    assert glyph.box.width == 40

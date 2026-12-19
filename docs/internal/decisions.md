@@ -3104,3 +3104,47 @@ request offered a named `classic.yaml` theme on request.
   Mermaid/PlantUML emit expected token warnings for shapes/border widths.
 - Follow-ups: `docs/theming.md` classic-theme and print sections;
   `tests/test_classic_theme.py`.
+
+---
+
+## DEC-D4-081 — Actor slots reserve label height; row/channel math is height-aware
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-013; data-platform v2.1.1 adoption feedback (047)
+
+### Context
+
+The v2.1.1 two-cell actor design left only `node_height − 80` (20 px at the
+default) for the label cell, while three 12 px label lines need ≈ 43 px. The
+text overflowed ≈ 23 px below the slot, and bottom edge ports — which resolve
+to the original layout-box bottom — started inside the actor's label text in
+9 of 12 actor-bearing views; edge labels also overlaid actor labels because
+the modeled label box did not contain the overflowed text.
+
+### Decision
+
+- Person nodes rendered with the `actor` shape get slot height
+  `max(node_height, ACTOR_GLYPH_HEIGHT + lines × 16)` (one 16 px line per
+  label part; 128 at the default `node_height: 100`).
+- The label cell fills the slot below the glyph (top-aligned), so the label
+  never overflows and bottom ports at the slot bottom sit below the text;
+  edge-label obstacle placement now models the real text area.
+- `_place_layers` sizes layers by the tallest node and keeps per-node box
+  heights; outer columns use a per-side pitch and a side-wide row grid
+  (cumulative row tops aligned across columns); `_row_gap` reads the row's
+  actual top/height and returns identical channels when all heights are
+  uniform — views without actors keep byte-identical geometry.
+- Port sides/waypoint topology are unchanged; ports stay on the slot
+  perimeter with compensating glyph fractions.
+
+### Consequences
+
+- Positive: labels, ports, and edge labels no longer collide; the glyph keeps
+  its 40×80 draw.io-native proportions.
+- Negative: actor-bearing views grow one 28 px band per actor slot; layout
+  internals (row grid, row gap) are height-aware — geometry goldens for
+  actor views change and must be regenerated.
+- Follow-ups: compiler contract §7.1; `tests/test_drawio_actors.py`;
+  `tests/test_layout.py`; data-platform adoption (comms 037).

@@ -154,3 +154,50 @@ def test_compiled_views_have_no_geometry_errors(tmp_path: Path) -> None:
         errors = [finding for finding in geometry_findings(out)
                   if finding[1] == "error"]
         assert errors == []
+
+
+def test_actor_slots_reserve_label_height_and_others_do_not() -> None:
+    from d4_layout import node_heights
+
+    theme = default_theme()
+    plain = [
+        {"id": "SYS-X", "kind": "SYS"},
+        {"id": "EXT-A", "kind": "EXT", "type": "external_system"},
+    ]
+    heights = node_heights(plain, theme, 100)
+    assert heights == {"SYS-X": 100, "EXT-A": 100}
+
+    actor = plain + [{"id": "PER-B", "kind": "PER",
+                      "type": "internal_person"}]
+    heights = node_heights(actor, theme, 100)
+    # id + title + stereotype = 3 label lines: 80 + 3*16 = 128.
+    assert heights["PER-B"] == 128
+    assert heights["EXT-A"] == 100
+
+    with_standards = actor + [
+        {"id": "PER-C", "kind": "PER", "type": "internal_person",
+         "standards": ["ISO-27001"]},
+    ]
+    heights = node_heights(with_standards, theme, 100)
+    assert heights["PER-C"] == 144
+
+
+def test_actor_slots_do_not_apply_to_non_actor_person_themes() -> None:
+    from d4_layout import node_heights
+
+    theme = default_theme()
+    theme["shapes"]["person"] = "rectangle"
+    nodes = [{"id": "PER-B", "kind": "PER", "type": "internal_person"}]
+    assert node_heights(nodes, theme, 100) == {"PER-B": 100}
+
+
+def test_row_gap_reads_actual_row_geometry() -> None:
+    from d4_layout import _row_gap
+
+    # Row 0 (top 40, height 128): channel 40 + 128 + gap/2 below the row.
+    assert _row_gap(("left", 0, 0, 40, 128), 60) == 198
+    # Row 1 (top 228): channel halfway into the gap above the row.
+    assert _row_gap(("left", 0, 1, 228, 100), 60) == 198
+    # Uniform heights reproduce the pre-v2.4 channels exactly.
+    assert _row_gap(("left", 0, 0, 0, 100), 60) == 130
+    assert _row_gap(("left", 0, 2, 320, 100), 60) == 290

@@ -6,6 +6,40 @@
 
 ---
 
+## 2026-12-19 — v2.4 actor slot labels (agent)
+
+**Status after session:** v2.4.0 implementation complete; release pending
+
+### Completed
+
+- [x] Height-aware layout: actor slots reserve label height
+      (`max(node_height, 80 + lines × 16)` = 128 at defaults); layers size to
+      the tallest node; outer columns use a per-side pitch and side-wide row
+      grid; `_row_gap` reads actual row geometry (identical channels for
+      uniform heights — views without actors unchanged).
+- [x] Draw.io actor label cell fills the slot below the glyph (48 px for
+      three lines, no overflow); ports resolve below the text; constants
+      shared between `d4_layout` and `d4_compile`.
+- [x] Contract §7.1 updated; DEC-D4-081 recorded; plan/tasks
+      (PLAN-D4-013) added and indexed.
+- [x] Tests: `test_drawio_actors.py` updated (label height, port below
+      text, slot expansion for small `node_height`); `test_layout.py` gained
+      slot-rule, non-actor-theme, and row-gap regression tests.
+- [x] Artifacts/goldens regenerated; verified on payment L1/L2/L3: label
+      cells 48 px, bottom ports below text, 0 geometry findings.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `415 passed`.
+
+### Next Session
+
+1. Full gate; commit, tag `v2.4.0`, verify CI, publish the release.
+2. Comms 037 acknowledging 047 (adoption + collision fix) and 048 (tabbed
+   formats implemented); pilot evidence for the tabbed formats and this fix.
+
+---
+
 ## 2026-12-18 — v2.3.1 PlantUML @enduml patch (agent)
 
 **Status after session:** v2.3.1 released

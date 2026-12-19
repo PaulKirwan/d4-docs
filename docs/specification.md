@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v2.3.1
+**Status:** Definitive — v2.4.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -942,7 +942,7 @@ Adapter contract:
 | Target | Required behavior |
 | :--- | :--- |
 | Mermaid | `flowchart TD`; fixed `classDef` order; HTML labels; sanitized stable aliases; `-->` sync, `-.->` async; computed `linkStyle` indices for red cross-boundary edges; Mermaid 10.9+ |
-| Draw.io | Uncompressed `<mxfile>` XML; no timestamp; stable cell IDs; parent/child boundaries; deterministic grid; exact palette/component/actor/queue/cache styles; `umlActor` glyphs render at a fixed draw.io-native size with the label in a companion `l-<id>` text cell (never stretched to node bounds); `endArrow=block` sync, `dashed=1;endArrow=open;endFill=0` async; red cross-boundary; Draw.io 24.0+ |
+| Draw.io | Uncompressed `<mxfile>` XML; no timestamp; stable cell IDs; parent/child boundaries; deterministic grid; exact palette/component/actor/queue/cache styles; `umlActor` glyphs render at a fixed draw.io-native size with the label in a companion `l-<id>` text cell sized to the label band (never stretched, never overflowing the slot); `endArrow=block` sync, `dashed=1;endArrow=open;endFill=0` async; red cross-boundary; Draw.io 24.0+ |
 | PlantUML | C4 includes; `AddElementTag`/`AddRelTag` palette with cross-boundary `$lineThickness` from the theme; `System_Boundary`, `Container_Boundary`, `Component`, `Container`, `System_Ext`, `Person`/`Person_Ext`; async/cross-boundary/deprecated tags; C4-PlantUML 2.10+ |
 | Structurizr | DSL workspace with `model`/`views`; C4 `softwareSystem`/`container`/`component`/`person`; L1 `systemContext`, L2 `container`, L3 `component`; D4 tags and styles; `//` provenance header; Structurizr CLI v2026.09.19+ |
 | Markdown | Human-readable page with overview counts, fenced Mermaid view, node/relationship tables, boundary crossings, provenance header, and sidecar/raw links |
@@ -1309,6 +1309,7 @@ automatic exception approval.
 | :--- | :--- | :--- |
 | 2026-12-18 | 2.1.0 | Modern default visual style: softer palette, sans-serif typography stack, rounded component/external shapes, light canvas, and consistent typography/canvas application across adapters. No sidecar schema or semantic change. |
 | 2026-12-18 | 2.1.1 | Draw.io `umlActor` glyphs render at a fixed draw.io-native size with the node label in a companion `l-<id>` text cell; actor edge ports use compensating glyph-relative fractions. No sidecar schema or semantic change. |
+| 2026-12-19 | 2.4.0 | Actor slot labels: person slots rendered with the `actor` shape reserve label height (`max(node_height, 80 + lines × 16)`), the Draw.io label cell fills the slot, and rows/channels become height-aware — ports and edge labels clear actor label text. No sidecar schema change. |
 | 2026-12-18 | 2.2.0 | Scoped warning budgets: optional `max_warnings_by_code` and `max_section_warnings` tier fields in `d4.policy.yaml`, enforced by `d4 conformance` with `D4-G126`/`D4-G127` and surfaced through `d4 portfolio --policy`. `policy_version` stays `1.0`; no sidecar schema change. |
 | 2026-12-18 | 2.3.0 | Visual/print polish: default external fill strengthened to `#E2E8F0`, cross-boundary width applied by every adapter (PlantUML gains `AddRelTag $lineThickness`), and the pre-v2.1 look ships as vendored `themes/classic.yaml`. No sidecar schema change. |
 | 2026-12-18 | 2.0.0 | Operational Conformance and Risk-Based Governance: versioned `d4.policy.yaml` risk tiers and system assignments, deterministic `d4 conformance` evaluation of assurance reports, additive `d4 portfolio --policy` risk/conformance attention, and consolidated governance overview. No sidecar schema change. |

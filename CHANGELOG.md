@@ -4,6 +4,27 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] — 2026-12-19
+
+**Status:** released. Tag `v2.4.0`.
+
+The v2.4 release fixes the actor label/port collision reported in
+data-platform v2.1.1 adoption feedback: actor slots now reserve label height
+so the label never overflows the slot and edge ports/labels clear the text.
+The sidecar schema remains `1.0`.
+
+### Changed
+
+- Layout is height-aware (DEC-D4-081): person nodes rendered with the
+  `actor` shape get slot height `max(node_height, 80 + lines × 16)` (128 at
+  the default `node_height: 100` for the usual three label lines); rows and
+  columns size to the tallest node; outer row channels use actual row
+  geometry (byte-identical for views without actors).
+- Draw.io actor glyph/label geometry derives from the slot: glyph 40×80
+  top-aligned, label cell filling the rest of the slot — no overflow, ports
+  below the text.
+- Compiler contract §7.1 documents the actor slot rule and height-aware rows.
+
 ## [2.3.1] — 2026-12-18
 
 **Status:** released. Tag `v2.3.1`.

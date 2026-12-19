@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.3.1.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.4.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -39,7 +39,13 @@ from d4_views import (  # noqa: E402
     filter_model,
     load_views,
 )
-from d4_layout import Box, layout_diagram  # noqa: E402
+from d4_layout import (  # noqa: E402
+    ACTOR_GLYPH_HEIGHT,
+    ACTOR_GLYPH_WIDTH,
+    Box,
+    actor_label_band,
+    layout_diagram,
+)
 from d4_theme import (  # noqa: E402
     DEFAULT_THEME,
     ThemeError,
@@ -292,10 +298,9 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
 
 # Actor glyphs render at a fixed, draw.io-native size (contract §7.1);
-# the full four-part label moves to a companion text cell that keeps the
-# layout box width, so the stick figure is never stretched to node bounds.
-ACTOR_GLYPH_WIDTH = 40
-ACTOR_GLYPH_HEIGHT = 80
+# the full four-part label moves to a companion text cell that fills the
+# rest of the actor slot (the layout reserves the label band), so the stick
+# figure is never stretched and label text never overflows the slot.
 
 
 def _drawio_shape_prefix(shape: str) -> str:
@@ -680,9 +685,12 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         if (cls in ("personInternal", "personExternal")
                 and theme["shapes"].get("person") == "actor"):
             # Fixed-size glyph (contract §7.1): horizontally centered,
-            # top-aligned, never stretched to the layout box.
+            # top-aligned, never stretched to the layout box; the label cell
+            # fills the rest of the slot, which the layout sized to hold the
+            # full label without overflow.
             width = min(ACTOR_GLYPH_WIDTH, box.width)
-            height = min(ACTOR_GLYPH_HEIGHT, box.height)
+            band = actor_label_band(entity)
+            height = max(24, min(ACTOR_GLYPH_HEIGHT, box.height - band))
             glyph_x = x + (box.width - width) / 2
             if glyph_x == int(glyph_x):
                 glyph_x = int(glyph_x)
