@@ -77,7 +77,7 @@ template are deferred to the next round with the pilot's re-review loop.
         agree on `2.5.0`.
   - [x] Full gate and tag CI pass.
   - [x] Tag and GitHub Release published.
-  - [ ] Comms 039 acknowledges 049/050 with the triage and staged plan;
+  - [x] Comms 039 acknowledges 049/050 with the triage and staged plan;
         pilot evidence updated.
 
 ---

@@ -78,7 +78,7 @@ pre-v2.1 look.
   - [x] Full gate and tag CI pass.
   - [x] Tag and GitHub Release published.
   - [x] Release notes state added, changed, and deferred items.
-  - [ ] Data-platform adoption note passed in the comms channel.
+  - [x] Data-platform adoption note passed in the comms channel (035).
 
 ---
 

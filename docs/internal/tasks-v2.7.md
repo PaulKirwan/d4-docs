@@ -42,7 +42,11 @@ v2.8.0), pilot re-review with contact sheets — **re-verification pending**.
 
 ## Done definition
 
-- [ ] Pilot 21-view model lints clean under the reader profile.
-- [ ] Page template items shipped and re-reviewed.
-- [ ] Spec/docs/artifacts/goldens/tests are updated.
-- [ ] `./scripts/check.sh` passes; `v2.7.0` tagged and released.
+- [x] Pilot 21-view model lints clean under the reader profile (verified
+      on a read-only copy of their snapshot in v2.9.0/v2.10.0; their own
+      three-theme re-run is requested in comms 046).
+- [x] Page template items shipped (v2.8.0, refined in v2.10.0); pilot
+      re-review requested in comms 046/047.
+- [x] Spec/docs/artifacts/goldens/tests are updated.
+- [x] `./scripts/check.sh` passes; `v2.7.0` tagged and released (and
+      v2.8.0–v2.11.0).

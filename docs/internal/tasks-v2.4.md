@@ -72,7 +72,7 @@ becomes height-aware; views without actors keep identical geometry.
         agree on `2.4.0`.
   - [x] Full gate and tag CI pass.
   - [x] Tag and GitHub Release published.
-  - [ ] Comms 037 acknowledges 047/048 and requests adoption; pilot evidence
+  - [x] Comms 037 acknowledges 047/048 and requests adoption; pilot evidence
         updated.
 
 ---

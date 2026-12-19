@@ -48,7 +48,7 @@ shipped `themes/reader.yaml` profile.
   - [x] Contract/decision/changelog/spec rows updated; PLAN-D4-015 indexed.
   - [x] Reference artifacts and goldens regenerated at `2.6.0`.
   - [x] Full gate and tag CI pass; `v2.6.0` tagged and released.
-  - [ ] Comms 040 with adoption request; pilot evidence updated.
+  - [x] Comms 040 with adoption request; pilot evidence updated.
 
 ---
 
