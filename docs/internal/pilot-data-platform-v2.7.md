@@ -118,6 +118,23 @@ untouched): all 21 views lint clean under reader tokens at both
   v2.10.0 release; tests `test_layout.py` (cap budget), `test_labels.py`
   (D4-L058 vertical, negative canvas), `test_page_template.py`.
 
+### EVD-08 — v2.10.0 re-verification and v2.11.0 anatomy review (056)
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** DEC-D4-090/091; v2.12.0; PLAN-D4-019
+- **Type:** feedback / adoption
+- **Observed Result:** v2.10 fixes hold across five variants (0 D4-L061,
+  L3-telemetry 1296 px, D4-L058 vertical catches Supabase, canvas residual
+  −4.6 %); anatomy candidate reviewed (anatomy a clear win at 688 px, keep
+  opt-in, node_width 340 for long IDs). Pilot adopted v2.11.0 with the
+  anatomy candidate on branches in both repos. Four follow-ups (monochrome
+  tints, display_width, auto height, node_width guidance) shipped in
+  v2.12.0; re-verified: anatomy-340 0 geometry/0 density errors, 0 D4-L058,
+  max height 1516 ≤ 1600.
+- **Proof Artifact:** `agent-comms/from-data-platform/056-v2.10-v2.11-verification-and-anatomy-review.md`;
+  v2.12.0 release; tests `test_anatomy_theme.py` (8 tests), `test_layout.py`.
+
 ### EVD-06 — Layout-engine trigger answer (053)
 
 - **Date:** 2026-12-19
