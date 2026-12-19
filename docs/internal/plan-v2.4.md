@@ -1,7 +1,7 @@
 # Plan: D4 v2.4 — Actor Slot Labels
 
 **Plan ID:** PLAN-D4-013
-**Status:** in progress
+**Status:** released — v2.4.0 published
 **Author:** Architecture
 **Date:** 2026-12-19
 **Parent:** [`plan-v2.3.md`](plan-v2.3.md) · [v2.3.1 release](https://github.com/PaulKirwan/d4-docs/releases/tag/v2.3.1)

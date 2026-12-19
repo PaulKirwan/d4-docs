@@ -1,6 +1,6 @@
 # Tasks: PLAN-D4-013 (v2.4)
 
-**Status:** in progress
+**Status:** v2.4.0 released; data-platform adoption in progress
 **Last updated:** 2026-12-19
 **Plan:** [`plan-v2.4.md`](plan-v2.4.md)
 **Decisions:** DEC-D4-081
@@ -65,13 +65,13 @@ becomes height-aware; views without actors keep identical geometry.
 
 ### T-2.3 — Release `v2.4.0` and adoption
 
-- **Status:** in progress
+- **Status:** done
 - **Depends on:** T-2.2
 - **Acceptance:**
   - [x] Version strings, changelog, spec, manifest, and schema descriptions
         agree on `2.4.0`.
-  - [ ] Full gate and tag CI pass.
-  - [ ] Tag and GitHub Release published.
+  - [x] Full gate and tag CI pass.
+  - [x] Tag and GitHub Release published.
   - [ ] Comms 037 acknowledges 047/048 and requests adoption; pilot evidence
         updated.
 
@@ -79,9 +79,9 @@ becomes height-aware; views without actors keep identical geometry.
 
 ## Done definition
 
-- [ ] All tasks done or explicitly deferred.
-- [ ] Actor labels/ports/edge labels no longer collide; views without actors
+- [x] All tasks done or explicitly deferred.
+- [x] Actor labels/ports/edge labels no longer collide; views without actors
       unchanged.
-- [ ] Spec/docs/artifacts/goldens/tests are updated.
-- [ ] `./scripts/check.sh` passes.
-- [ ] `v2.4.0` tagged and released.
+- [x] Spec/docs/artifacts/goldens/tests are updated.
+- [x] `./scripts/check.sh` passes.
+- [x] `v2.4.0` tagged and released: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.4.0>

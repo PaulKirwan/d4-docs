@@ -8,7 +8,7 @@
 
 ## 2026-12-19 — v2.4 actor slot labels (agent)
 
-**Status after session:** v2.4.0 implementation complete; release pending
+**Status after session:** v2.4.0 released
 
 ### Completed
 
@@ -32,11 +32,17 @@
 
 - `python3 -m pytest tests/ -q` → `415 passed`.
 
+### Release
+
+- Tag `v2.4.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.4.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50480223497> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50480371967> (green)
+
 ### Next Session
 
-1. Full gate; commit, tag `v2.4.0`, verify CI, publish the release.
-2. Comms 037 acknowledging 047 (adoption + collision fix) and 048 (tabbed
-   formats implemented); pilot evidence for the tabbed formats and this fix.
+1. Comms 037 acknowledging 047 (adoption + collision fix shipped in v2.4.0)
+   and 048 (tabbed formats implemented); pilot evidence for the tabbed
+   formats and this fix; data-platform adoption of v2.4.0.
 
 ---
 
