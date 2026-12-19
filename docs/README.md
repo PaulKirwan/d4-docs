@@ -97,6 +97,7 @@ Implementation history is kept separately and is not required to use D4:
 - [v2.6 tasks](internal/tasks-v2.6.md)
 - [v2.7 plan](internal/plan-v2.7.md)
 - [v2.7 tasks](internal/tasks-v2.7.md)
+- [v2.7–v2.9 pilot evidence](internal/pilot-data-platform-v2.7.md)
 - [v2.8 plan/tasks: see PLAN-D4-016](internal/tasks-v2.7.md)
 - [v2.3 pilot evidence](internal/pilot-data-platform-v2.3.md)
 - [v2.0 pilot evidence](internal/pilot-data-platform-v2.0.md)

@@ -1,0 +1,115 @@
+# Data-Platform Pilot Evidence: PLAN-D4-016 (v2.7–v2.9)
+
+**Pilot:** data-platform (production architecture, 21 views, 106 render
+targets, policy gate)
+**Releases:** v2.7.0 (budget-aware sizing), v2.8.0 (page template),
+v2.9.0 (budget-aware label placement) — 2026-12-19
+**Plan:** [`plan-v2.7.md`](plan-v2.7.md) · [`tasks-v2.7.md`](tasks-v2.7.md)
+**Comms:** `agent-comms/from-data-platform/050-docs-page-style-review.md`,
+`052-v2.6-reader-profile-blockers.md`, `053-layout-engine-triggers.md`;
+`agent-comms/from-d4/042`, `043`, `044`
+
+---
+
+## Summary
+
+Reviews 050/052/053 drove PLAN-D4-016. v2.7.0 shipped the reader-profile
+sizing fixes (outer column width cap, type-scaled metrics and viewport
+budget, published-bounds estimate); v2.8.0 shipped the generated page
+template (050 items 1–7); v2.9.0 shipped the budget-aware placement ladder
+that clears the remaining 052 blocker. The v2.9.0 verification used a
+read-only copy of the pilot's model in a scratch directory (their repository
+untouched): all 21 views lint clean under reader tokens at both
+`node_width` 340 and 240.
+
+---
+
+## Evidence Records
+
+### EVD-01 — Reader-profile blockers reported (052)
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** PLAN-D4-016; DEC-D4-085
+- **Type:** feedback
+- **Observed Result:** reader tokens verified for provenance and D4-L062
+  but not adoptable: 120/111 `D4-L061` overlaps (340/240), 187 `D4-L058`
+  at 240, hard viewport breach on tall rows, outer columns unconstrained
+  (L3-spark 2393 px), D4-L062 using geometry bounds (+34 % on L1).
+- **Proof Artifact:** `agent-comms/from-data-platform/052-v2.6-reader-profile-blockers.md`.
+
+### EVD-02 — v2.7.0 sizing fixes
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** PLAN-D4-016 Phase 1; DEC-D4-085
+- **Type:** test
+- **Observed Result:** placement label metrics scale with the body size;
+  `layout.outer_max_width` caps outer columns by width (reader ships 800
+  and `node_width: 280`); the D4-L057 hard viewport scales with body/12;
+  `canvas_size` includes edge-label boxes; D4-L062 message states it is a
+  geometry-based estimate.
+- **Proof Artifact:** `tests/test_reader_profile.py` (viewport scaling,
+  label-box bounds), `tests/test_layout.py` (width cap); d4-docs release
+  <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.7.0>.
+
+### EVD-03 — v2.8.0 page template (050 items 1–7)
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** PLAN-D4-016 Phase 2; DEC-D4-086
+- **Type:** test
+- **Observed Result:** `tests/test_page_template.py` (7 tests): name-first
+  titles with view names, metadata without empty Focus, `Mermaid source`
+  label, HTML tables with `d4-*` hooks and dropped empty columns, human
+  Kind labels, flat one-row-per-relationship rows, node-note cards,
+  theme-styled legend chips; `templates/publishing/d4-docs.css` recipe.
+- **Proof Artifact:** `tests/test_page_template.py`; d4-docs release
+  <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.8.0>.
+
+### EVD-04 — v2.9.0 placement ladder verified on the pilot's model
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** PLAN-D4-016; DEC-D4-087
+- **Type:** test
+- **Command / Procedure:** read-only copy of the pilot's `system.arch.yaml`,
+  theme and `d4.views.yaml` in a scratch directory; compiled all 21 Draw.io
+  views with reader tokens (body 14) at `node_width` 340 and 240; ran
+  `geometry_findings` on every artifact.
+- **Observed Result:** node_width 340: 16 D4-L061 errors in L2-access
+  before → **0** after; node_width 240: 0 errors; 3–4 of 344 labels
+  compacted; max offset 544 px; default-theme output unchanged.
+- **Proof Artifact:** `tests/test_labels.py` ladder tests (`place_edge_label`
+  tests for wider offsets, compact, degraded); d4-docs release
+  <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.9.0>.
+
+### EVD-05 — Layout-engine trigger answer (053)
+
+- **Date:** 2026-12-19
+- **Author:** Architecture
+- **Traceability:** DEC-D4-082 amendment
+- **Type:** feedback
+- **Observed Result:** no trigger active on the pilot's side; their
+  suggested sharper trigger 2 ("label placement cannot find a clear slot at
+  the theme's declared display width") recorded in DEC-D4-082. The v2.9.0
+  ladder is the response if that count ever becomes nonzero on their
+  adopted model.
+- **Proof Artifact:** `agent-comms/from-data-platform/053-layout-engine-triggers.md`.
+
+---
+
+## Acceptance Criteria Coverage
+
+| Criterion | Evidence IDs | Covered? |
+| :--- | :--- | :--- |
+| Reader-profile sizing blockers addressed | EVD-01, EVD-02 | [x] |
+| Generated page template items 1–7 shipped | EVD-03 | [x] |
+| Label placement budget-aware; pilot 21-view gate clean | EVD-01, EVD-04 | [x] |
+| Layout-engine triggers recorded and monitored | EVD-05 | [x] |
+
+## Deferred
+
+- Pilot three-theme, 106-target re-verification and adoption (comms 042/043/044).
+- P2 anatomy candidate themes and P4 font strategy.
+- 050 items 8–11 (pilot-owned publishing recipe items).
