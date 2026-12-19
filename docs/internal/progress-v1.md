@@ -6,6 +6,44 @@
 
 ---
 
+## 2026-12-19 — v2.6.1 placement safeguards (agent)
+
+**Status after session:** v2.6.1 released; pilot adoption of v2.6.1+ requested
+
+### Completed
+
+- [x] Triage of pilot feedback 051/052/053: v2.5 parity verified by the
+      pilot on all six §C items; one v2.4 regression (two co-located edge
+      labels in L2-access) fixed; reader-profile blockers (052) staged as
+      PLAN-D4-016 (v2.7) with the pilot's lint-clean 21-view run as the
+      acceptance gate; DEC-D4-082 trigger 2 sharpened per 053 (no trigger
+      active).
+- [x] Label-placement fallback never co-locates two labels (placed-only
+      last-resort pass); shared-anchor compile warning when nothing clears.
+- [x] Reader profile documented as opt-in pending budget-aware placement.
+- [x] Regression tests: fallback ladder, shared-anchor warning, dense
+      actor-bearing L2 lint-clean (051 item 2); artifacts regenerated at
+      2.6.1.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `423 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+
+### Release
+
+- Tag `v2.6.1`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.6.1>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50487783117> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50487989415> (green)
+
+### Next Session
+
+1. Comms 041 responding to 051/052/053 with the fix, the v2.7 staging, and
+   the adoption request (vendor v2.6.1 with the current theme).
+2. Implement PLAN-D4-016 (budget-aware placement + page template).
+
+---
+
 ## 2026-12-19 — v2.6 reader-first sizing (agent)
 
 **Status after session:** v2.6.0 released
