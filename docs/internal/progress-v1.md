@@ -27,14 +27,21 @@
 
 ### Evidence
 
-- `python3 -m pytest tests/ -q` → 437 passed (run below).
-- Pilot scratch verification: `errors=0` × 2 variants.
+- `python3 -m pytest tests/ -q` → `437 passed`.
+- `./scripts/check.sh` → `All D4 checks passed.`
+- Pilot scratch verification: `errors=0` × 2 variants; compact 3-4 of 344.
+
+### Release
+
+- Tag `v2.9.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.9.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50503933352> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50504160941> (green)
 
 ### Next Session
 
-1. Commit, tag `v2.9.0`, verify CI, publish the release; comms 044 with the
-   pilot re-verification request (the reader profile should now pass their
-   21-view gate).
+1. Comms 044 with the pilot re-verification request (the reader profile
+   should now pass their 21-view gate); pilot adoption of v2.7.0–v2.9.0.
+2. Remaining staged: P2 anatomy candidate themes, P4 font decision.
 
 ---
 
