@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.10.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.11.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -672,6 +672,67 @@ def choose_label_position(route, layout, width: float, height: float,
     return 0.5, 0.0, 0.0, True
 
 
+def _anatomy_active(theme: Dict[str, Any]) -> bool:
+    """True when the theme sets the v2.11 anatomy tokens (id_size/id_text/
+    label_align left) that switch Draw.io node labels to styled spans."""
+    typo = theme.get("typography") or {}
+    palette = theme.get("palette") or {}
+    layout = theme.get("layout") or {}
+    return bool(typo.get("id_size") is not None
+                or palette.get("id_text") is not None
+                or layout.get("label_align") == "left")
+
+
+def drawio_html_label(entity: Dict[str, Any],
+                      theme: Dict[str, Any]) -> str:
+    """Draw.io node label HTML.
+
+    Without anatomy tokens this is the shared HTML label (contract §6.2).
+    With them the four parts become styled spans: a small muted monospace
+    ID, the title at ``title_size``/``title_weight``, a muted stereotype and
+    standards line — keeping the same four-part content invariant.
+    """
+    if not _anatomy_active(theme):
+        return html_label(entity, escape=False).replace("<br/>", "<br>")
+    typo = theme.get("typography") or {}
+    palette = theme.get("palette") or {}
+    cls = visual_class(entity)
+    palette_key = {
+        "sysBoundary": "system_boundary", "container": "container",
+        "datastore": "datastore", "queue": "queue", "cache": "cache",
+        "component": "component", "external": "external",
+        "personInternal": "person_internal",
+        "personExternal": "person_external", "deprecated": "deprecated",
+    }.get(cls, "component")
+    text_color = palette[palette_key]["text"]
+    id_size = typo.get("id_size") or typo.get("code_size", 11)
+    id_text = palette.get("id_text") or text_color
+    title_size = typo.get("title_size", typo.get("body_size", 12))
+    title_weight = typo.get("title_weight", 700)
+    body = typo.get("body_size", 12)
+    st_size = max(9.0, float(body) - 1)
+    lines: List[str] = []
+    for role, text in node_parts(entity):
+        if role in ("boundary", "id"):
+            lines.append(
+                f'<span style="font-family:monospace;'
+                f'font-size:{_num(id_size)}px;color:{id_text}">'
+                f"{text}</span>")
+        elif role == "title":
+            lines.append(
+                f'<span style="font-size:{_num(title_size)}px;'
+                f'font-weight:{int(title_weight)}">{text}</span>')
+        elif role == "stereotype":
+            lines.append(
+                f'<span style="font-size:{_num(st_size)}px;'
+                f'color:{id_text}">[{text}]</span>')
+        else:  # standards
+            lines.append(
+                f'<span style="font-size:{_num(id_size)}px;'
+                f'color:{id_text}">🏷️ {text}</span>')
+    return "<br>".join(lines)
+
+
 def place_edge_label(route, layout,
                      full_lines: List[str], compact_lines: List[str],
                      placed_labels: Sequence[Any],
@@ -802,7 +863,13 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         cid = f"n-{sanitize_alias(entity['id'])}"
         cls = visual_class(entity)
         style = styles[cls] + "html=1;whiteSpace=wrap;"
-        label = esc_attr(html_label(entity, escape=False).replace("<br/>", "<br>"))
+        label = esc_attr(drawio_html_label(entity, theme))
+        layout_tokens = theme.get("layout") or {}
+        if layout_tokens.get("label_align") == "left":
+            pad = layout_tokens.get("node_padding")
+            pad = 8 if pad is None else pad
+            style += (f"align=left;spacingLeft={_num(pad)};"
+                      f"spacingRight={_num(pad)};")
         if (cls in ("personInternal", "personExternal")
                 and theme["shapes"].get("person") == "actor"):
             # Fixed-size glyph (contract §7.1): horizontally centered,
@@ -823,9 +890,17 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                 f'<mxGeometry x="{glyph_x}" y="{y}" '
                 f'width="{width}" height="{height}" as="geometry"/>'
                 f"</mxCell>")
+            actor_label_style = styles[cls + "Label"]
+            if layout_tokens.get("label_align") == "left":
+                pad = layout_tokens.get("node_padding")
+                pad = 8 if pad is None else pad
+                actor_label_style = actor_label_style.replace(
+                    "align=center;",
+                    f"align=left;spacingLeft={_num(pad)};"
+                    f"spacingRight={_num(pad)};")
             cells.append(
                 f'        <mxCell id="l-{sanitize_alias(entity["id"])}" '
-                f'value="{label}" style="{styles[cls + "Label"]}" '
+                f'value="{label}" style="{actor_label_style}" '
                 f'vertex="1" parent="{parent}">'
                 f'<mxGeometry x="{x}" y="{y + height}" '
                 f'width="{box.width}" height="{box.height - height}" '
@@ -943,12 +1018,18 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         eid = "e-" + "-".join(edge["rel_ids"]).lower()
         routing = "orthogonalEdgeStyle" if theme["edges"]["routing"] == "orthogonal" else "none"
         rounded = 1 if theme["edges"]["rounded"] else 0
+        edges_tokens = theme.get("edges") or {}
+        label_bg = edges_tokens.get("label_background") or "#FFFFFF"
         style = f"edgeStyle={routing};rounded={rounded};html=1;whiteSpace=wrap;"
-        style += "labelBackgroundColor=#FFFFFF;"
+        style += f"labelBackgroundColor={label_bg};"
         family = theme["typography"].get("font_family") or []
         if family:
             style += f"fontFamily={','.join(family)};"
         style += f"fontSize={_num(theme['typography']['body_size'])};"
+        if edges_tokens.get("stroke"):
+            style += f"strokeColor={edges_tokens['stroke']};"
+        if edges_tokens.get("width"):
+            style += f"strokeWidth={_num(edges_tokens['width'])};"
         route_key = (edge["source"], edge["target"],
                      tuple(edge["rel_ids"]))
         route = routes.get(route_key)
@@ -1014,7 +1095,10 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             f'target="{cell_ref(edge["target"])}">'
             f'{geometry}</mxCell>')
         label_style = ("edgeLabel;html=1;align=center;verticalAlign=middle;"
-                       "resizable=0;points=[];labelBackgroundColor=#FFFFFF;")
+                       f"resizable=0;points=[];labelBackgroundColor={label_bg};")
+        if edges_tokens.get("label_border"):
+            label_style += (f"labelBorderColor={edges_tokens['label_border']};"
+                            "labelBorderWidth=1;")
         family = theme["typography"].get("font_family") or []
         if family:
             label_style += f"fontFamily={','.join(family)};"

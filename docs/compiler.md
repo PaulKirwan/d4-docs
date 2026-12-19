@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.10.0
+**Status:** Definitive — v2.11.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.10.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.11.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -311,6 +311,20 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 Boundary cells append `html=1;whiteSpace=wrap;verticalAlign=top;`. The top
 alignment keeps the boundary title in the container's top padding instead of
 drawing it across the first row of children and their edges.
+
+**Anatomy tokens (v2.11).** A theme may set `typography.id_size`,
+`palette.id_text`, `layout.label_align` (`center`/`left`, default `center`)
+and `layout.node_padding`. When any of these is set, node labels are emitted
+as styled spans with the same four-part anatomy: the ID badge and stereotype
+in `id_text` at `id_size`/body-1 px (monospace ID), the title at
+`title_size`/`title_weight`, and the standards line at `id_size` in
+`id_text`. Left alignment appends `align=left;spacingLeft=<pad>;
+spacingRight=<pad>;` to node styles (and actor label cells). Edge tokens
+`edges.stroke`, `edges.width`, `edges.label_background` and
+`edges.label_border` add `strokeColor`/`strokeWidth` to edges (cross-boundary
+still overrides) and `labelBackgroundColor`/`labelBorderColor`/
+`labelBorderWidth=1` to edge labels. Themes without anatomy tokens render
+exactly as before.
 
 ### 7.3 Labels and edges
 

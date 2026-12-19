@@ -3552,3 +3552,52 @@ label/protocol repeated per row, table 730–788 px in a 688 px column).
   canvas bounds surface previously hidden slightly-over-budget widths, which
   the in-bounds placement preference mostly removes.
 - Follow-ups: P2 anatomy candidates and P4 font strategy remain staged.
+
+---
+
+## DEC-D4-090 — Anatomy candidate tokens and theme for the P2 review
+
+- **Date:** 2026-12-19
+- **Status:** accepted (candidate only; default unchanged)
+- **Deciders:** Architecture
+- **Traceability:** data-platform review 049 P2; v2.11.0
+
+### Context
+
+Review 049 §A/P2 found the 2010-era UML look: one blue hue for every class,
+the machine ID the loudest text in each node, bare white edge-label boxes,
+black 1 px connectors, and no way for a theme to express a reader-first
+anatomy. The pilot asked for candidate themes to review on contact sheets
+before anything becomes the default.
+
+### Decision
+
+- Add additive, optional theme tokens (schema-validated, default absent):
+  - `typography.id_size`, `palette.id_text`, `layout.label_align`
+    (`center`/`left`), `layout.node_padding`;
+  - `edges.stroke`, `edges.width`, `edges.label_background`,
+    `edges.label_border`.
+- Draw.io applies them when any anatomy token is set: node labels become
+  styled spans keeping the same four-part anatomy (small muted monospace ID,
+  title at `title_size`/`title_weight`, muted stereotype/standards); left
+  alignment adds `align=left;spacingLeft/Right=<pad>`; connectors get the
+  theme stroke/width (cross-boundary still overrides); edge labels get the
+  background and a hairline `labelBorderColor` (`labelBorderWidth=1`).
+- `palette.id_text` is validated for ≥ 3:1 contrast against `canvas.background`;
+  the candidate's class fills pass the existing text-vs-fill contrast check.
+- Ship `themes/anatomy-candidate.yaml`: white cards on a `#F1F5F9` canvas, one
+  accent hue per class, muted ID/title anatomy, chip edge labels, muted slate
+  connectors. **Opt-in candidate only — the default theme is unchanged.**
+- Mermaid/PlantUML/Structurizr emit unsupported-token warnings for anatomy
+  and edge presentation tokens.
+
+### Consequences
+
+- Positive: the P2 review can be run against a concrete, versioned candidate
+  without changing defaults or existing outputs (themes without anatomy
+  tokens render byte-identically).
+- Negative: token layer grows; a ΔE/contrast rule forbidding fills equal to
+  the canvas is deferred until the default theme itself is decided (the
+  modern default intentionally uses the canvas colour for components).
+- Follow-ups: pilot contact-sheet review of the candidate; P4 font strategy;
+  possible default switch in a later major/minor decision.

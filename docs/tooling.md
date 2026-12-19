@@ -1,6 +1,6 @@
 # D4 Diagramming Skills and Tooling Reference
 
-**Status:** Definitive — v2.10.0
+**Status:** Definitive — v2.11.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last audited:** 2026-12-05
@@ -135,7 +135,7 @@ Structurizr output is supported by the built-in adapter.
 | Role | Deterministic `.arch.yaml` → Mermaid/Draw.io/PlantUML/Structurizr/Markdown/tickets |
 | Repository | this repository |
 | License | repository license |
-| Pin | repository release tag `v2.10.0` |
+| Pin | repository release tag `v2.11.0` |
 | Runtime | Python 3.11+, PyYAML, jsonschema |
 | Risk | Internal; reviewed with the spec and tests |
 

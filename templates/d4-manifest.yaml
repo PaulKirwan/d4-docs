@@ -6,7 +6,7 @@
 #            optional entries require --all-harnesses.
 # scaffold_once: project-owned after init; never overwritten by --update.
 # repo_internal: D4 repository content; never copied into a project.
-version: "2.10.0"
+version: "2.11.0"
 
 tooling:
   - d4_linter.py

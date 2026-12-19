@@ -1,6 +1,6 @@
 # Decomposable Diagram-Driven Documentation (D4) Specification
 
-**Status:** Definitive — v2.10.0
+**Status:** Definitive — v2.11.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Last reviewed:** 2026-12-13
@@ -1318,6 +1318,7 @@ automatic exception approval.
 | 2026-12-19 | 2.9.0 | Budget-aware label placement: Draw.io edges try the full label, then an ID-only compact label (full text in tooltip) across widening offsets, every rung clearing all nodes and placed labels; degradation emits a compile warning. No sidecar schema change. |
 | 2026-12-19 | 2.9.1 | Endpoint text-band rule: D4-L061 flags an edge label covering its own endpoint's text band, and the last-resort placement avoids the edge's endpoint boxes. No sidecar schema change. |
 | 2026-12-19 | 2.10.0 | Reader-profile consistency: height-aware outer width cap, label-height placement ladder with in-bounds preference, D4-L058 vertical fit, canvas bounds with negative extents, and page-template table rows per relationship with constant columns dropped and scroll wrappers. No sidecar schema change. |
+| 2026-12-19 | 2.11.0 | Anatomy tokens (`typography.id_size`, `palette.id_text`, `layout.label_align`, `layout.node_padding`, `edges.stroke`/`width`/`label_background`/`label_border`) and the opt-in `themes/anatomy-candidate.yaml` for the P2 review; default outputs unchanged. No sidecar schema change. |
 | 2026-12-18 | 2.2.0 | Scoped warning budgets: optional `max_warnings_by_code` and `max_section_warnings` tier fields in `d4.policy.yaml`, enforced by `d4 conformance` with `D4-G126`/`D4-G127` and surfaced through `d4 portfolio --policy`. `policy_version` stays `1.0`; no sidecar schema change. |
 | 2026-12-18 | 2.3.0 | Visual/print polish: default external fill strengthened to `#E2E8F0`, cross-boundary width applied by every adapter (PlantUML gains `AddRelTag $lineThickness`), and the pre-v2.1 look ships as vendored `themes/classic.yaml`. No sidecar schema change. |
 | 2026-12-18 | 2.0.0 | Operational Conformance and Risk-Based Governance: versioned `d4.policy.yaml` risk tiers and system assignments, deterministic `d4 conformance` evaluation of assurance reports, additive `d4 portfolio --policy` risk/conformance attention, and consolidated governance overview. No sidecar schema change. |

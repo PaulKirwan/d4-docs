@@ -68,11 +68,17 @@ inheritance and per-sidecar themes are deferred.
 - `palette` — fill, stroke, text, and border width per visual class
   (`system_boundary`, `container`, `datastore`, `queue`, `cache`, `component`,
   `external`, `person_internal`, `person_external`, `deprecated`, and
-  `cross_boundary`).
-- `typography` — font family, title/body/code sizes, title weight. The default
-  font stack is applied consistently in Mermaid, Draw.io, and PlantUML.
+  `cross_boundary`). Optional `palette.id_text` (v2.11) is the muted colour
+  of the ID badge and stereotype text; it is validated for contrast against
+  `canvas.background`.
+- `typography` — font family, title/body/code sizes, title weight, and
+  optional `id_size` (v2.11; the ID badge font size). The default font stack
+  is applied consistently in Mermaid, Draw.io, and PlantUML.
 - `layout` — node dimensions, gaps, boundary padding, outside column, layered
   layout width and height caps, and edge-label wrapping:
+  - `label_align` / `node_padding` (v2.11) — node label alignment
+    (`center` default, or `left` for the reader-first anatomy) and the
+    horizontal padding applied with left alignment.
   - `node_width` / `node_height` — node box size.
   - `gap_x` / `gap_y` — horizontal and vertical spacing. `gap_y` is also the
     channel height used by edge routing and labels.
@@ -92,7 +98,10 @@ inheritance and per-sidecar themes are deferred.
     lines.
   - `label_max_action_chars` — maximum action/protocol text before ellipsis; the
     full text remains in the Draw.io tooltip.
-- `edges` — routing, rounding, sync arrow, async dash.
+- `edges` — routing, rounding, sync arrow, async dash, plus the v2.11
+  presentation tokens: `stroke` and `width` (muted connector colour/weight,
+  colour stays reserved for cross-boundary), and `label_background` /
+  `label_border` (chip-like edge labels).
 - `shapes` — shape variants from a fixed enum per visual class.
 - `canvas` — background. The default canvas is `#F8FAFC`. Structurizr rounds
   relationship thickness to the nearest positive integer when a theme requests
@@ -155,6 +164,23 @@ Select it with `--theme themes/classic.yaml` or copy it into the project
 `themes/` directory. Mermaid/PlantUML warn about tokens they cannot express
 (rectangle shapes, element border widths) — the warnings are expected and the
 tokens are applied where supported.
+
+## The anatomy candidate theme
+
+[`themes/anatomy-candidate.yaml`](../themes/anatomy-candidate.yaml) is a
+**candidate** for the P2 anatomy review (data-platform review 049): white
+class cards on a tinted `#F1F5F9` canvas with one accent hue per class, a
+left-aligned reader-first anatomy (small muted monospace ID, larger
+near-black title, muted stereotype), chip-style edge labels (white
+background, hairline `#CBD5E1` border), and muted slate connectors with
+colour reserved for cross-boundary edges. It uses the v2.11 tokens
+(`typography.id_size`, `palette.id_text`, `layout.label_align`,
+`layout.node_padding`, `edges.stroke`, `edges.width`,
+`edges.label_background`, `edges.label_border`).
+
+It is opt-in only — the default remains the modern style until the pilot's
+contact-sheet review decides otherwise. Draw.io applies all tokens;
+Mermaid/PlantUML/Structurizr emit their usual unsupported-token warnings.
 
 ## Layout and readability (v1.3)
 

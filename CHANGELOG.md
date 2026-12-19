@@ -4,6 +4,37 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.0] — 2026-12-19
+
+**Status:** released. Tag `v2.11.0`.
+
+The v2.11 release adds optional anatomy tokens and ships an opt-in candidate
+theme for the data-platform P2 contact-sheet review. The default theme and
+existing outputs are unchanged; sidecar schema remains `1.0`.
+
+### Added
+
+- Optional theme tokens (DEC-D4-090): `typography.id_size`,
+  `palette.id_text`, `layout.label_align` (`center`/`left`),
+  `layout.node_padding`, and edge presentation tokens `edges.stroke`,
+  `edges.width`, `edges.label_background`, `edges.label_border`.
+- Draw.io styled anatomy: when anatomy tokens are set, node labels become
+  styled spans (muted small monospace ID, title at title_size/title_weight,
+  muted stereotype/standards), left alignment adds `align=left` with node
+  padding, connectors take the theme stroke/width, edge labels get a
+  background and hairline border.
+- `palette.id_text` must reach ≥ 3:1 contrast against the canvas.
+- `themes/anatomy-candidate.yaml` (opt-in): white cards on a `#F1F5F9`
+  canvas, one accent hue per class, muted ID/title anatomy, chip edge labels
+  and muted slate connectors.
+
+### Compatibility
+
+- Themes without anatomy tokens render exactly as before (default goldens
+  byte-identical).
+- Mermaid/PlantUML/Structurizr warn about anatomy and edge presentation
+  tokens they cannot express.
+
 ## [2.10.0] — 2026-12-19
 
 **Status:** released. Tag `v2.10.0`.
