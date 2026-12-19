@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=6e3eacb26d8e648addad9658cd7a202ea1911b4f67ac3c326fdc04e3c87fc86d sidecar-sha256=df736dab4e43b97c1a91de72aff515bfa8df6d11f852c0ce226b71fdd96f683a theme-name=fixture theme-sha256=3713680b647f863cc30b07b4a5adb3ebf970e36c528aefc9f18e36f7b493bd64 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.4.0
+%% d4-generated: model-sha256=6e3eacb26d8e648addad9658cd7a202ea1911b4f67ac3c326fdc04e3c87fc86d sidecar-sha256=df736dab4e43b97c1a91de72aff515bfa8df6d11f852c0ce226b71fdd96f683a theme-name=fixture theme-sha256=3713680b647f863cc30b07b4a5adb3ebf970e36c528aefc9f18e36f7b493bd64 schema_version=1.0 level=2 focus=- target=mermaid generator=d4-compiler/2.5.0
 flowchart TD
   classDef sysBoundary fill:#FFFFFF,stroke:#000000,stroke-width:2px,stroke-dasharray: 4 4,color:#000000,font-family:Fixture Sans,sans-serif
   classDef container fill:#EEEEEE,stroke:#111111,stroke-width:2px,color:#000000,font-family:Fixture Sans,sans-serif
@@ -20,10 +20,11 @@ flowchart TD
   PER_CUSTOMER["<code>[PER-CUSTOMER]</code><br/><b>Customer</b><br/><i>[Person: external_person]</i>"]:::personExternal
   PER_OPS["<code>[PER-OPS]</code><br/><b>Operations</b><br/><i>[Person: internal_person]</i>"]:::personInternal
   class SYS_THEME sysBoundary
-  PER_CUSTOMER -->|"[REL-CUSTOMER-APP-01] Use"| SYS_THEME_CNT_APP
-  PER_OPS -->|"[REL-OPS-APP-01] Operate"| SYS_THEME_CNT_APP
-  SYS_THEME_CNT_APP -->|"[REL-APP-PARTNER-01] 🔒 Call"| EXT_PARTNER
+  style SYS_THEME fill:#FFFFFF,stroke:#000000,stroke-dasharray:4 4
+  PER_CUSTOMER -->|"[REL-CUSTOMER-APP-01]<br/>Use"| SYS_THEME_CNT_APP
+  PER_OPS -->|"[REL-OPS-APP-01]<br/>Operate"| SYS_THEME_CNT_APP
+  SYS_THEME_CNT_APP -->|"[REL-APP-PARTNER-01]<br/>🔒 Call"| EXT_PARTNER
   linkStyle 2 stroke:#0000FF,stroke-width:2px,color:#0000FF
-  SYS_THEME_CNT_APP -->|"[REL-APP-BUS-01] Publish"| SYS_THEME_CNT_BUS
-  SYS_THEME_CNT_APP -->|"[REL-APP-CACHE-01] Cache"| SYS_THEME_CNT_CACHE
-  SYS_THEME_CNT_APP -->|"[REL-APP-DB-01] Read"| SYS_THEME_CNT_DB
+  SYS_THEME_CNT_APP -->|"[REL-APP-BUS-01]<br/>Publish"| SYS_THEME_CNT_BUS
+  SYS_THEME_CNT_APP -->|"[REL-APP-CACHE-01]<br/>Cache"| SYS_THEME_CNT_CACHE
+  SYS_THEME_CNT_APP -->|"[REL-APP-DB-01]<br/>Read"| SYS_THEME_CNT_DB

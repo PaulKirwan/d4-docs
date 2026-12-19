@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.4.0
+**Status:** Definitive — v2.5.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -168,6 +168,16 @@ d4-generated: model-sha256=<64-hex> sidecar-sha256=<64-hex> [theme-name=<name> t
 - `linkStyle` index is the zero-based position of the edge in the emitted edge
   list. Emit one `linkStyle <index> stroke:#DC2626,stroke-width:2px,color:#DC2626`
   per cross-boundary edge, in ascending index order.
+- Edge labels (v2.5): truncated via the shared `edge_label_lines` budget
+  (`label_max_chars`, `label_max_lines`, `label_max_action_chars`), with the
+  relationship-ID prefix groups keeping every relationship ID visible and
+  `<br/>` joining the lines; the full label stays in the generated page's
+  relationships table. The truncated lines escape each line's text and join
+  with a literal `<br/>`.
+- Boundary clusters (v2.5): `classDef` is not honoured on subgraph clusters,
+  so L2/L3 also emit `style <boundary-alias>
+  fill:<system_boundary fill>,stroke:<system_boundary stroke>,stroke-dasharray:4 4`
+  (the deprecated palette when the boundary is deprecated).
 - Edge labels include all constituent `REL-*` IDs and the merged action/protocol.
 
 Example skeleton:
@@ -202,7 +212,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.4.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.5.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -331,27 +341,45 @@ drawing it across the first row of children and their edges.
   "No diagram found".
 - Define `AddElementTag` and `AddRelTag` for the palette, async, cross-boundary,
   and deprecated modifiers. Do not rely on default C4 colors.
+- Tag the system and boundaries with the D4 palette (v2.5): `d4_system`
+  (system_boundary palette) on the L1 `System` and the L2/L3 boundary macros,
+  `d4_deprecated` when the boundary is deprecated.
+- Emit `hide stereotype` after the skinparams: tag ids are internal styling
+  hooks and must not render as element stereotype text.
 - The cross-boundary rel tag carries `$lineThickness` from
   `palette.cross_boundary.width` so the theme's print-friendly edge weight
   applies to PlantUML as well (C4-PlantUML 2.10.0+ signature).
+- Element labels use the same four-part anatomy as the other adapters (v2.5)
+  via PlantUML creole: plain `[ID]` line, `**Name (status)**`, `//<Kind:
+  type; tech>//`, and the standards line; the C4 technology/description
+  parameters stay empty so no raw enum or duplicated prose renders.
+- Relationship labels (v2.5): truncated via the shared `edge_label_lines`
+  budget with literal `\n` line breaks; set `skinparam ArrowFontName` from
+  the theme font stack (relationship labels do not inherit
+  `defaultFontName`); the full label stays in the generated page's
+  relationships table.
 
 ```plantuml
 ' d4-generated: model-sha256=<hex> sidecar-sha256=<hex> schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/1.1.0
 @startuml
 !include <C4/C4_Container>
 
-AddElementTag("d4_container", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
-AddElementTag("d4_db", $bgColor="#E0E7FF", $borderColor="#4338CA", $fontColor="#312E81", $shape=Cylinder())
-AddElementTag("d4_queue", $bgColor="#FCE7F3", $borderColor="#BE185D", $fontColor="#831843", $shape=Queue())
-AddElementTag("d4_cache", $bgColor="#CCFBF1", $borderColor="#0F766E", $fontColor="#134E4A", $shape=Cylinder())
-AddElementTag("d4_component", $bgColor="#F0F9FF", $borderColor="#0284C7", $fontColor="#0C4A6E")
-AddElementTag("d4_ext", $bgColor="#E2E8F0", $borderColor="#475569", $fontColor="#1E293B")
-AddElementTag("d4_person_internal", $bgColor="#DBEAFE", $borderColor="#1D4ED8", $fontColor="#1E3A8A")
-AddElementTag("d4_person_external", $bgColor="#FEF3C7", $borderColor="#B45309", $fontColor="#78350F")
-AddElementTag("d4_deprecated", $bgColor="#F1F5F9", $borderColor="#94A3B8", $fontColor="#64748B", $borderStyle=DashedLine())
+AddElementTag("d4_system", $bgColor="#F8FAFC", $borderColor="#94A3B8", $fontColor="#1E293B")
+AddElementTag("d4_container", $bgColor="#EFF6FF", $borderColor="#60A5FA", $fontColor="#1D4ED8")
+AddElementTag("d4_db", $bgColor="#EEF2FF", $borderColor="#818CF8", $fontColor="#3730A3", $shape=Cylinder())
+AddElementTag("d4_queue", $bgColor="#FFF1F2", $borderColor="#FB7185", $fontColor="#BE123C", $shape=Queue())
+AddElementTag("d4_cache", $bgColor="#F0FDFA", $borderColor="#2DD4BF", $fontColor="#0F766E", $shape=Cylinder())
+AddElementTag("d4_component", $bgColor="#F8FAFC", $borderColor="#38BDF8", $fontColor="#0369A1")
+AddElementTag("d4_ext", $bgColor="#E2E8F0", $borderColor="#94A3B8", $fontColor="#334155")
+AddElementTag("d4_person_internal", $bgColor="#EFF6FF", $borderColor="#60A5FA", $fontColor="#1D4ED8")
+AddElementTag("d4_person_external", $bgColor="#FFFBEB", $borderColor="#FBBF24", $fontColor="#B45309")
+AddElementTag("d4_deprecated", $bgColor="#F8FAFC", $borderColor="#CBD5E1", $fontColor="#64748B", $borderStyle=DashedLine())
 AddRelTag("async", $lineStyle=DashedLine())
 AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626", $lineThickness=1.5)
-AddRelTag("deprecated", $lineColor="#94A3B8", $textColor="#64748B", $lineStyle=DashedLine())
+AddRelTag("deprecated", $lineColor="#CBD5E1", $textColor="#64748B", $lineStyle=DashedLine())
+skinparam defaultFontName Inter
+skinparam defaultFontSize 12
+hide stereotype
 
 System_Boundary(SYS_PAY, "[SYS-PAY] Payment Processing Platform") {
   Container(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API] Payment Gateway API", "service; Go, gRPC, REST", "Standards: PCI-DSS v4.0", $tags="d4_container")
@@ -412,12 +440,18 @@ Map the four-part anatomy as follows:
 
 - Element names include `[ID] Name` (and ` (planned)`/` (deprecated)` when
   applicable), so diagram checks can find the traceability ID.
-- Include standards in the element description as `Standards: ...`.
+- Element descriptions (v2.5): the description positional is an empty string.
+  Sidecar `description` prose renders inside every Structurizr element, which
+  the other adapters omit; the prose stays in the generated page's node
+  notes.
 - Use D4 style tags: `d4-system`, `d4-container`, `d4-database`, `d4-queue`,
   `d4-cache`, `d4-component`, `d4-external`, `d4-person-internal`,
   `d4-person-external`, `d4-deprecated`.
 - Relationship tags: `async` for `sync: false`, `cross_boundary` for an `EXT-*`
   crossing, and `deprecated` for deprecated relationships.
+- Relationship descriptions (v2.5): truncated via the shared
+  `edge_label_lines` budget (single line; Structurizr wraps visually); the
+  full label stays in the generated page's relationships table.
 
 ### 9.3 Styles
 

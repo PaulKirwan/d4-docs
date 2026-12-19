@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5b4a03ea347c35d8c46c5734a62222342d23354bb9a413d7a60ceda1ed1066c7 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=2 focus=- target=markdown generator=d4-compiler/2.4.0 -->
+<!-- d4-generated: model-sha256=5b4a03ea347c35d8c46c5734a62222342d23354bb9a413d7a60ceda1ed1066c7 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=2 focus=- target=markdown generator=d4-compiler/2.5.0 -->
 # [SYS-PAY] Payment Processing Platform — L2 Container View
 
 **View:** L2 Container View · **Focus:** —
@@ -39,12 +39,13 @@ flowchart TD
   EXT_STRIPE["<code>[EXT-STRIPE]</code><br/><b>Stripe Payment Gateway</b><br/><i>[External SaaS]</i><br/>🏷️ Standards: PCI-DSS Level 1"]:::external
   PER_OPERATOR["<code>[PER-OPERATOR]</code><br/><b>Merchant Operations Staff</b><br/><i>[Person: external_person]</i>"]:::personExternal
   class SYS_PAY sysBoundary
-  PER_OPERATOR -->|"[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)"| SYS_PAY_CNT_API
-  SYS_PAY_CNT_API -->|"[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
+  style SYS_PAY fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
+  PER_OPERATOR -->|"[REL-OPERATOR-API-01]<br/>Review payment exceptions (HTTPS)"| SYS_PAY_CNT_API
+  SYS_PAY_CNT_API -->|"[REL-API-STRIPE-01]<br/>🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
   linkStyle 1 stroke:#DC2626,stroke-width:1.5px,color:#DC2626
-  SYS_PAY_CNT_API -->|"[REL-API-CACHE-01] Read idempotency key (Redis / TLS)"| SYS_PAY_CNT_CACHE
-  SYS_PAY_CNT_API -.->|"[REL-API-EVENTS-01] Publish payment authorized (Kafka)"| SYS_PAY_CNT_EVENTS
-  SYS_PAY_CNT_API -->|"[REL-API-LEDGER-01] Record pending authorization (SQL / TLS 1.3)"| SYS_PAY_CNT_LEDGER
+  SYS_PAY_CNT_API -->|"[REL-API-CACHE-01]<br/>Read idempotency key (Redis / TLS)"| SYS_PAY_CNT_CACHE
+  SYS_PAY_CNT_API -.->|"[REL-API-EVENTS-01]<br/>Publish payment authorized (Kafka)"| SYS_PAY_CNT_EVENTS
+  SYS_PAY_CNT_API -->|"[REL-API-LEDGER-01]<br/>Record pending authorization (SQL /<br/>TLS 1.3)"| SYS_PAY_CNT_LEDGER
 ```
 
 ## Nodes

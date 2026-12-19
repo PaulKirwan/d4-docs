@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5fa14a37ef6396657a92b8c221f19c0df33bf0aa9dda74af88da93c1abb9e234 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=markdown generator=d4-compiler/2.4.0 -->
+<!-- d4-generated: model-sha256=5fa14a37ef6396657a92b8c221f19c0df33bf0aa9dda74af88da93c1abb9e234 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=3 focus=SYS-PAY.CNT-API target=markdown generator=d4-compiler/2.5.0 -->
 # [SYS-PAY.CNT-API] Payment Gateway API — L3 Component View
 
 **View:** L3 Component View · **Focus:** `SYS-PAY.CNT-API`
@@ -41,12 +41,13 @@ flowchart TD
   SYS_PAY_CNT_EVENTS["<code>[SYS-PAY.CNT-EVENTS]</code><br/><b>Payment Event Bus</b><br/><i>[Container: queue; Kafka]</i>"]:::queue
   SYS_PAY_CNT_LEDGER["<code>[SYS-PAY.CNT-LEDGER]</code><br/><b>Double-Entry Ledger</b><br/><i>[Container: database; PostgreSQL 16]</i><br/>🏷️ Standards: ACID, SOC2"]:::datastore
   class SYS_PAY_CNT_API sysBoundary
-  PER_OPERATOR -->|"[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)"| SYS_PAY_CNT_API
-  SYS_PAY_CNT_API -->|"[REL-API-CACHE-01] Read idempotency key (Redis / TLS)"| SYS_PAY_CNT_CACHE
-  SYS_PAY_CNT_API_CMP_ROUTER -->|"[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
+  style SYS_PAY_CNT_API fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
+  PER_OPERATOR -->|"[REL-OPERATOR-API-01]<br/>Review payment exceptions (HTTPS)"| SYS_PAY_CNT_API
+  SYS_PAY_CNT_API -->|"[REL-API-CACHE-01]<br/>Read idempotency key (Redis / TLS)"| SYS_PAY_CNT_CACHE
+  SYS_PAY_CNT_API_CMP_ROUTER -->|"[REL-API-STRIPE-01]<br/>🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
   linkStyle 2 stroke:#DC2626,stroke-width:1.5px,color:#DC2626
-  SYS_PAY_CNT_API_CMP_ROUTER -.->|"[REL-API-EVENTS-01] Publish payment authorized (Kafka)"| SYS_PAY_CNT_EVENTS
-  SYS_PAY_CNT_API_CMP_ROUTER -->|"[REL-API-LEDGER-01] Record pending authorization (SQL / TLS 1.3)"| SYS_PAY_CNT_LEDGER
+  SYS_PAY_CNT_API_CMP_ROUTER -.->|"[REL-API-EVENTS-01]<br/>Publish payment authorized (Kafka)"| SYS_PAY_CNT_EVENTS
+  SYS_PAY_CNT_API_CMP_ROUTER -->|"[REL-API-LEDGER-01]<br/>Record pending authorization (SQL /<br/>TLS 1.3)"| SYS_PAY_CNT_LEDGER
 ```
 
 ## Nodes

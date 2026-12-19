@@ -3207,3 +3207,55 @@ Pilot views top out at 27 nodes, which the current pipeline handles.
   investment; the triggers require pilot feedback to detect.
 - Follow-ups: ask the data-platform pilot whether any trigger is active
   (comms 038); revisit at the next roadmap planning round.
+
+---
+
+## DEC-D4-083 — All adapters share one label anatomy, palette tagging, and truncation budget
+
+- **Date:** 2026-12-19
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** PLAN-D4-014; data-platform reviews 049/050 (§C, P1 item 2)
+
+### Context
+
+Reviews 049/050 audited all committed SVGs across the four renderers and
+found adapter drift: PlantUML rendered the L1 system in the C4 default blue,
+leaked tag ids as stereotypes (`«d4_ext»`) and raw type enums as technology
+lines, and drew relationship labels in a serif face wrapped at ~20
+characters; Structurizr rendered sidecar description prose inside every
+element; Mermaid ignored the D4 boundary style on clusters (classDef is not
+honoured on subgraphs); and only Draw.io applied the label truncation
+budget.
+
+### Decision
+
+- PlantUML: tag the L1 `System` and the L2/L3 boundary macros with
+  `d4_system` (boundary palette; `d4_deprecated` when deprecated), emit
+  `hide stereotype`, build element labels from `node_parts` with creole
+  (`[ID]` / `**title**` / `//stereotype//` / standards), leave the C4
+  technology/description parameters empty, wrap relationship labels with the
+  shared truncation budget, and set `skinparam ArrowFontName` from the theme
+  stack.
+- Structurizr: element declarations carry an empty description positional
+  (sidecar prose stays in the markdown node notes); relationship labels use
+  the shared truncation budget.
+- Mermaid: emit an explicit `style <boundary-alias>` line with the
+  `sysBoundary`/deprecated palette for L2/L3 clusters; edge labels use the
+  shared truncation budget joined with `<br/>`.
+- `d4_model.edge_label_lines` is the one truncation builder; Draw.io output
+  is unchanged (it already truncated).
+- The reader profile, anatomy redesign, per-adapter legends, font strategy,
+  and the generated-page template are explicitly deferred to the next round
+  with the pilot's re-review loop.
+
+### Consequences
+
+- Positive: one model renders with one anatomy, one palette, and one label
+  budget in all four renderers; PlantUML/Structurizr/Mermaid artifacts
+  shrink (no leaks, no prose, truncated labels).
+- Negative: PlantUML/Mermaid/Structurizr artifacts change and must be
+  regenerated; relationship-label text is truncated outside Draw.io (full
+  text remains in the generated page's relationships table).
+- Follow-ups: compiler contract §6/§8/§9; docker render spikes; pilot
+  re-review of regenerated artifacts.

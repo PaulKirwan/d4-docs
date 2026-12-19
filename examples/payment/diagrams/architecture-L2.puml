@@ -1,7 +1,8 @@
-' d4-generated: model-sha256=63b70141f364f56eea7b09c1c37ffc67396d7a15d5aae201608a5e05866c65c1 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.4.0
+' d4-generated: model-sha256=63b70141f364f56eea7b09c1c37ffc67396d7a15d5aae201608a5e05866c65c1 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=2 focus=- target=plantuml generator=d4-compiler/2.5.0
 @startuml
 !include <C4/C4_Container>
 
+AddElementTag("d4_system", $bgColor="#F8FAFC", $borderColor="#94A3B8", $fontColor="#1E293B")
 AddElementTag("d4_container", $bgColor="#EFF6FF", $borderColor="#60A5FA", $fontColor="#1D4ED8")
 AddElementTag("d4_db", $bgColor="#EEF2FF", $borderColor="#818CF8", $fontColor="#3730A3", $shape=Cylinder())
 AddElementTag("d4_queue", $bgColor="#FFF1F2", $borderColor="#FB7185", $fontColor="#BE123C", $shape=Queue())
@@ -15,21 +16,23 @@ AddRelTag("async", $lineStyle=DashedLine())
 AddRelTag("cross_boundary", $lineColor="#DC2626", $textColor="#DC2626", $lineThickness=1.5)
 AddRelTag("deprecated", $lineColor="#CBD5E1", $textColor="#64748B", $lineStyle=DashedLine())
 skinparam defaultFontName Inter
+skinparam ArrowFontName Inter
 skinparam defaultFontSize 12
 skinparam backgroundColor #F8FAFC
+hide stereotype
 
-System_Boundary(SYS_PAY, "[SYS-PAY] Payment Processing Platform") {
-  Container(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API] Payment Gateway API", "service; Go, gRPC, REST", "Standards: PCI-DSS v4.0", $tags="d4_container")
-  Container(SYS_PAY_CNT_CACHE, "[SYS-PAY.CNT-CACHE] Payment Cache", "cache; Redis", $tags="d4_cache")
-  ContainerQueue(SYS_PAY_CNT_EVENTS, "[SYS-PAY.CNT-EVENTS] Payment Event Bus", "queue; Kafka", $tags="d4_queue")
-  ContainerDb(SYS_PAY_CNT_LEDGER, "[SYS-PAY.CNT-LEDGER] Double-Entry Ledger", "database; PostgreSQL 16", "Standards: ACID, SOC2", $tags="d4_db")
+System_Boundary(SYS_PAY, "[SYS-PAY] Payment Processing Platform", $tags="d4_system") {
+  Container(SYS_PAY_CNT_API, "[SYS-PAY.CNT-API]\n**Payment Gateway API**\n//Container: service; Go, gRPC, REST//\n🏷️ Standards: PCI-DSS v4.0", "", $tags="d4_container")
+  Container(SYS_PAY_CNT_CACHE, "[SYS-PAY.CNT-CACHE]\n**Payment Cache**\n//Container: cache; Redis//", "", $tags="d4_cache")
+  ContainerQueue(SYS_PAY_CNT_EVENTS, "[SYS-PAY.CNT-EVENTS]\n**Payment Event Bus**\n//Container: queue; Kafka//", "", $tags="d4_queue")
+  ContainerDb(SYS_PAY_CNT_LEDGER, "[SYS-PAY.CNT-LEDGER]\n**Double-Entry Ledger**\n//Container: database; PostgreSQL 16//\n🏷️ Standards: ACID, SOC2", "", $tags="d4_db")
 }
-System_Ext(EXT_STRIPE, "[EXT-STRIPE] Stripe Payment Gateway", "external_saas", $tags="d4_ext")
-Person_Ext(PER_OPERATOR, "[PER-OPERATOR] Merchant Operations Staff", $tags="d4_person_external")
+System_Ext(EXT_STRIPE, "[EXT-STRIPE]\n**Stripe Payment Gateway**\n//External SaaS//\n🏷️ Standards: PCI-DSS Level 1", "", $tags="d4_ext")
+Person_Ext(PER_OPERATOR, "[PER-OPERATOR]\n**Merchant Operations Staff**\n//Person: external_person//", $tags="d4_person_external")
 
-Rel(PER_OPERATOR, SYS_PAY_CNT_API, "[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)", "HTTPS")
-Rel(SYS_PAY_CNT_API, EXT_STRIPE, "[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)", "HTTPS / JSON", $tags="cross_boundary")
-Rel(SYS_PAY_CNT_API, SYS_PAY_CNT_CACHE, "[REL-API-CACHE-01] Read idempotency key (Redis / TLS)", "Redis / TLS")
-Rel(SYS_PAY_CNT_API, SYS_PAY_CNT_EVENTS, "[REL-API-EVENTS-01] Publish payment authorized (Kafka)", "Kafka", $tags="async")
-Rel(SYS_PAY_CNT_API, SYS_PAY_CNT_LEDGER, "[REL-API-LEDGER-01] Record pending authorization (SQL / TLS 1.3)", "SQL / TLS 1.3")
+Rel(PER_OPERATOR, SYS_PAY_CNT_API, "[REL-OPERATOR-API-01]\nReview payment exceptions (HTTPS)", "HTTPS")
+Rel(SYS_PAY_CNT_API, EXT_STRIPE, "[REL-API-STRIPE-01]\n🔒 Execute charge (HTTPS / JSON)", "HTTPS / JSON", $tags="cross_boundary")
+Rel(SYS_PAY_CNT_API, SYS_PAY_CNT_CACHE, "[REL-API-CACHE-01]\nRead idempotency key (Redis / TLS)", "Redis / TLS")
+Rel(SYS_PAY_CNT_API, SYS_PAY_CNT_EVENTS, "[REL-API-EVENTS-01]\nPublish payment authorized (Kafka)", "Kafka", $tags="async")
+Rel(SYS_PAY_CNT_API, SYS_PAY_CNT_LEDGER, "[REL-API-LEDGER-01]\nRecord pending authorization (SQL /\nTLS 1.3)", "SQL / TLS 1.3")
 @enduml

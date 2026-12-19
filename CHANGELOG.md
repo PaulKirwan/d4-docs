@@ -4,6 +4,54 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] — 2026-12-19
+
+**Status:** released. Tag `v2.5.0`.
+
+The v2.5 release fixes the adapter visual-parity defects from data-platform
+reviews 049/050: one model now renders with the same anatomy, palette, and
+label truncation budget in all four renderers. The sidecar schema remains
+`1.0`.
+
+### Fixed (PlantUML, review 049 §C)
+
+- The L1 system element and the L2/L3 boundaries are tagged `d4_system`
+  (boundary palette) instead of rendering the C4 default dark blue;
+  deprecated boundaries tag `d4_deprecated`.
+- `hide stereotype` stops tag ids (`d4_ext`, `d4_person_internal`) from
+  rendering as element stereotype text.
+- Element labels carry the same four-part anatomy as Draw.io via creole
+  (`[ID]` / `**title**` / `//stereotype//` / standards line); the raw type
+  enum no longer replaces the D4 stereotype in the technology line.
+- Relationship labels use the theme font explicitly (`ArrowFontName`) and
+  the shared truncation budget (multi-line, ellipsized).
+
+### Fixed (Structurizr)
+
+- Sidecar `description` prose no longer renders inside every element; the
+  declaration carries an empty description positional and the prose stays in
+  the markdown page's node notes. Relationship labels use the shared
+  truncation budget.
+
+### Fixed (Mermaid)
+
+- L2/L3 boundary clusters emit an explicit `style <boundary>` line with the
+  `sysBoundary` palette (classDef is not honoured on clusters), so the
+  boundary renders dashed `#F8FAFC` instead of Mermaid's default grey.
+- Edge labels use the shared truncation budget with `<br/>` line breaks.
+
+### Changed
+
+- `d4_model.edge_label_lines` is the shared truncation builder; Draw.io
+  output is byte-identical (it already truncated). Compiler contract
+  §6/§8/§9 updated; DEC-D4-083 recorded.
+
+### Deferred (next round, with the pilot's re-review loop)
+
+- Reader profile and effective-font-size lint (P1), node anatomy redesign
+  (P2), per-adapter legends (P3.16), font strategy (P4), and the generated
+  page template (050 items 1–7).
+
 ## [2.4.0] — 2026-12-19
 
 **Status:** released. Tag `v2.4.0`.

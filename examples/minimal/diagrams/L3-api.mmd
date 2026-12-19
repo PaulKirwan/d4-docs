@@ -1,4 +1,4 @@
-%% d4-generated: model-sha256=fc205625f6a3e2c957788c2a8b99cb04df6adc73652f30edc1babad747dc029d sidecar-sha256=8edb7386dfa9cff65e4c594af6eb066ab65519efa0332a7bc9f117810db23451 schema_version=1.0 level=3 focus=SYS-DEMO.CNT-API target=mermaid generator=d4-compiler/2.4.0
+%% d4-generated: model-sha256=fc205625f6a3e2c957788c2a8b99cb04df6adc73652f30edc1babad747dc029d sidecar-sha256=8edb7386dfa9cff65e4c594af6eb066ab65519efa0332a7bc9f117810db23451 schema_version=1.0 level=3 focus=SYS-DEMO.CNT-API target=mermaid generator=d4-compiler/2.5.0
 flowchart TD
   classDef sysBoundary fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray: 4 4,color:#1E293B,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
   classDef container fill:#EFF6FF,stroke:#60A5FA,stroke-width:1.5px,color:#1D4ED8,font-family:Inter,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif
@@ -16,6 +16,7 @@ flowchart TD
   EXT_PAYMENTS["<code>[EXT-PAYMENTS]</code><br/><b>Payments Provider</b><br/><i>[External SaaS]</i>"]:::external
   PER_OPERATOR["<code>[PER-OPERATOR]</code><br/><b>Operations Analyst</b><br/><i>[Person: internal_person]</i>"]:::personInternal
   class SYS_DEMO_CNT_API sysBoundary
-  PER_OPERATOR -->|"[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)"| SYS_DEMO_CNT_API
-  SYS_DEMO_CNT_API_CMP_ROUTER -->|"[REL-API-PAYMENTS-01] 🔒 Send payment (HTTPS / JSON)"| EXT_PAYMENTS
+  style SYS_DEMO_CNT_API fill:#F8FAFC,stroke:#94A3B8,stroke-dasharray:4 4
+  PER_OPERATOR -->|"[REL-OPERATOR-API-01]<br/>Review payment exceptions (HTTPS)"| SYS_DEMO_CNT_API
+  SYS_DEMO_CNT_API_CMP_ROUTER -->|"[REL-API-PAYMENTS-01]<br/>🔒 Send payment (HTTPS / JSON)"| EXT_PAYMENTS
   linkStyle 1 stroke:#DC2626,stroke-width:1.5px,color:#DC2626

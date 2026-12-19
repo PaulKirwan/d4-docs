@@ -1,4 +1,4 @@
-<!-- d4-generated: model-sha256=5102cb6f3f46a31181f273ee65a7da568bbe37e4fd467f601a498261f3976140 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.4.0 -->
+<!-- d4-generated: model-sha256=5102cb6f3f46a31181f273ee65a7da568bbe37e4fd467f601a498261f3976140 sidecar-sha256=280c960eff9fd8de96cb1963d075d3e5bf62a088ab4b1fdacce7405d3e471112 schema_version=1.0 level=1 focus=- target=architecture-index generator=d4-compiler/2.5.0 -->
 # [SYS-PAY] Payment Processing Platform — Architecture
 
 **Sidecar:** [`system.arch.yaml`](../system.arch.yaml)
@@ -22,8 +22,8 @@ flowchart TD
   SYS_PAY["[SYS-PAY] Payment Processing Platform"]:::sysBoundary
   EXT_STRIPE["<code>[EXT-STRIPE]</code><br/><b>Stripe Payment Gateway</b><br/><i>[External SaaS]</i><br/>🏷️ Standards: PCI-DSS Level 1"]:::external
   PER_OPERATOR["<code>[PER-OPERATOR]</code><br/><b>Merchant Operations Staff</b><br/><i>[Person: external_person]</i>"]:::personExternal
-  PER_OPERATOR -->|"[REL-OPERATOR-API-01] Review payment exceptions (HTTPS)"| SYS_PAY
-  SYS_PAY -->|"[REL-API-STRIPE-01] 🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
+  PER_OPERATOR -->|"[REL-OPERATOR-API-01]<br/>Review payment exceptions (HTTPS)"| SYS_PAY
+  SYS_PAY -->|"[REL-API-STRIPE-01]<br/>🔒 Execute charge (HTTPS / JSON)"| EXT_STRIPE
   linkStyle 1 stroke:#DC2626,stroke-width:1.5px,color:#DC2626
 ```
 

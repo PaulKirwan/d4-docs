@@ -92,7 +92,7 @@ ID_PATTERNS = {
     "REL": re.compile(r"^REL-[A-Z0-9]+(-[A-Z0-9]+)*-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"),
 }
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 SCHEMA_VERSION = "1.0"
 GENERATOR = f"d4-compiler/{VERSION}"
 SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index")
@@ -712,6 +712,82 @@ def edge_label(edge: Dict[str, Any]) -> str:
     if edge["protocols"]:
         label += f" ({'; '.join(edge['protocols'])})"
     return label
+
+
+def _wrap_words(text: str, max_chars: int, max_lines: int) -> List[str]:
+    words = text.split()
+    lines: List[str] = []
+    current = ""
+    index = 0
+    while index < len(words):
+        word = words[index]
+        if not current:
+            current = word
+            index += 1
+        elif len(current) + 1 + len(word) <= max_chars:
+            current += " " + word
+            index += 1
+        else:
+            lines.append(current)
+            current = ""
+            if len(lines) == max_lines:
+                break
+    if current and len(lines) < max_lines:
+        lines.append(current)
+        index = len(words)
+    if index < len(words) and lines:
+        last = lines[-1]
+        if len(last) >= max_chars:
+            last = last[:max_chars - 1].rstrip()
+        lines[-1] = last + "…"
+    return lines
+
+
+def last_ellipsis(line: str, max_chars: int) -> str:
+    if len(line) <= max_chars:
+        return line
+    return line[:max_chars - 1].rstrip() + "…"
+
+
+def _rel_prefix_lines(rel_ids: Sequence[str], max_chars: int) -> List[str]:
+    groups: List[str] = []
+    current: List[str] = []
+    for rel_id in rel_ids:
+        candidate = current + [rel_id]
+        text = "[" + ",".join(candidate) + "]"
+        if current and len(text) > max_chars:
+            groups.append("[" + ",".join(current) + "]")
+            current = [rel_id]
+        else:
+            current = candidate
+    if current:
+        groups.append("[" + ",".join(current) + "]")
+    return groups
+
+
+def edge_label_lines(edge: Dict[str, Any], max_chars: int = 36,
+                     max_lines: int = 3,
+                     max_action_chars: int = 72) -> List[str]:
+    """Truncated edge label lines shared by every diagram adapter.
+
+    The relationship-ID prefix groups keep every relationship ID visible;
+    the action text wraps to `max_lines` and ellipsizes after
+    `max_action_chars`. The full label remains available via
+    `edge_label` and, where the renderer supports it, a tooltip.
+    """
+    prefix = _rel_prefix_lines(edge["rel_ids"], max_chars)
+    parts: List[str] = []
+    if edge["cross_boundary"]:
+        parts.append("🔒")
+    parts.append("; ".join(edge["labels"]))
+    if edge["protocols"]:
+        parts.append(f"({'; '.join(edge['protocols'])})")
+    suffix = " ".join(part for part in parts if part)
+    if max_action_chars and len(suffix) > max_action_chars:
+        suffix = suffix[:max_action_chars - 1].rstrip() + "…"
+    remaining = max(1, max_lines - len(prefix))
+    body = _wrap_words(suffix, max_chars, remaining)
+    return prefix + body
 
 
 def is_cross_boundary(src: str, tgt: str) -> bool:

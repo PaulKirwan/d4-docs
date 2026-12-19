@@ -75,7 +75,7 @@ def test_provenance_header_fields(tmp_path, target, level):
         assert first.strip().startswith("<!-- d4-generated: ")
     assert "model-sha256=" in first and "sidecar-sha256=" in first
     assert f"level={level}" in first and f"target={target}" in first
-    assert "generator=d4-compiler/2.4.0" in first
+    assert "generator=d4-compiler/2.5.0" in first
     assert f"focus={'SYS-PAY.CNT-API' if level == 3 else '-'}" in first
 
 
@@ -206,7 +206,8 @@ def test_aggregated_edge_label_contains_all_constituents(tmp_path):
                          "--level", "2", "--out", str(out))
     assert result.returncode == 0, result.stderr
     text = out.read_text(encoding="utf-8")
-    assert "[REL-A-B-01, REL-A-B-02] One; Two (SQL)" in text
+    # Mermaid labels share the Draw.io truncation budget and line format.
+    assert "[REL-A-B-01,REL-A-B-02]<br/>One; Two (SQL)" in text
 
 
 def test_hostile_labels_compile_deterministically(tmp_path):

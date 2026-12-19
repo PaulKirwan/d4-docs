@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.4.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.5.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -67,6 +67,7 @@ from d4_model import (  # noqa: E402
     check_schema_version,
     collect_entities,
     edge_label,
+    edge_label_lines,
     is_cross_boundary,
     load_sidecar_file,
     model_sha256,
@@ -275,11 +276,20 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
                            else next(n for n in nodes if n["id"] == focus))
         cls = "deprecated" if boundary_entity.get("status", "active") == "deprecated" else "sysBoundary"
         lines.append(f"  class {aliases[boundary_id]} {cls}")
+        # classDef is not honoured on subgraph clusters; emit an explicit
+        # `style` line so the boundary renders with the D4 palette
+        # (review 049: grey cluster fill).
+        style = theme["palette"]["system_boundary"]
+        if cls == "deprecated":
+            style = theme["palette"]["deprecated"]
+        lines.append(
+            f"  style {aliases[boundary_id]} fill:{style['fill']},"
+            f"stroke:{style['stroke']},stroke-dasharray:4 4")
 
     edge_index = 0
     for edge in edges:
         arrow = "-->" if edge["sync"] else "-.->"
-        label = esc(edge_label(edge))
+        label = "<br/>".join(esc(line) for line in edge_label_lines(edge))
         lines.append(
             f'  {aliases[edge["source"]]} {arrow}|"{label}"| {aliases[edge["target"]]}')
         if edge["cross_boundary"]:
@@ -368,67 +378,11 @@ def drawio_styles(theme: Dict[str, Any]) -> Dict[str, str]:
     return styles
 
 
-def _wrap_words(text: str, max_chars: int, max_lines: int) -> List[str]:
-    words = text.split()
-    lines: List[str] = []
-    current = ""
-    index = 0
-    while index < len(words):
-        word = words[index]
-        if not current:
-            current = word
-            index += 1
-        elif len(current) + 1 + len(word) <= max_chars:
-            current += " " + word
-            index += 1
-        else:
-            lines.append(current)
-            current = ""
-            if len(lines) == max_lines:
-                break
-    if current and len(lines) < max_lines:
-        lines.append(current)
-        index = len(words)
-    if index < len(words) and lines:
-        last = lines[-1]
-        if len(last) >= max_chars:
-            last = last[:max_chars - 1].rstrip()
-        lines[-1] = last + "…"
-    return lines
-
-
-def _rel_prefix_lines(rel_ids: Sequence[str], max_chars: int) -> List[str]:
-    groups: List[str] = []
-    current: List[str] = []
-    for rel_id in rel_ids:
-        candidate = current + [rel_id]
-        text = "[" + ",".join(candidate) + "]"
-        if current and len(text) > max_chars:
-            groups.append("[" + ",".join(current) + "]")
-            current = [rel_id]
-        else:
-            current = candidate
-    if current:
-        groups.append("[" + ",".join(current) + "]")
-    return groups
-
-
 def drawio_edge_label(edge: Dict[str, Any], max_chars: int = 36,
                       max_lines: int = 3,
                       max_action_chars: int = 72) -> str:
-    prefix = _rel_prefix_lines(edge["rel_ids"], max_chars)
-    parts: List[str] = []
-    if edge["cross_boundary"]:
-        parts.append("🔒")
-    parts.append("; ".join(edge["labels"]))
-    if edge["protocols"]:
-        parts.append(f"({'; '.join(edge['protocols'])})")
-    suffix = " ".join(part for part in parts if part)
-    if max_action_chars and len(suffix) > max_action_chars:
-        suffix = suffix[:max_action_chars - 1].rstrip() + "…"
-    remaining = max(1, max_lines - len(prefix))
-    body = _wrap_words(suffix, max_chars, remaining)
-    return "<br>".join(prefix + body)
+    return "<br>".join(edge_label_lines(
+        edge, max_chars, max_lines, max_action_chars))
 
 
 def drawio_full_label(edge: Dict[str, Any]) -> str:
@@ -899,6 +853,7 @@ def plantuml_tag_block(theme: Dict[str, Any]) -> str:
                 f"{suffix})")
 
     lines = [
+        element("d4_system", "system_boundary"),
         element("d4_container", "container"),
         element("d4_db", "datastore",
                 "Cylinder()" if shapes["datastore"] == "cylinder" else ""),
@@ -921,32 +876,56 @@ def plantuml_tag_block(theme: Dict[str, Any]) -> str:
     family = theme["typography"].get("font_family") or []
     if family:
         lines.append(f"skinparam defaultFontName {family[0]}")
+        # Relationship labels do not inherit defaultFontName in C4 renders
+        # (review 049: serif edge labels); set the arrow font explicitly.
+        lines.append(f"skinparam ArrowFontName {family[0]}")
     lines.append(f"skinparam defaultFontSize {_num(theme['typography']['body_size'])}")
     lines.append(f"skinparam backgroundColor {theme['canvas']['background']}")
+    # Tag ids are internal styling hooks (contract §8.1); hide the tag
+    # stereotype so `d4_ext`-style ids never render as element text.
+    lines.append("hide stereotype")
     return "\n".join(lines)
 
 
 def plantuml_label(entity: Dict[str, Any]) -> str:
-    text = node_label(entity).split("\n")
-    label = f"[{entity['id']}] {entity.get('name', '')}"
-    if entity.get("status", "active") != "active":
-        label += " " + ("(planned)" if entity["status"] == "planned" else "(deprecated)")
-    return label
+    """Four-part label anatomy via PlantUML creole (contract §8.2).
+
+    Same parts as the Draw.io anatomy (§4.2): ID, bold title with the
+    lifecycle suffix, italic stereotype, standards line.
+    """
+    parts = node_parts(entity)
+    lines: List[str] = []
+    for role, text in parts:
+        if role in ("boundary", "id"):
+            lines.append(text)
+        elif role == "title":
+            lines.append(f"**{text}**")
+        elif role == "stereotype":
+            lines.append(f"//{text}//")
+        else:  # standards — plain, emoji-prefixed (contract §6.2)
+            lines.append(f"🏷️ {text}")
+    # PlantUML quoted strings need the literal `\n` escape, not a raw
+    # newline, so the label stays on one source line.
+    return "\\n".join(lines)
 
 
 def plantuml_tech(entity: Dict[str, Any]) -> str:
-    kind = entity.get("kind")
-    if kind == "PER":
-        return entity.get("type", "")
-    if kind == "EXT":
-        return entity.get("type", "")
-    tech = entity.get("tech_stack") or []
-    return f"{entity.get('type', '')}; {', '.join(tech)}" if tech else entity.get("type", "")
+    # The type/technology now lives in the label's stereotype line (see
+    # plantuml_label); the C4 tech param stays empty so no raw enum renders.
+    return ""
 
 
 def plantuml_desc(entity: Dict[str, Any]) -> str:
-    standards = entity.get("standards") or []
-    return f"Standards: {', '.join(standards)}" if standards else ""
+    # Standards render in the label's standards line (see plantuml_label);
+    # the C4 description param stays empty to avoid duplication.
+    return ""
+
+
+def system_boundary_tag(entity: Dict[str, Any]) -> str:
+    """Tag a system/focus boundary with the D4 boundary palette."""
+    if entity.get("status", "active") == "deprecated":
+        return ', $tags="d4_deprecated"'
+    return ', $tags="d4_system"'
 
 
 def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
@@ -995,7 +974,7 @@ def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             return out
         if kind == "EXT":
             out.append(f'System_Ext({alias}, "{plantuml_label(entity)}", '
-                       f'"{entity.get("type", "")}"{tags})')
+                       f'"{plantuml_tech(entity)}"{tags})')
             return out
         if kind == "PER":
             out.append(f'{person_macro(entity)}({alias}, "{plantuml_label(entity)}"{tags})')
@@ -1018,7 +997,9 @@ def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
     if level == 1:
         sys_node = next(n for n in nodes if n["kind"] == "SYS")
-        lines.append(f'System({aliases[sys_id]}, "[{sys_id}] {sys_node["name"]}")')
+        lines.append(
+            f'System({aliases[sys_id]}, "[{sys_id}] {sys_node["name"]}"'
+            f'{system_boundary_tag(sys_node)})')
         for n in nodes:
             if n["kind"] != "SYS":
                 lines.extend(node_decl(n))
@@ -1026,7 +1007,10 @@ def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         sys_node = next(n for n in nodes if n["kind"] == "SYS")
         cnts = [n for n in nodes if n["kind"] == "CNT"]
         others = [n for n in nodes if n["kind"] not in ("SYS", "CNT")]
-        lines.append(f'System_Boundary({aliases[sys_id]}, "[{sys_id}] {sys_node["name"]}") {{')
+        boundary_tag = system_boundary_tag(sys_node)
+        lines.append(
+            f'System_Boundary({aliases[sys_id]}, "[{sys_id}] '
+            f'{sys_node["name"]}"{boundary_tag}) {{')
         for n in cnts:
             out = node_decl(n)
             for line in out:
@@ -1039,7 +1023,10 @@ def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         cmps = [n for n in nodes if n["kind"] == "CMP"]
         others = [n for n in nodes
                   if n["kind"] not in ("SYS", "CMP") and n["id"] != focus]
-        lines.append(f'Container_Boundary({aliases[focus]}, "[{focus}] {focus_node["name"]}") {{')
+        boundary_tag = system_boundary_tag(focus_node)
+        lines.append(
+            f'Container_Boundary({aliases[focus]}, "[{focus}] '
+            f'{focus_node["name"]}"{boundary_tag}) {{')
         for n in cmps:
             out = node_decl(n)
             for line in out:
@@ -1058,7 +1045,7 @@ def render_plantuml(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         if edge["status"] == "deprecated":
             tags.append("deprecated")
         tag_part = f', $tags="{", ".join(tags)}"' if tags else ""
-        label = edge_label(edge)
+        label = "\\n".join(edge_label_lines(edge))
         proto = edge["protocols"][0] if edge["protocols"] else ""
         lines.append(f'Rel({aliases[edge["source"]]}, {aliases[edge["target"]]}, '
                      f'"{label}", "{proto}"{tag_part})')
@@ -1091,12 +1078,11 @@ def structurizr_label(entity: Dict[str, Any]) -> str:
 
 
 def structurizr_description(entity: Dict[str, Any]) -> str:
-    desc = entity.get("description") or ""
-    standards = entity.get("standards") or []
-    if standards:
-        standards_text = f"Standards: {', '.join(standards)}"
-        desc = f"{desc}; {standards_text}" if desc else standards_text
-    return desc
+    # Sidecar description prose renders inside every Structurizr element
+    # (review 049); the D4 label anatomy already carries the stereotype, so
+    # elements declare an empty description and the prose stays in the
+    # markdown page's node notes (contract §9).
+    return ""
 
 
 def structurizr_technology(entity: Dict[str, Any]) -> str:
@@ -1213,9 +1199,10 @@ def render_structurizr(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
         if edge["status"] == "deprecated":
             tags.append("deprecated")
         protocol = "; ".join(edge["protocols"])
+        truncated = " ".join(edge_label_lines(edge))
         lines.append(
             f"    {aliases[edge['source']]} -> {aliases[edge['target']]} "
-            f"{dsl_text(edge_label(edge))} {dsl_text(protocol)} {dsl_text(','.join(tags))}"
+            f"{dsl_text(truncated)} {dsl_text(protocol)} {dsl_text(','.join(tags))}"
         )
 
     lines.append("  }")
