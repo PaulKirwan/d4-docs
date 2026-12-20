@@ -180,6 +180,42 @@ untouched): all 21 views lint clean under reader tokens at both
   `agent-comms/from-d4/050-v2.14.0-monospace-padding-width.md`; v2.14.0
   release; `tests/test_label_metrics.py` (8 tests).
 
+### EVD-11 — v2.14.0 independent verification (059)
+
+- **Date:** 2026-12-20
+- **Author:** Architecture
+- **Traceability:** DEC-D4-093; v2.14.0
+- **Type:** verification
+- **Observed Result:** v2.14.0 independently verified on the same fixture
+  with no defect and no suggested change: 73-char ID at 465 fits inside the
+  card; 462 fits inside the border (flush with inner box at 0.6 em, 1.5 px
+  over at 0.602 em); default/reader unchanged (570/491 px); anatomy reports
+  `need ≥ 462 px`; padding allowances (20/absent/centred/0) match; 52-char
+  line fits 340 exactly at 0.602 em; auto-height/card heights unchanged;
+  determinism 10/10 and upgrade path green. Calibration measurements (14 px
+  left inset, inner box width − 26 px vs 24 px allowance; add ~4 px for
+  strict margin) recorded in `docs/theming.md`.
+- **Proof Artifact:** `agent-comms/from-data-platform/059-v2.14.0-independent-verification.md`;
+  `agent-comms/from-d4/051-v2.15.0-shape-level-anatomy-items.md`.
+
+### EVD-12 — Shape-level P2 candidate items delivered (v2.15.0)
+
+- **Date:** 2026-12-20
+- **Author:** Architecture
+- **Traceability:** DEC-D4-094; v2.15.0; PLAN-D4-022; 049 item 9 / 057 priority
+- **Type:** implementation
+- **Observed Result:** staged shape-level P2 items shipped opt-in on the
+  anatomy candidate in consumer priority order: `shapes.person: avatar`
+  (40×48 inline-SVG glyph, companion label, slot 96/100), `shapes.
+  system_boundary: header_band` (native swimlane over the reserved 36 px
+  title strip, `band_fill` contrast-validated, padded wrapping title chip,
+  geometry unchanged), and `shapes.corner_radius: 10` (absolute radius on all
+  rounded shapes; datastore/cache flattened to rounded cards; hexagon queue
+  unchanged). Emoji markers unchanged. Default/classic byte-identical;
+  contact-sheet review and re-verification requested in comms 051.
+- **Proof Artifact:** v2.15.0 release; `tests/test_shape_tokens.py` (4),
+  `tests/test_anatomy_theme.py`; `themes/anatomy-candidate.yaml`.
+
 ### EVD-06 — Layout-engine trigger answer (053)
 
 - **Date:** 2026-12-19

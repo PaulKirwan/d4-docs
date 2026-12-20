@@ -6,6 +6,52 @@
 
 ---
 
+## 2026-12-20 — v2.15 shape-level anatomy candidate items (agent)
+
+**Status after session:** v2.15.0 released; candidate contact-sheet review
+and re-verification requested (051)
+
+### Completed
+
+- [x] Recorded 059: v2.14.0 independently verified with no defect; added the
+      measured render-inset calibration note to `docs/theming.md` (EVD-11).
+- [x] Avatar actors: `shapes.person: avatar` (40×48 inline-SVG badge glyph,
+      companion `l-<id>` label cell, slot `max(node_height, 48 + band)`,
+      glyph-relative ports); candidate sets it.
+- [x] Boundary header band: `shapes.system_boundary: header_band` (native
+      swimlane over the reserved 36 px title strip, `band_fill` token with
+      text-contrast validation, padded wrapping HTML title chip, deprecated
+      handling; geometry identical to default); candidate sets it with
+      `band_fill: "#E2E8F0"`.
+- [x] Shared radius scale: `shapes.corner_radius` (absolute radius on
+      `rounded_rectangle` shapes and boundary/swimlane); `rounded_rectangle`
+      added to datastore/cache/queue enums; candidate flattens datastore and
+      cache and sets `corner_radius: 10`.
+- [x] Docs: theming shape tokens + candidate block, compiler §7.1/§7.2,
+      CHANGELOG, DEC-D4-094, PLAN-D4-022, tests (`test_shape_tokens.py` 4;
+      anatomy assertions), goldens, comms 051, EVD-12.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `468 passed`.
+- `D4_SKIP_STRUCTURIZR=1 ./scripts/check.sh` → `All D4 checks passed.`
+- Candidate L2/L3 on `examples/payment` geometry: 0 errors, 0 D4-L058/61.
+
+### Release
+
+- Tag `v2.15.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.15.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50630129451> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50630434818> (green)
+
+### Next Session
+
+1. Await data-platform review of the v2.15.0 candidate (avatar actors,
+   boundary header chip, shared radius).
+2. P4 bundled font metrics and the candidate-to-default decision remain
+   staged pending that review.
+
+---
+
 ## 2026-12-20 — v2.14 monospace and padding-aware label width (agent)
 
 **Status after session:** v2.14.0 released; independent re-verification requested
