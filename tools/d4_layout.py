@@ -22,6 +22,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from d4_model import (  # noqa: E402
     estimate_label_height,
+    label_padding,
     label_text_lines,
     node_parts,
 )
@@ -82,7 +83,7 @@ def node_heights(nodes: Sequence[Dict[str, Any]],
             # sizes as the linter's D4-L058 vertical check.
             lines = label_text_lines(node, theme)
             _, needed_height = estimate_label_height(
-                lines, max(1.0, node_width - 16.0))
+                lines, max(1.0, node_width - 2.0 * label_padding(theme)))
             needed = int(math.ceil(needed_height)) + 8
             height = max(node_height, needed)
             if cap is not None:

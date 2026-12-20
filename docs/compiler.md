@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.13.0
+**Status:** Definitive — v2.14.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.13.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.14.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -268,8 +268,10 @@ flowchart TD
   height grows to `ceil(estimated label height) + 8` (capped at
   `layout.max_node_height`). Since v2.13 the estimate uses the shared
   `d4_model.estimate_label_height` over the same rendered label text and
-  per-part font sizes as the linter's vertical `D4-L058` check; the default
-  off keeps `node_height`.
+  per-part font sizes as the linter's vertical `D4-L058` check; since v2.14
+  each line's face (0.6 em monospace for anatomy ID lines, sans-serif
+  0.542 em otherwise) and the theme's label padding (`2 × node_padding` for
+  left-aligned labels) are shared too. The default off keeps `node_height`.
   Actor label bands scale with the theme body size (`ceil(lines × 16 ×
   body/12)`), so actor labels fit at 14 px too.
   The layout reserves label height for actor slots: a `PER` node with the

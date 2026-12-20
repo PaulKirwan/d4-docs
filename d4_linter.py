@@ -53,7 +53,7 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-VERSION = "2.13.0"
+VERSION = "2.14.0"
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
 
@@ -65,6 +65,7 @@ from d4_model import (  # noqa: E402
     ModelError,
     apply_defaults,
     check_schema_version,
+    label_padding,
     collect_entities,
     load_sidecar_file,
     load_sidecar_text,
@@ -991,7 +992,8 @@ def validate_target(model: Dict[str, Any], target: Dict[str, Any], path: str,
         body_size = float((theme.get("typography") or {}).get(
             "body_size", 12) or 12)
         for code, severity, message in geometry_findings(
-                artifact_path, body_size=body_size):
+                artifact_path, body_size=body_size,
+                label_padding=label_padding(theme)):
             add(code, severity, f"{out_path}: {message}", artifact_path)
 
     if fmt == "structurizr":

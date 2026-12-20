@@ -9,7 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from d4_model import estimate_label_height  # noqa: E402
+from d4_model import (  # noqa: E402
+    estimate_label_height,
+    label_char_width,
+)
 
 Point = Tuple[float, float]
 
@@ -332,27 +335,33 @@ def _endpoint_text_band(vertex: Vertex, scale: float) -> Optional[Box]:
 
 
 _FONT_SIZE_RE = re.compile(r"font-size:\s*([0-9.]+)px")
+_MONO_RE = re.compile(r"font-family\s*:\s*[^;\"']*monospace",
+                      re.IGNORECASE)
 
 
 def _value_lines_with_sizes(value: str,
-                            default_size: float) -> List[Tuple[str, float]]:
-    """Plain label lines with the font size each is rendered at (v2.13).
+                            default_size: float
+                            ) -> List[Tuple[str, float, bool]]:
+    """Plain label lines as ``(text, font_size_px, monospace)`` (v2.14).
 
-    Anatomy-theme labels carry inline ``font-size:NNpx`` spans; lines
-    without one use ``default_size`` (the theme body size).
+    Anatomy-theme labels carry inline ``font-size:NNpx`` spans and ID lines
+    also carry ``font-family:monospace``; lines without one use
+    ``default_size`` (the theme body size) and the sans-serif face.
     """
-    lines: List[Tuple[str, float]] = []
+    lines: List[Tuple[str, float, bool]] = []
     for raw in BR_RE.split(value or ""):
         match = _FONT_SIZE_RE.search(raw)
         size = float(match.group(1)) if match else default_size
+        mono = bool(_MONO_RE.search(raw))
         for text in _plain_text(raw):
-            lines.append((text, size))
+            lines.append((text, size, mono))
     return lines
 
 
 def geometry_findings(path: str | Path,
                       max_label_chars: int = 36,
-                      body_size: float = 12.0
+                      body_size: float = 12.0,
+                      label_padding: float = 8.0
                       ) -> List[Tuple[str, str, str]]:
     """Return (code, severity, message) readability findings."""
     vertices, edges = parse_drawio(path)
@@ -368,20 +377,22 @@ def geometry_findings(path: str | Path,
         sized = _value_lines_with_sizes(vertex.value, body_size)
         if not sized:
             continue
-        # v2.13: width check uses each line's own rendered font size and
-        # reports the width the label needs.
+        # v2.14: width check uses each line's rendered font size and face
+        # (0.6 em monospace for anatomy ID lines, sans otherwise), the
+        # theme's label padding, and reports the width the label needs.
+        inner = 2.0 * max(0.0, float(label_padding))
         worst_width = 0.0
         widest = 0
-        for text, size in sized:
-            cw = 6.5 * size / 12.0
+        for text, size, monospace in sized:
+            cw = label_char_width(size, monospace)
             words = text.split()
             word_max = max((len(word) for word in words), default=0)
             width = word_max * cw
             if width > worst_width:
                 worst_width = width
                 widest = word_max
-        if worst_width > vertex.box.width - 16:
-            needed_px = int(math.ceil(worst_width + 16))
+        if worst_width > vertex.box.width - inner:
+            needed_px = int(math.ceil(worst_width + inner))
             findings.append((
                 "D4-L058", "warning",
                 f"{vertex.id}: label is wider than its box "
@@ -389,8 +400,8 @@ def geometry_findings(path: str | Path,
                 f"{int(vertex.box.width)} px)",
             ))
         # v2.10/v2.13: vertical fit — the shared wrap estimate used by the
-        # layout's auto_node_height (identical text and per-part sizes).
-        available = max(1.0, vertex.box.width - 16.0)
+        # layout's auto_node_height (identical text, sizes, faces, padding).
+        available = max(1.0, vertex.box.width - inner)
         wrapped, needed = estimate_label_height(sized, available)
         if needed > vertex.box.height:
             findings.append((

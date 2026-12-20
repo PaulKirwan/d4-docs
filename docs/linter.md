@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v2.13.0
+**Status:** Definitive — v2.14.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -360,10 +360,13 @@ budgets to each declared view:
   diagnostic. Budgets are overrideable per view (v1.3 view config).
 - `D4-L058` warns when a node or edge label is wider than its box (v2.13:
   using each line's rendered font size and reporting the width the label
-  needs, `need ≥ N px vs W px`), and since v2.10 also when the estimated
-  wrapped label lines are taller than the box. Since v2.13 the wrap estimate
-  is shared with the layout's `auto_node_height` (same rendered text and
-  per-part font sizes); a token wider than the box counts as one line,
+  needs, `need ≥ N px vs W px`; v2.14: monospace 0.6 em advance for anatomy
+  ID lines, sans-serif 0.542 em otherwise, and the allowance is
+  `2 × layout.node_padding` for left-aligned labels, 16 px otherwise), and
+  since v2.10 also when the estimated wrapped label lines are taller than
+  the box. Since v2.13 the wrap estimate is shared with the layout's
+  `auto_node_height` (same rendered text, per-part font sizes and faces,
+  and the same padding); a token wider than the box counts as one line,
   matching the renderer.
 - `D4-L061` fails when an edge label overlaps a node or another edge label. It
   decodes the mxGraph `[-1, 1]` label position to a `[0, 1]` path ratio and

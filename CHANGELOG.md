@@ -4,6 +4,30 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.14.0] — 2026-12-20
+
+**Status:** released. Tag `v2.14.0`.
+
+The v2.14 release addresses the follow-up from data-platform independent
+verification 058. The sidecar schema remains `1.0`.
+
+### Fixed
+
+- **Monospace and padding-aware width estimate (058 item 1):**
+  `D4-L058` and the shared label-height estimator now use 0.6 em per
+  character for lines rendered monospace (anatomy ID lines) instead of the
+  sans-serif 0.542 em constant, and the inner allowance is
+  `2 × layout.node_padding` for left-aligned labels (24 px for the anatomy
+  candidate) instead of a fixed 16 px. A 73-character ID at `id_size: 10`,
+  `node_padding: 12` now reports `need ≥ 462 px`; default and reader themes
+  are unchanged.
+- **Docs:** `docs/theming.md` gives the anatomy formula
+  `node_width ≥ 0.6 × id_size × longest ID line + 2 × node_padding` with the
+  0.602 em monospace calibration note, documents the 1.333 em vertical
+  estimate constant as deliberately conservative vs the renderer's 1.2
+  line-height (058 item 2), and notes the node_width context for the
+  049 card height figure (058 item 3).
+
 ## [2.13.0] — 2026-12-20
 
 **Status:** released. Tag `v2.13.0`.

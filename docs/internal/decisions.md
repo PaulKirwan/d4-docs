@@ -3697,3 +3697,60 @@ vertical estimate.
   estimates become slightly smaller on anatomy themes (more accurate).
 - Follow-ups: pilot re-verification of v2.13.0; P4 font metrics (bundled
   font idea from 057) and the shape-level P2 items remain staged.
+
+
+---
+
+## DEC-D4-093 — Monospace and padding-aware width estimate (v2.14.0)
+
+- **Date:** 2026-12-20
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** data-platform verification 058 (item 1); v2.14.0
+
+### Context
+
+Verification 058 confirmed all six 057 follow-ups and found that the
+needed-width estimate for anatomy themes under-estimated monospace ID lines:
+D4-L058 reported `need ≥ 412 px` for a 73-character ID, but a real Draw.io
+export still overflowed a 412 px card by ~41 px. Two causes: the width check
+used the sans-serif 6.5 px/12 px constant (0.542 em) on lines rendered
+`font-family: monospace` at `id_size` (about 0.6 em), and it allowed a fixed
+16 px inner width although the anatomy theme uses `node_padding: 12` per side
+(24 px). 058 items 2–3 were informational: the 1.333 em vertical estimate is
+deliberately conservative against the renderer's 1.2 line-height, and the
+"106 px" figure in comms 049 was measured at `node_width: 412` (the same node
+is 120 px at 340 because the narrower card wraps the stereotype onto one more
+line).
+
+### Decision
+
+- `d4_model` expresses advances in em: sans-serif `6.5 / 12` em, monospace
+  `0.6` em (DejaVu Sans Mono / Liberation Mono are ~0.602 em; calibration
+  note documented), line height unchanged at 16 px per 12 px.
+- `label_text_lines` returns `(text, size_px, monospace)` and mirrors the
+  adapter: anatomy boundary/ID lines are monospace at `id_size`; title,
+  stereotype and standards lines stay sans-serif (standards at `id_size`).
+- `label_padding(theme)` returns the per-side inset the adapter applies
+  (`layout.node_padding` with `label_align: left`, default 8; 8 otherwise).
+  The width/vertical allowance is `2 × label_padding`.
+- `D4-L058` parses `font-family: monospace` and `font-size` from each label
+  span and reports `need ≥ ceil(longest line width + 2 × padding) px`. The
+  linter passes `label_padding(theme)`. Layout `auto_node_height` uses the
+  same padding and advances.
+- `docs/theming.md` states the anatomy formula
+  `node_width ≥ 0.6 × id_size × longest ID line + 2 × node_padding` (with
+  the 0.602 em calibration note), the vertical-estimate constant note, and
+  keeps the non-anatomy formula.
+
+### Consequences
+
+- Positive: needed width matches real monospace rendering (73 chars at
+  `id_size: 10`, `node_padding: 12` → 462 px); long-ID configuration is
+  reproducible; default and reader themes unchanged (no monospace spans,
+  padding 16).
+- Negative: anatomy width warnings become larger (more accurate);
+  standards lines keep the sans-serif advance because the adapter renders
+  them sans-serif.
+- Follow-ups: pilot re-verification of v2.14.0; P4 bundled font metrics and
+  the shape-level P2 items remain staged.

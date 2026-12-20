@@ -193,23 +193,42 @@ It is opt-in only — the default remains the modern style. Draw.io applies
 all tokens; Mermaid/PlantUML/Structurizr emit their usual unsupported-token
 warnings.
 
-**Long-ID models (reads 056/057):** the candidate ships the default
+**Long-ID models (reads 056/057/058):** the candidate ships the default
 `node_width: 240`. A card must fit its longest unbroken token (the ID has no
-wrap opportunity), so choose:
+wrap opportunity). Count the rendered ID line including its `[...]` brackets:
 
-    node_width ≥ 6.5 × longest ID length + 16 px   (at body_size 12)
+    sans-serif (default/reader): node_width ≥ 6.5 × longest ID line + 16 px
+                                 (at body_size 12, scaled by body_size/12)
+    anatomy themes:              node_width ≥ 0.6 × id_size × longest ID line
+                                             + 2 × node_padding
 
-scaled by `body_size/12`, and with anatomy tokens use `6.5 × id_size/12` px
-per character for the ID line (at `id_size: 10` that is 5.42 px per
-character — a 73-character ID needs ≥ 412 px). `D4-L058` prints the width a
-label needs (`need ≥ N px vs W px`). For the pilot's `SYS-DATA-PLATFORM…`
-IDs `node_width: 340` is the working value; at 240 the long IDs wrap
-mid-token and the last stereotype line clips.
+On anatomy themes the ID/boundary lines are rendered monospace at `id_size`
+(0.6 em per character), and the allowance is `2 × layout.node_padding` when
+`label_align: left` is set (default 8 px per side otherwise, so 16 px for
+the default and reader themes). At `id_size: 10` and `node_padding: 12`, a
+73-character rendered ID line needs `0.6 × 10 × 73 + 24 = 462 px`; the
+common monospace faces DejaVu Sans Mono and Liberation Mono are about
+0.602 em, so add a few px (a 465 px card fits the pilot's 73-character ID).
+`D4-L058` prints the width a label needs (`need ≥ N px vs W px`), measured
+with each line's rendered font size and face — monospace 0.6 em for anatomy
+ID lines, sans-serif 0.542 em otherwise (the standards line is rendered
+sans-serif at `id_size`). At `id_size: 10` and `node_padding: 12` the 340 px
+pilot card fits rendered ID lines up to 52 characters; for the pilot's
+`SYS-DATA-PLATFORM…` IDs 340 remains the working value, while 50–73-character
+fixtures should use the formula. At 240 the long IDs wrap mid-token and the
+last stereotype line clips.
 
 **Over-long tokens and the vertical estimate (057):** a token wider than
 the box counts as one line in the vertical estimate, matching the renderer
 (which does not wrap an unbroken token). Clear the width warning first —
 `D4-L058` reports both, and the vertical check assumes the width fits.
+
+**Vertical estimate constant (058):** the estimate uses 16 px per 12 px
+(1.333 em) line height; the Draw.io render uses `line-height: 1.2`, so the
+estimate is deliberately conservative (a node that fits the estimate fits
+the render; the 120 px card in 058 held about 84 px of text). Tightening the
+constant to 1.2 em would shorten cards and views and is an option for a
+future release if the hard viewport needs it.
 
 ## Layout and readability (v1.3)
 
