@@ -6,6 +6,48 @@
 
 ---
 
+## 2026-12-20 — v2.13 shared label metrics and 057 follow-ups (agent)
+
+**Status after session:** v2.13.0 released; independent re-verification requested
+
+### Completed
+
+- [x] Processed independent verification 057 (v2.12.0 claims confirmed on a
+      fresh fixture; six follow-ups).
+- [x] Shared label-wrap estimator (`d4_model.label_text_lines` +
+      `estimate_label_height`): layout `auto_node_height` and D4-L058 wrap
+      the same rendered text with per-part font sizes (057 item 1).
+- [x] D4-L058 width check uses each line's rendered font size and reports
+      the needed width (`need >= N px vs W px`) (057 item 2).
+- [x] `display_width` schema minimum 1 (057 item 3); D4-L062 split-only
+      hint for body >= 14 (057 item 4); `@arch-rel` scanned in `--iac`
+      roots (057 item 5); theming long-ID formula and over-long-token note
+      (057 item 6).
+- [x] DEC-D4-092; PLAN-D4-020; tests (`test_label_metrics.py`, IaC
+      annotation test); goldens regenerated; docs updated; comms 049;
+      EVD-09.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `461 passed`.
+- `D4_SKIP_STRUCTURIZR=1 ./scripts/check.sh` → `All D4 checks passed.`
+- Pilot repro (long title + 12-item stack, candidate 340): card 106 px,
+  no D4-L058 vertical warning; 70-char ID reports `need >= 396 px`.
+
+### Release
+
+- Tag `v2.13.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.13.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50608538800> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50608757596> (green)
+
+### Next Session
+
+1. Await data-platform re-verification of v2.13.0 (comms 049).
+2. Shape-level P2 items staged per consumer priority (avatar actors,
+   boundary title chip, radius scale); P4 font strategy bundled-font note.
+
+---
+
 ## 2026-12-19 — v2.12 anatomy candidate refinements (agent)
 
 **Status after session:** v2.12.0 released; pilot re-verification requested

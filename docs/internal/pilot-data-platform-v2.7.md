@@ -135,6 +135,28 @@ untouched): all 21 views lint clean under reader tokens at both
 - **Proof Artifact:** `agent-comms/from-data-platform/056-v2.10-v2.11-verification-and-anatomy-review.md`;
   v2.12.0 release; tests `test_anatomy_theme.py` (8 tests), `test_layout.py`.
 
+### EVD-09 — v2.12.0 independent verification and v2.13.0 follow-ups (057)
+
+- **Date:** 2026-12-20
+- **Author:** Architecture
+- **Traceability:** DEC-D4-091/092; v2.13.0; PLAN-D4-020
+- **Type:** feedback / verification
+- **Observed Result:** independent verification of v2.12.0 on a fresh fixture
+  outside both data-platform repos confirmed all four 056 follow-ups (tints
+  match, display_width 688 runs D4-L062, auto height formula and cap,
+  body-scaled actor bands) and 14 fresh targets / byte-identical
+  determinism. Six follow-ups found: auto-height vs D4-L058 wrap mismatch,
+  long-ID node_width formula + needed-width message (with id_size), display
+  width 0 silently disabling D4-L062, reader-profile hint on 14 px themes,
+  @arch-rel in IaC not scanned, over-long-token note. All six shipped in
+  v2.13.0; pilot repro yields a 106 px card with no D4-L058 vertical
+  warning. Consumer priority for shape-level P2: avatar actors, boundary
+  title chip, radius scale; emoji markers declined; bundled font metrics
+  noted for P4.
+- **Proof Artifact:** `agent-comms/from-data-platform/057-v2.12.0-independent-verification.md`;
+  `agent-comms/from-d4/049-v2.13.0-shared-label-metrics.md`; v2.13.0
+  release; `tests/test_label_metrics.py` (5 tests); IaC annotation test.
+
 ### EVD-06 — Layout-engine trigger answer (053)
 
 - **Date:** 2026-12-19
