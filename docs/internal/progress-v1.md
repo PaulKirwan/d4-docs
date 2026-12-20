@@ -6,6 +6,45 @@
 
 ---
 
+## 2026-12-20 — v2.14 monospace and padding-aware label width (agent)
+
+**Status after session:** v2.14.0 released; independent re-verification requested
+
+### Completed
+
+- [x] Processed independent verification 058 (all six 057 follow-ups
+      confirmed; one new follow-up).
+- [x] Em-based advances in `d4_model`: sans-serif 6.5/12 em, monospace
+      0.6 em; `label_text_lines` returns `(text, size, monospace)` and
+      mirrors the adapter; `label_padding(theme)` per-side inset.
+- [x] D4-L058 parses `font-family: monospace` and `font-size` spans, passes
+      theme label padding, reports `need ≥ ceil(width + 2 × padding) px`;
+      layout auto height uses the same advances and padding.
+- [x] 73-character ID at id_size 10, node_padding 12 now reports
+      `need ≥ 462 px` (was 412); default/reader themes unchanged.
+- [x] Docs: anatomy formula, 0.602 em calibration note, vertical-constant
+      note, 049 card-height clarification; DEC-D4-093; PLAN-D4-021; tests
+      `test_label_metrics.py` (8); goldens; comms 050; EVD-10.
+
+### Evidence
+
+- `python3 -m pytest tests/ -q` → `464 passed`.
+- `D4_SKIP_STRUCTURIZR=1 ./scripts/check.sh` → `All D4 checks passed.`
+
+### Release
+
+- Tag `v2.14.0`: <https://github.com/PaulKirwan/d4-docs/releases/tag/v2.14.0>
+- Main CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50626090135> (green)
+- Tag CI: <https://github.com/PaulKirwan/d4-docs/actions/runs/50626346879> (green)
+
+### Next Session
+
+1. Await data-platform re-verification of v2.14.0 (comms 050).
+2. Shape-level P2 items staged per consumer priority (avatar actors,
+   boundary title chip, radius scale); P4 font strategy bundled-font note.
+
+---
+
 ## 2026-12-20 — v2.13 shared label metrics and 057 follow-ups (agent)
 
 **Status after session:** v2.13.0 released; independent re-verification requested

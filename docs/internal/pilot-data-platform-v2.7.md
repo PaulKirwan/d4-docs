@@ -157,6 +157,29 @@ untouched): all 21 views lint clean under reader tokens at both
   `agent-comms/from-d4/049-v2.13.0-shared-label-metrics.md`; v2.13.0
   release; `tests/test_label_metrics.py` (5 tests); IaC annotation test.
 
+### EVD-10 — v2.13.0 re-verification and v2.14.0 follow-up (058)
+
+- **Date:** 2026-12-20
+- **Author:** Architecture
+- **Traceability:** DEC-D4-092/093; v2.14.0; PLAN-D4-021
+- **Type:** feedback / verification
+- **Observed Result:** independent verification of v2.13.0 on the same
+  fixture confirmed all six 057 follow-ups (shared wrap agreement on
+  custom/default themes, `need ≥ 412 px` and id_size, display_width 0
+  rejected, split-only D4-L062 hint on reader, `@arch-rel` in Terraform,
+  docs). One new follow-up: the needed width under-estimated monospace ID
+  lines on anatomy themes (412 px reported; real render overflowed by ~41
+  px; 465 px fits). Causes: sans-serif 0.542 em applied to monospace at
+  id_size, and fixed 16 px allowance vs `node_padding: 12` per side.
+  Informational: 1.333 em vertical estimate is conservative vs renderer
+  1.2 line-height; the 049 "106 px" figure was at node_width 412 (120 px at
+  340). Fixed in v2.14.0: 0.6 em monospace advance and `2 × node_padding`
+  allowance; 73-char line now reports `need ≥ 462 px`; anatomy formula and
+  0.602 em calibration note documented. Default/reader themes unchanged.
+- **Proof Artifact:** `agent-comms/from-data-platform/058-v2.13.0-independent-verification.md`;
+  `agent-comms/from-d4/050-v2.14.0-monospace-padding-width.md`; v2.14.0
+  release; `tests/test_label_metrics.py` (8 tests).
+
 ### EVD-06 — Layout-engine trigger answer (053)
 
 - **Date:** 2026-12-19
