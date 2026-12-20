@@ -36,6 +36,13 @@ def test_candidate_theme_loads_and_validates() -> None:
     assert theme["layout"]["auto_node_height"] is True
     assert theme["layout"]["max_node_height"] == 136
     assert theme["edges"]["stroke"] == "#64748B"
+    # v2.15 shape-level P2 items.
+    assert theme["shapes"]["person"] == "avatar"
+    assert theme["shapes"]["system_boundary"] == "header_band"
+    assert theme["shapes"]["datastore"] == "rounded_rectangle"
+    assert theme["shapes"]["cache"] == "rounded_rectangle"
+    assert theme["shapes"]["corner_radius"] == 10
+    assert theme["palette"]["system_boundary"]["band_fill"] == "#E2E8F0"
 
 
 def test_candidate_render_applies_anatomy_tokens(tmp_path: Path) -> None:
@@ -61,6 +68,27 @@ def test_candidate_render_applies_anatomy_tokens(tmp_path: Path) -> None:
     text = out.read_text(encoding="utf-8")
     assert "background=\"#F1F5F9\"" in text
     assert "display-width=688" in text
+    # v2.15: swimlane boundary header band + padded title chip.
+    boundary = cells["b-SYS_PAY"]
+    bstyle = boundary.get("style", "")
+    assert "shape=swimlane;" in bstyle
+    assert "startSize=36;" in bstyle
+    assert "fillColor=#E2E8F0;swimlaneFillColor=#FFFFFF" in bstyle
+    assert "absoluteArcSize=1;arcSize=10;" in bstyle
+    assert "border-radius:10px" in boundary.get("value", "")
+    assert "[SYS-PAY] Payment Processing Platform" in boundary.get("value", "")
+    # v2.15: shared radius on cards and flat datastore/cache cards.
+    assert "rounded=1;absoluteArcSize=1;arcSize=10;" in style
+    assert "shape=cylinder3" not in cells["n-SYS_PAY_CNT_LEDGER"].get(
+        "style", "")
+    assert "shape=cylinder3" not in cells["n-SYS_PAY_CNT_CACHE"].get(
+        "style", "")
+    # v2.15: avatar person renders as an inline-SVG image glyph.
+    actor = cells["n-PER_OPERATOR"]
+    assert actor.get("value", "") == ""
+    assert "shape=image;" in actor.get("style", "")
+    assert "image=data:image/svg+xml," in actor.get("style", "")
+    assert "l-PER_OPERATOR" in cells
 
 
 def test_default_theme_render_has_no_anatomy_spans() -> None:

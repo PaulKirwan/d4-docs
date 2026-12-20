@@ -50,7 +50,8 @@
         "fill": {"$ref": "#/$defs/color"},
         "stroke": {"$ref": "#/$defs/color"},
         "text": {"$ref": "#/$defs/color"},
-        "border_width": {"type": "number", "exclusiveMinimum": 0}
+        "border_width": {"type": "number", "exclusiveMinimum": 0},
+        "band_fill": {"$ref": "#/$defs/color"}
       }
     },
     "crossBoundaryStyle": {
@@ -149,15 +150,15 @@
         },
         "datastore": {
           "type": "string",
-          "enum": ["cylinder", "rectangle"]
+          "enum": ["cylinder", "rectangle", "rounded_rectangle"]
         },
         "queue": {
           "type": "string",
-          "enum": ["hexagon", "rectangle"]
+          "enum": ["hexagon", "rectangle", "rounded_rectangle"]
         },
         "cache": {
           "type": "string",
-          "enum": ["cylinder", "rectangle"]
+          "enum": ["cylinder", "rectangle", "rounded_rectangle"]
         },
         "component": {
           "type": "string",
@@ -169,12 +170,13 @@
         },
         "person": {
           "type": "string",
-          "enum": ["actor", "rectangle"]
+          "enum": ["actor", "avatar", "rectangle"]
         },
         "system_boundary": {
           "type": "string",
-          "enum": ["boundary", "rounded_rectangle"]
-        }
+          "enum": ["boundary", "rounded_rectangle", "header_band"]
+        },
+        "corner_radius": {"type": "number", "minimum": 0}
       }
     },
     "canvas": {

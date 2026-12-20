@@ -4,6 +4,38 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.0] — 2026-12-20
+
+**Status:** released. Tag `v2.15.0`.
+
+The v2.15 release delivers the shape-level P2 anatomy items in consumer
+priority order (057), all opt-in on the candidate theme; the default and
+classic themes are unchanged. The sidecar schema remains `1.0`.
+
+### Added
+
+- **Avatar actors (057 priority 1).** New `shapes.person: avatar` renders a
+  fixed 40×48 filled avatar glyph (inline SVG badge in the class
+  fill/stroke/text colours, no external asset) with the companion `l-<id>`
+  label cell below; slot height is `max(node_height, 48 + lines × 16)`.
+- **Boundary header band and title chip (057 priority 2).** New
+  `shapes.system_boundary: header_band` and optional
+  `palette.<class>.band_fill` emit a native Draw.io swimlane whose 36 px
+  header band occupies the layout's reserved title strip; the title is a
+  padded chip (class fill/stroke/text, shared radius) that wraps with the
+  label. Geometry is identical to the default theme.
+- **Shared radius scale and flat datastore/cache cards (057 priority 3).**
+  New `shapes.corner_radius` (px) applies one absolute radius
+  (`absoluteArcSize=1;arcSize=<r>`) to all `rounded_rectangle` shapes and the
+  boundary/swimlane; `rounded_rectangle` is now also valid for
+  `datastore`/`cache`/`queue`.
+- **Candidate theme.** Sets `person: avatar`, `system_boundary: header_band`
+  with `band_fill: "#E2E8F0"`, `datastore`/`cache: rounded_rectangle`, and
+  `corner_radius: 10`.
+- **Docs.** Theming shape-token reference and candidate notes, compiler
+  contract §7.1/§7.2, and the 059 measured render-inset calibration note
+  (14 px left inset / inner box width − 26 px vs the 24 px allowance).
+
 ## [2.14.0] — 2026-12-20
 
 **Status:** released. Tag `v2.14.0`.

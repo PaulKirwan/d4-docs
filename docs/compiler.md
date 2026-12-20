@@ -5,7 +5,7 @@ description: Deterministic compiler that transforms D4 .arch.yaml sidecars into 
 
 # D4 Multi-Target Compiler Contract
 
-**Status:** Definitive — v2.14.0
+**Status:** Definitive — v2.15.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -217,7 +217,7 @@ flowchart TD
 ### 7.1 Structure and IDs
 
 ```xml
-<mxfile host="d4" agent="d4-compiler/2.14.0" version="24.0.0">
+<mxfile host="d4" agent="d4-compiler/2.15.0" version="24.0.0">
   <!-- d4-generated: ... -->
   <diagram id="d4" name="[SYS-PAY] L2">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1"
@@ -254,13 +254,18 @@ flowchart TD
   wraps over-wide layers. Boundary and node boxes use theme `layout` tokens.
   Contained nodes are children of the boundary with coordinates relative to it;
   outer nodes are absolute and may wrap into multiple columns.
-- Actor glyph rule (v2.1.1, slots v2.4.0): the `umlActor` shape paints across
-  its whole cell, so a full-size node cell stretches the figure. When a person
-  node uses the `actor` shape (default `shapes.person`), the compiler instead
-  emits:
-  - a glyph cell `n-<id>` with `value=""` at a fixed draw.io-native size of
-    40×80, clamped to `min(40, box.width)` × `min(80, box.height)`,
-    horizontally centered and top-aligned inside the layout box, and
+- Actor glyph rule (v2.1.1, slots v2.4.0, avatar v2.15): the `umlActor` shape
+  paints across its whole cell, so a full-size node cell stretches the
+  figure. When a person node uses the `actor` shape (default
+  `shapes.person`) or the v2.15 `avatar` shape, the compiler instead emits:
+  - a glyph cell `n-<id>` with `value=""` at a fixed draw.io-native size —
+    40×80 for `actor`, 40×48 for `avatar` — clamped to `min(width, box.width)`
+    × `min(height, box.height)`, horizontally centered and top-aligned inside
+    the layout box. The `avatar` glyph style is
+    `shape=image;imageAspect=0;aspect=fixed;image=data:image/svg+xml,<url-encoded
+    inline SVG>;strokeColor=none;fillColor=none;`: a 40×48 badge circle in the
+    class fill/stroke with a solid head-and-shoulders silhouette in the class
+    text colour (no external asset; deterministic), and
   - a label cell `l-<id>` (`text;html=1;whiteSpace=wrap;align=center;
     verticalAlign=top;`) carrying the full four-part label, spanning the
     layout box width directly below the glyph.
@@ -276,9 +281,11 @@ flowchart TD
   body/12)`), so actor labels fit at 14 px too.
   The layout reserves label height for actor slots: a `PER` node with the
   `actor` shape gets slot height `max(node_height, 80 + lines × 16)` (one
-  16 px line per label part; 128 at the default `node_height: 100`), so the
-  label cell fits inside the slot without overflowing and bottom ports at
-  the slot bottom sit below the label text. Rows and columns size to the
+  16 px line per label part; 128 at the default `node_height: 100`); the
+  v2.15 `avatar` shape uses the 48 px glyph height (`max(node_height,
+  48 + lines × 16)`, so 100 at the default `node_height` and 96 when
+  `node_height` is 64), so the label cell fits inside the slot without
+  overflowing and bottom ports at the slot bottom sit below the label text. Rows and columns size to the
   tallest node in them; outer row channels use the actual row geometry.
   Outer columns wrap by width as well as height (v2.7; height-aware v2.10):
   when the theme sets `layout.outer_max_width`, at most `outer_max_width /
@@ -321,6 +328,33 @@ Use these exact prefixes, then append `html=1;whiteSpace=wrap;`:
 Boundary cells append `html=1;whiteSpace=wrap;verticalAlign=top;`. The top
 alignment keeps the boundary title in the container's top padding instead of
 drawing it across the first row of children and their edges.
+
+**Shape tokens (v2.15).** These apply only when a theme sets the relevant
+`shapes` (or `palette.<class>.band_fill`) token; default and classic themes
+render exactly as before.
+
+- `shapes.system_boundary: header_band` emits a native Draw.io swimlane for
+  the boundary cell:
+  `shape=swimlane;horizontal=1;startSize=36;collapsible=0;` + radius prefix
+  + `dashed=1;dashPattern=4 4;` (deprecated boundaries use `4 2`)
+  + `fillColor=<band_fill or class fill>;swimlaneFillColor=<class fill>;`
+  + stroke/font colour. The 36 px header band occupies the title strip the
+  layout already reserves (`title_height = 36`), so boundary and child
+  geometry are identical to the default theme. The boundary label is a
+  padded chip: `<span style="display:inline-block;background-color:<fill>;
+  border:1px solid <stroke>;color:<text>;padding:2px 8px;border-radius:<r>px;
+  font-weight:600">[ID] Name</span>` with `r = shapes.corner_radius` (4 when
+  unset; no radius at 0). The boundary cell appends
+  `html=1;whiteSpace=wrap;verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;`
+  so long titles wrap instead of truncating; deprecated boundaries use the
+  deprecated palette.
+- `shapes.corner_radius` (px): `rounded_rectangle` shapes (including
+  `datastore`/`cache`/`queue` when set to `rounded_rectangle`) and the
+  boundary/swimlane use `rounded=1;absoluteArcSize=1;arcSize=<r>;`; a value
+  of `0` yields `rounded=0;`; `rectangle` shapes stay `rounded=0;`; when the
+  token is absent the pre-v2.15 prefixes are unchanged.
+- `shapes.person: avatar`: see the actor glyph rule above (40×48 inline-SVG
+  avatar glyph in place of the 40×80 `umlActor` stick figure).
 
 **Anatomy tokens (v2.11).** A theme may set `typography.id_size`,
 `palette.id_text`, `layout.label_align` (`center`/`left`, default `center`)

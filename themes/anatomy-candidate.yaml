@@ -25,6 +25,7 @@ palette:
     stroke: "#64748B"
     text: "#0F172A"
     border_width: 1.5
+    band_fill: "#E2E8F0"
   container:
     fill: "#DBEAFE"
     stroke: "#2563EB"
@@ -97,6 +98,16 @@ edges:
   width: 1.25
   label_background: "#FFFFFF"
   label_border: "#CBD5E1"
+
+shapes:
+  # v2.15 shape-level P2 review: filled avatar actors, a tinted boundary
+  # header band with a padded title chip, flat rounded datastore/cache cards,
+  # and one shared corner radius.
+  person: avatar
+  system_boundary: header_band
+  datastore: rounded_rectangle
+  cache: rounded_rectangle
+  corner_radius: 10
 
 canvas:
   background: "#F1F5F9"

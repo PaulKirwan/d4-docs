@@ -247,6 +247,17 @@ def validate_theme_semantics(theme: dict[str, Any],
                 f"{ratio:.2f}:1 against fill {style['fill']}; "
                 f"minimum {minimum_contrast:.1f}:1"
             )
+        # v2.15: optional header-band fill (boundary `header_band` shape)
+        # must keep the class text readable too.
+        band = style.get("band_fill")
+        if band is not None:
+            band_ratio = contrast_ratio(style["text"], band)
+            if band_ratio < minimum_contrast:
+                raise ThemeError(
+                    f"theme palette.{name}.text {style['text']} has contrast "
+                    f"{band_ratio:.2f}:1 against band_fill {band}; "
+                    f"minimum {minimum_contrast:.1f}:1"
+                )
 
 
 def theme_name(theme: dict[str, Any]) -> str:

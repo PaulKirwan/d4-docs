@@ -36,16 +36,30 @@ Point = Tuple[int, int]
 # label never overflows the slot and edge ports/labels clear the text.
 ACTOR_GLYPH_WIDTH = 40
 ACTOR_GLYPH_HEIGHT = 80
+AVATAR_GLYPH_WIDTH = 40
+AVATAR_GLYPH_HEIGHT = 48
 ACTOR_LINE_HEIGHT = 16
 
 
 def actor_uses_glyph(entity: Dict[str, Any],
                      theme: Optional[Dict[str, Any]]) -> bool:
-    """True when the node renders as an `umlActor` glyph (default theme)."""
+    """True when the node renders as a fixed-size glyph (v2.1.1 `actor`;
+    v2.15 `avatar`)."""
     if entity.get("kind") != "PER":
         return False
     shapes = (theme or {}).get("shapes", {})
-    return shapes.get("person", "actor") == "actor"
+    return shapes.get("person", "actor") in ("actor", "avatar")
+
+
+def actor_glyph_size(theme: Optional[Dict[str, Any]]) -> Tuple[int, int]:
+    """Fixed glyph (width, height) for the theme's person shape (v2.15).
+
+    The default stick figure is 40x80; the filled avatar glyph is 40x48.
+    """
+    shapes = (theme or {}).get("shapes", {})
+    if shapes.get("person", "actor") == "avatar":
+        return (AVATAR_GLYPH_WIDTH, AVATAR_GLYPH_HEIGHT)
+    return (ACTOR_GLYPH_WIDTH, ACTOR_GLYPH_HEIGHT)
 
 
 def actor_label_band(entity: Dict[str, Any], body_size: float = 12.0) -> int:
@@ -76,8 +90,9 @@ def node_heights(nodes: Sequence[Dict[str, Any]],
     for node in nodes:
         height = node_height
         if actor_uses_glyph(node, theme):
+            _, glyph_height = actor_glyph_size(theme)
             height = max(node_height,
-                         ACTOR_GLYPH_HEIGHT + actor_label_band(node, body_size))
+                         glyph_height + actor_label_band(node, body_size))
         elif auto:
             # v2.13: wrap the same rendered text with the same per-part
             # sizes as the linter's D4-L058 vertical check.

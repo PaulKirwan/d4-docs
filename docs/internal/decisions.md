@@ -3754,3 +3754,62 @@ line).
   them sans-serif.
 - Follow-ups: pilot re-verification of v2.14.0; P4 bundled font metrics and
   the shape-level P2 items remain staged.
+
+
+---
+
+## DEC-D4-094 — Shape-level anatomy items: avatar actors, boundary header band, shared radius (v2.15.0)
+
+- **Date:** 2026-12-20
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** data-platform reviews 049 item 9 / 057 priority / 058/059; v2.15.0
+
+### Context
+
+Review 049 P2 item 9 asked to replace the actor stick figure with a filled
+avatar glyph or person icon, adopt one radius scale and flatten the
+datastore cylinder, and give boundaries a tinted band and a padded title chip
+that wraps instead of truncating. Verification 057 gave the consumer
+priority order: avatar actors, boundary title chip, radius scale; emoji
+markers were declined. Verification 059 confirmed v2.14.0 with no defect and
+supplied calibration measurements for the width estimate.
+
+### Decision
+
+- All items stay opt-in theme tokens on the candidate theme; default and
+  classic renders are unchanged byte-for-byte.
+- `shapes.person` gains `avatar`: a fixed 40×48 inline-SVG glyph (class
+  fill/stroke badge + class text silhouette) rendered as a Draw.io image
+  shape with the existing companion label cell; slot height is
+  `max(node_height, 48 + lines × 16)` (default 100, 96 at node_height 64).
+- `shapes.system_boundary` gains `header_band`: a native Draw.io swimlane
+  (`startSize=36`, matching the layout's reserved title strip so geometry
+  does not move) with the header band filled by optional
+  `palette.<class>.band_fill` and the body by the class fill. The boundary
+  label is an HTML chip (class fill/stroke/text, padding 2px 8px, radius
+  from `shapes.corner_radius` or 4) with wrap alignment so long titles wrap.
+  `band_fill` is validated for text contrast ≥ 3:1.
+- `shapes.corner_radius` (px) applies one absolute radius
+  (`rounded=1;absoluteArcSize=1;arcSize=<r>`) to `rounded_rectangle` shapes
+  and the boundary/swimlane; `0` disables rounding; `rectangle` stays sharp.
+  `rounded_rectangle` is added to the `datastore`/`cache`/`queue` enums so
+  the candidate can flatten cylinders into rounded cards sharing the radius.
+- Candidate theme sets `person: avatar`, `system_boundary: header_band`,
+  `band_fill: "#E2E8F0"`, `datastore`/`cache: rounded_rectangle`, and
+  `corner_radius: 10`.
+- Docs record the 059 measured render inset (14 px left, inner box width − 26
+  px vs the 24 px allowance; add ~4 px for a strict margin) and the new
+  tokens; default style table unchanged.
+
+### Consequences
+
+- Positive: candidate covers the deferred shape-level P2 items in the
+  consumer's priority order without touching the default; avatar/band/radius
+  are deterministic, asset-free, and palette-driven; boundary/children
+  geometry is unchanged; 059 calibration is reproducible.
+- Negative: inline-SVG avatar data URIs lengthen actor cell styles; swimlane
+  and `absoluteArcSize` rendering should be confirmed in the pilot's real
+  Draw.io export.
+- Follow-ups: pilot contact-sheet review of v2.15.0 candidate; P4 bundled
+  font metrics and the candidate-to-default decision remain staged.

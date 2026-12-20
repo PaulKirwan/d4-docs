@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.14.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.15.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -18,6 +18,7 @@ import sys
 from collections import Counter
 import xml.sax.saxutils as saxutils
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -40,9 +41,8 @@ from d4_views import (  # noqa: E402
     load_views,
 )
 from d4_layout import (  # noqa: E402
-    ACTOR_GLYPH_HEIGHT,
-    ACTOR_GLYPH_WIDTH,
     Box,
+    actor_glyph_size,
     actor_label_band,
     layout_diagram,
 )
@@ -316,29 +316,143 @@ def render_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 # figure is never stretched and label text never overflows the slot.
 
 
-def _drawio_shape_prefix(shape: str) -> str:
+def _radius_prefix(corner_radius: Any, base_rounded: bool = True) -> str:
+    """Corner-radius style prefix (v2.15).
+
+    Without ``shapes.corner_radius`` the pre-v2.15 Draw.io styles are kept
+    byte-identical; with it, rounded shapes share one absolute pixel radius.
+    """
+    if corner_radius is None:
+        return "rounded=1;" if base_rounded else "rounded=0;"
+    radius = float(corner_radius)
+    if radius <= 0:
+        return "rounded=0;"
+    return f"rounded=1;absoluteArcSize=1;arcSize={_num(radius)};"
+
+
+def _drawio_shape_prefix(shape: str, corner_radius: Any = None) -> str:
+    if shape == "rounded_rectangle":
+        return _radius_prefix(corner_radius, True)
     return {
-        "rounded_rectangle": "rounded=1;",
         "rectangle": "rounded=0;",
         "cylinder": "shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;",
         "hexagon": "shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;",
         "actor": ("shape=umlActor;verticalLabelPosition=bottom;"
                   "verticalAlign=top;outlineConnect=0;"),
-        "boundary": "rounded=1;dashed=1;dashPattern=4 4;",
+        "avatar": "shape=image;",
+        "boundary": _radius_prefix(corner_radius, True)
+                    + "dashed=1;dashPattern=4 4;",
     }[shape]
 
 
-def drawio_styles(theme: Dict[str, Any]) -> Dict[str, str]:
-    palette = theme["palette"]
-    shapes = theme["shapes"]
+def _avatar_glyph_style(style: Dict[str, Any]) -> str:
+    """Inline SVG filled avatar glyph for `shapes.person: avatar` (v2.15).
+
+    Uses the class fill as the badge, the class stroke as its outline and the
+    class text colour as the solid head/shoulders silhouette, so the avatar
+    inherits each theme's palette without external assets.
+    """
+    fill = style["fill"]
+    stroke = style["stroke"]
+    ink = style["text"]
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48">'
+        '<defs><clipPath id="a"><circle cx="20" cy="24" r="19"/></clipPath>'
+        '</defs>'
+        f'<circle cx="20" cy="24" r="19" fill="{fill}" stroke="{stroke}" '
+        'stroke-width="1.5"/>'
+        f'<g clip-path="url(#a)"><circle cx="20" cy="18" r="7" '
+        f'fill="{ink}"/><path d="M2 50c0-11 8-17 18-17s18 6 18 17v2H2z" '
+        f'fill="{ink}"/></g></svg>'
+    )
+    encoded = quote(svg, safe="")
+    return ("shape=image;imageAspect=0;aspect=fixed;"
+            f"image=data:image/svg+xml,{encoded};"
+            "strokeColor=none;fillColor=none;")
+
+
+def _typography_suffix(theme: Dict[str, Any]) -> str:
     suffix = ""
     family = theme["typography"].get("font_family") or []
     if family:
         suffix += f"fontFamily={','.join(family)};"
     suffix += f"fontSize={_num(theme['typography']['body_size'])};"
+    return suffix
+
+
+def drawio_boundary_style(theme: Dict[str, Any], deprecated: bool = False) -> str:
+    """Draw.io style for the system/focus boundary cell.
+
+    Default/classic themes keep the pre-v2.15 dashed rounded boundary. The
+    v2.15 ``shapes.system_boundary: header_band`` variant renders a native
+    swimlane: the top 36 px (the layout's reserved title height) is a tinted
+    header band using ``palette.system_boundary.band_fill`` (falling back to
+    the class fill) over the class fill body.
+    """
+    suffix = _typography_suffix(theme)
+    shapes = theme["shapes"]
+    palette = theme["palette"]
+    key = "deprecated" if deprecated else "system_boundary"
+    style = palette[key]
+    if shapes.get("system_boundary") == "header_band":
+        band = style.get("band_fill") or style["fill"]
+        radius = _radius_prefix(shapes.get("corner_radius"), True)
+        dash = "dashed=1;dashPattern=4 2;" if deprecated else (
+            "dashed=1;dashPattern=4 4;")
+        return (
+            "shape=swimlane;horizontal=1;startSize=36;collapsible=0;"
+            f"{radius}{dash}"
+            f"fillColor={band};swimlaneFillColor={style['fill']};"
+            f"strokeColor={style['stroke']};"
+            f"fontColor={style['text']};{suffix}"
+        )
+    if deprecated:
+        return (
+            "dashed=1;dashPattern=4 2;"
+            f"fillColor={style['fill']};strokeColor={style['stroke']};"
+            f"fontColor={style['text']};{suffix}"
+        )
+    return (
+        _radius_prefix(shapes.get("corner_radius"), True)
+        + "dashed=1;dashPattern=4 4;"
+        f"fillColor={style['fill']};strokeColor={style['stroke']};"
+        f"fontColor={style['text']};{suffix}"
+    )
+
+
+def drawio_boundary_label(entity: Dict[str, Any],
+                          theme: Dict[str, Any]) -> str:
+    """Escaped boundary-cell value. The ``header_band`` variant wraps the
+    title in a padded chip (the class fill, hairline stroke, shared corner
+    radius) that wraps with the label instead of truncating."""
+    text = f"[{entity['id']}] {entity.get('name', '')}"
+    if theme["shapes"].get("system_boundary") != "header_band":
+        return esc_attr(text)
+    palette = theme["palette"]
+    style = (palette["deprecated"] if entity.get("status") == "deprecated"
+             else palette["system_boundary"])
+    radius = theme["shapes"].get("corner_radius")
+    r = 4.0 if radius is None else float(radius)
+    chip = (
+        f'<span style="display:inline-block;background-color:{style["fill"]};'
+        f'border:1px solid {style["stroke"]};color:{style["text"]};'
+        'padding:2px 8px;'
+        + (f'border-radius:{_num(r)}px;' if r > 0 else '')
+        + f'font-weight:600">{saxutils.escape(text)}</span>'
+    )
+    return esc_attr(chip)
+
+
+def drawio_styles(theme: Dict[str, Any]) -> Dict[str, str]:
+    palette = theme["palette"]
+    shapes = theme["shapes"]
+    corner_radius = shapes.get("corner_radius")
+    suffix = _typography_suffix(theme)
 
     def node(key: str, shape: str, include_width: bool = True) -> str:
-        style = _drawio_shape_prefix(shape)
+        if shape == "avatar":
+            return _avatar_glyph_style(palette[key])
+        style = _drawio_shape_prefix(shape, corner_radius)
         style += (
             f"fillColor={palette[key]['fill']};"
             f"strokeColor={palette[key]['stroke']};"
@@ -355,12 +469,7 @@ def drawio_styles(theme: Dict[str, Any]) -> Dict[str, str]:
         )
 
     styles = {
-        "sysBoundary": (
-            "rounded=1;dashed=1;dashPattern=4 4;"
-            f"fillColor={palette['system_boundary']['fill']};"
-            f"strokeColor={palette['system_boundary']['stroke']};"
-            f"fontColor={palette['system_boundary']['text']};{suffix}"
-        ),
+        "sysBoundary": drawio_boundary_style(theme),
         "container": node("container", shapes["container"]),
         "datastore": node("datastore", shapes["datastore"]),
         "queue": node("queue", shapes["queue"]),
@@ -830,12 +939,16 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
 
     if layout.boundary is not None and boundary_entity is not None:
         box = layout.boundary
-        label = f"[{boundary_entity['id']}] {boundary_entity.get('name', '')}"
-        style = styles["deprecated" if boundary_entity.get("status") == "deprecated"
-                       else "sysBoundary"]
+        deprecated_boundary = boundary_entity.get("status") == "deprecated"
+        label = drawio_boundary_label(boundary_entity, theme)
+        style = drawio_boundary_style(theme, deprecated=deprecated_boundary)
+        if theme["shapes"].get("system_boundary") == "header_band":
+            align = "verticalAlign=middle;align=left;spacingLeft=10;spacingRight=10;"
+        else:
+            align = "verticalAlign=top;"
         cells.append(
-            f'        <mxCell id="{boundary_id}" value="{esc_attr(label)}" '
-            f'style="{style}html=1;whiteSpace=wrap;verticalAlign=top;" '
+            f'        <mxCell id="{boundary_id}" value="{label}" '
+            f'style="{style}html=1;whiteSpace=wrap;{align}" '
             f'vertex="1" parent="1">'
             f'<mxGeometry x="{box.x}" y="{box.y}" width="{box.width}" '
             f'height="{box.height}" as="geometry"/></mxCell>')
@@ -860,23 +973,28 @@ def render_drawio(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]],
             pad = 8 if pad is None else pad
             style += (f"align=left;spacingLeft={_num(pad)};"
                       f"spacingRight={_num(pad)};")
+        person_shape = theme["shapes"].get("person")
         if (cls in ("personInternal", "personExternal")
-                and theme["shapes"].get("person") == "actor"):
-            # Fixed-size glyph (contract §7.1): horizontally centered,
-            # top-aligned, never stretched to the layout box; the label cell
-            # fills the rest of the slot, which the layout sized to hold the
-            # full label without overflow.
-            width = min(ACTOR_GLYPH_WIDTH, box.width)
+                and person_shape in ("actor", "avatar")):
+            # Fixed-size glyph (contract §7.1; avatar v2.15): horizontally
+            # centered, top-aligned, never stretched to the layout box; the
+            # label cell fills the rest of the slot, which the layout sized
+            # to hold the full label without overflow.
+            glyph_width, glyph_height = actor_glyph_size(theme)
+            width = min(glyph_width, box.width)
             band = actor_label_band(entity, float(
                 (theme.get("typography") or {}).get("body_size", 12) or 12))
-            height = max(24, min(ACTOR_GLYPH_HEIGHT, box.height - band))
+            height = max(24, min(glyph_height, box.height - band))
             glyph_x = x + (box.width - width) / 2
             if glyph_x == int(glyph_x):
                 glyph_x = int(glyph_x)
             glyph_boxes[entity["id"]] = Box(
                 box.x + (box.width - width) / 2, box.y, width, height)
+            glyph_style = style
+            if person_shape == "avatar":
+                glyph_style = styles[cls] + "html=1;whiteSpace=wrap;"
             cells.append(
-                f'        <mxCell id="{cid}" value="" style="{style}" '
+                f'        <mxCell id="{cid}" value="" style="{glyph_style}" '
                 f'vertex="1" parent="{parent}">'
                 f'<mxGeometry x="{glyph_x}" y="{y}" '
                 f'width="{width}" height="{height}" as="geometry"/>'

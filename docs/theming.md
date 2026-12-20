@@ -111,7 +111,28 @@ inheritance and per-sidecar themes are deferred.
   presentation tokens: `stroke` and `width` (muted connector colour/weight,
   colour stays reserved for cross-boundary), and `label_background` /
   `label_border` (chip-like edge labels).
-- `shapes` — shape variants from a fixed enum per visual class.
+- `shapes` — per-class shape variants plus the v2.15 shape tokens:
+  - `person` — `actor` (default `umlActor` stick figure, 40×80 glyph with a
+    companion label cell), `avatar` (v2.15 filled 40×48 inline-SVG
+    head-and-shoulders glyph in the class fill/stroke/text colours, same
+    companion label cell) or `rectangle` (single labeled cell).
+  - `system_boundary` — `boundary` (default dashed rounded box),
+    `rounded_rectangle`, or `header_band` (v2.15 native Draw.io swimlane: a
+    tinted header band from `palette.system_boundary.band_fill` falling back
+    to the class fill, with a padded title chip in the class fill/stroke/text
+    that wraps with the label; the band occupies the 36 px title strip the
+    layout already reserves, so boundary and child geometry are unchanged).
+    Optional `palette.<class>.band_fill` is validated for text contrast
+    (≥ 3:1) like the other fills.
+  - `container`, `component`, `external` — `rounded_rectangle` or `rectangle`;
+    `datastore` / `cache` — `cylinder`, `rectangle` or (v2.15)
+    `rounded_rectangle`; `queue` — `hexagon`, `rectangle` or (v2.15)
+    `rounded_rectangle`.
+  - `corner_radius` (v2.15, px) — one absolute radius
+    (`rounded=1;absoluteArcSize=1;arcSize=<r>;`) shared by every
+    `rounded_rectangle` shape and the boundary/swimlane; `rectangle` stays
+    sharp; `0` disables rounding. Absent keeps the pre-v2.15 Draw.io
+    defaults.
 - `canvas` — background. The default canvas is `#F8FAFC`. Structurizr rounds
   relationship thickness to the nearest positive integer when a theme requests
   a fractional width.
@@ -189,6 +210,14 @@ tokens (`typography.id_size`, `palette.id_text`, `layout.label_align`,
 `layout.display_width: 688` and `layout.auto_node_height: true` with
 `layout.max_node_height: 136`.
 
+The v2.15 shape-level P2 items (057 priority order) are in the candidate's
+`shapes` block: `person: avatar` (filled avatar actors), `system_boundary:
+header_band` with `palette.system_boundary.band_fill: "#E2E8F0"` (tinted
+header band and padded title chip), `datastore: rounded_rectangle` /
+`cache: rounded_rectangle` (flattened cylinders), and `corner_radius: 10`
+(one shared radius scale for cards and the boundary). Emoji edge markers
+were declined by the consumer and stay unchanged.
+
 It is opt-in only — the default remains the modern style. Draw.io applies
 all tokens; Mermaid/PlantUML/Structurizr emit their usual unsupported-token
 warnings.
@@ -217,6 +246,14 @@ pilot card fits rendered ID lines up to 52 characters; for the pilot's
 `SYS-DATA-PLATFORM…` IDs 340 remains the working value, while 50–73-character
 fixtures should use the formula. At 240 the long IDs wrap mid-token and the
 last stereotype line clips.
+
+**Measured render inset (059):** a real Draw.io export of the anatomy
+candidate places text 14 px inside the card on the left and leaves an inner
+label box of width − 26 px, while the estimate allows `2 × node_padding`
+= 24 px. With the 0.602 em faces the estimate can therefore be 1.5–4 px
+optimistic for the longest lines; the 0.6 em formula is exact for the inner
+box and a 465 px card keeps a 73-character ID safely inside the border
+(flush with the inner box). Add ~4 px when you want a strict margin.
 
 **Over-long tokens and the vertical estimate (057):** a token wider than
 the box counts as one line in the vertical estimate, matching the renderer
