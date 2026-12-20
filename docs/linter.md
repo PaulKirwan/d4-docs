@@ -1,6 +1,6 @@
 # D4 Traceability and Drift Linter Contract
 
-**Status:** Definitive — v2.12.0
+**Status:** Definitive — v2.13.0
 **Date:** 2026-12-05
 **Owner:** Architecture
 **Normative spec:** [specification.md](specification.md)
@@ -358,9 +358,13 @@ budgets to each declared view:
   25/50; viewport hard 2400×1600.
 - A dense view must be legible, split into named views, or rejected with the
   diagnostic. Budgets are overrideable per view (v1.3 view config).
-- `D4-L058` warns when a node or edge label is wider than its box, and since
-  v2.10 also when the estimated wrapped label lines are taller than the box
-  (`lines × line height` at the theme body size).
+- `D4-L058` warns when a node or edge label is wider than its box (v2.13:
+  using each line's rendered font size and reporting the width the label
+  needs, `need ≥ N px vs W px`), and since v2.10 also when the estimated
+  wrapped label lines are taller than the box. Since v2.13 the wrap estimate
+  is shared with the layout's `auto_node_height` (same rendered text and
+  per-part font sizes); a token wider than the box counts as one line,
+  matching the renderer.
 - `D4-L061` fails when an edge label overlaps a node or another edge label. It
   decodes the mxGraph `[-1, 1]` label position to a `[0, 1]` path ratio and
   applies the label offset, so the check matches the Draw.io renderer. Since
@@ -383,7 +387,9 @@ budgets to each declared view:
   compiler-known natural size; per-renderer measurement stays with publisher
   capture scripts. Since v2.7 the canvas includes edge-label boxes (closer
   to published bounds) and the message states it is a geometry-based
-  estimate.
+  estimate. Since v2.13 the hint recommends splitting the view when the theme
+  body size is already 14 px or more (a reader profile is in use), and the
+  reader-profile advice only for smaller body sizes.
 - The hard viewport budget (D4-L057) scales with the theme body size (v2.7):
   2400×1600 at the 12 px default, ×body/12 otherwise, so a reader profile's
   taller rows are not penalized for the type scale itself. Since v2.10 the

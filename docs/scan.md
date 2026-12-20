@@ -22,7 +22,7 @@ annotation trail the model and build agents already maintain.
 
 ## Discovery patterns
 
-- Source and tests: `@arch-id: <ID>`, `@arch-rel: <REL-ID>`.
+- Source, tests and IaC: `@arch-id: <ID>`, `@arch-rel: <REL-ID>`.
 - Terraform: `ArchID = "<ID>"`, `arch_id = "<ID>"`.
 - Kubernetes labels/annotations:
   - `d4.io/arch-id: <ID>`

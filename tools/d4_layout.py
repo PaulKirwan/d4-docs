@@ -20,7 +20,11 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from d4_model import node_parts  # noqa: E402
+from d4_model import (  # noqa: E402
+    estimate_label_height,
+    label_text_lines,
+    node_parts,
+)
 from d4_readability import BUDGETS  # noqa: E402
 
 Point = Tuple[int, int]
@@ -50,32 +54,6 @@ def actor_label_band(entity: Dict[str, Any], body_size: float = 12.0) -> int:
     return int(math.ceil(lines * ACTOR_LINE_HEIGHT * body_size / 12.0))
 
 
-def _wrapped_label_lines(entity: Dict[str, Any], node_width: int,
-                         body_size: float) -> int:
-    """Estimated wrapped lines for a node label at the theme's type scale
-    (same greedy estimate the linter's D4-L058 vertical check uses)."""
-    scale = body_size / 12.0
-    char_width = 6.5 * scale
-    available = max(1.0, node_width - 16.0)
-    total = 0
-    for _, text in node_parts(entity):
-        words = text.split()
-        if not words:
-            total += 1
-            continue
-        current = 0.0
-        total += 1
-        for word in words:
-            width = len(word) * char_width
-            if current and current + char_width + width <= available:
-                current += char_width + width
-            else:
-                if current:
-                    total += 1
-                current = width
-    return total
-
-
 def node_heights(nodes: Sequence[Dict[str, Any]],
                  theme: Optional[Dict[str, Any]],
                  node_height: int,
@@ -93,7 +71,6 @@ def node_heights(nodes: Sequence[Dict[str, Any]],
     auto = bool(tokens.get("auto_node_height"))
     cap_raw = tokens.get("max_node_height")
     cap = int(cap_raw) if cap_raw is not None else None
-    scale = body_size / 12.0
     heights: Dict[str, int] = {}
     for node in nodes:
         height = node_height
@@ -101,8 +78,12 @@ def node_heights(nodes: Sequence[Dict[str, Any]],
             height = max(node_height,
                          ACTOR_GLYPH_HEIGHT + actor_label_band(node, body_size))
         elif auto:
-            lines = _wrapped_label_lines(node, node_width, body_size)
-            needed = int(math.ceil(lines * ACTOR_LINE_HEIGHT * scale)) + 8
+            # v2.13: wrap the same rendered text with the same per-part
+            # sizes as the linter's D4-L058 vertical check.
+            lines = label_text_lines(node, theme)
+            _, needed_height = estimate_label_height(
+                lines, max(1.0, node_width - 16.0))
+            needed = int(math.ceil(needed_height)) + 8
             height = max(node_height, needed)
             if cap is not None:
                 height = min(height, max(node_height, cap))

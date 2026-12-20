@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+from d4_model import estimate_label_height  # noqa: E402
 
 Point = Tuple[float, float]
 
@@ -328,6 +331,25 @@ def _endpoint_text_band(vertex: Vertex, scale: float) -> Optional[Box]:
                width, height)
 
 
+_FONT_SIZE_RE = re.compile(r"font-size:\s*([0-9.]+)px")
+
+
+def _value_lines_with_sizes(value: str,
+                            default_size: float) -> List[Tuple[str, float]]:
+    """Plain label lines with the font size each is rendered at (v2.13).
+
+    Anatomy-theme labels carry inline ``font-size:NNpx`` spans; lines
+    without one use ``default_size`` (the theme body size).
+    """
+    lines: List[Tuple[str, float]] = []
+    for raw in BR_RE.split(value or ""):
+        match = _FONT_SIZE_RE.search(raw)
+        size = float(match.group(1)) if match else default_size
+        for text in _plain_text(raw):
+            lines.append((text, size))
+    return lines
+
+
 def geometry_findings(path: str | Path,
                       max_label_chars: int = 36,
                       body_size: float = 12.0
@@ -343,38 +365,33 @@ def geometry_findings(path: str | Path,
     for vertex in vertices.values():
         if vertex.is_container:
             continue
-        lines = _plain_text(vertex.value)
-        if not lines:
+        sized = _value_lines_with_sizes(vertex.value, body_size)
+        if not sized:
             continue
-        widest = max((len(word) for line in lines for word in line.split()),
-                      default=0)
-        if widest * char_width > vertex.box.width - 16:
+        # v2.13: width check uses each line's own rendered font size and
+        # reports the width the label needs.
+        worst_width = 0.0
+        widest = 0
+        for text, size in sized:
+            cw = 6.5 * size / 12.0
+            words = text.split()
+            word_max = max((len(word) for word in words), default=0)
+            width = word_max * cw
+            if width > worst_width:
+                worst_width = width
+                widest = word_max
+        if worst_width > vertex.box.width - 16:
+            needed_px = int(math.ceil(worst_width + 16))
             findings.append((
                 "D4-L058", "warning",
                 f"{vertex.id}: label is wider than its box "
-                f"({widest} chars vs {int(vertex.box.width)} px)",
+                f"({widest} chars need ≥ {needed_px} px vs "
+                f"{int(vertex.box.width)} px)",
             ))
-        # v2.10: also estimate vertical fit — wrapped label lines against the
-        # box height (review 055: at 14 px a long tech stack wraps past the
-        # node's bottom edge).
+        # v2.10/v2.13: vertical fit — the shared wrap estimate used by the
+        # layout's auto_node_height (identical text and per-part sizes).
         available = max(1.0, vertex.box.width - 16.0)
-        wrapped = 0
-        for line in lines:
-            words = line.split()
-            if not words:
-                wrapped += 1
-                continue
-            current = 0.0
-            wrapped += 1
-            for word in words:
-                word_width = len(word) * char_width
-                if current and current + char_width + word_width <= available:
-                    current += char_width + word_width
-                else:
-                    if current:
-                        wrapped += 1
-                    current = word_width
-        needed = wrapped * 16.0 * scale
+        wrapped, needed = estimate_label_height(sized, available)
         if needed > vertex.box.height:
             findings.append((
                 "D4-L058", "warning",

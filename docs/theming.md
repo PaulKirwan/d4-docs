@@ -80,11 +80,14 @@ inheritance and per-sidecar themes are deferred.
     (`center` default, or `left` for the reader-first anatomy) and the
     horizontal padding applied with left alignment.
   - `node_width` / `node_height` — node box size.
-  - `auto_node_height` / `max_node_height` (v2.12) — when `auto_node_height:
-    true`, each node grows to fit its wrapped label lines (the same greedy
-    estimate the linter's `D4-L058` vertical check uses) and is capped at
-    `max_node_height`, so a long tech stack does not force a project-wide
-    node_height increase that breaches the hard viewport. Default off.
+  - `auto_node_height` / `max_node_height` (v2.12, shared estimator v2.13) —
+    when `auto_node_height: true`, each node grows to fit its wrapped label
+    lines and is capped at `max_node_height`, so a long tech stack does not
+    force a project-wide node_height increase that breaches the hard
+    viewport. The layout and the linter's `D4-L058` vertical check use the
+    same estimator over the same rendered text (bracketed stereotype,
+    emoji-prefixed standards, per-part font sizes on anatomy themes).
+    Default off.
   - `gap_x` / `gap_y` — horizontal and vertical spacing. `gap_y` is also the
     channel height used by edge routing and labels.
   - `boundary_padding` — inner padding of the system/focus boundary.
@@ -97,7 +100,8 @@ inheritance and per-sidecar themes are deferred.
     hard-viewport height budget; if the cap would make the stack taller
     than that, columns are added back so the height budget always wins.
   - `display_width` (v2.6) — the width the diagram is displayed at (for
-    example the documentation content column). Recorded in the provenance
+    example the documentation content column); minimum 1 (`0` is rejected
+    since it would silently disable D4-L062). Recorded in the provenance
     header; the linter evaluates the reader budget against it (D4-L062).
   - `label_max_chars` / `label_max_lines` — edge-label line width and maximum
     lines.
@@ -189,13 +193,23 @@ It is opt-in only — the default remains the modern style. Draw.io applies
 all tokens; Mermaid/PlantUML/Structurizr emit their usual unsupported-token
 warnings.
 
-**Long-ID models (read 056):** the candidate ships the default
-`node_width: 240`. Models with long traceability IDs (for example
-`SYS-DATA-PLATFORM.CNT-…`) need a wider card so the ID does not wrap
-mid-token and the last stereotype line stays inside it — copy the candidate
-into your project and set `layout.node_width: 340` (the pilot's model:
-identical geometry to the modern default there, and `D4-L058` width
-warnings clear; at 240 they do not).
+**Long-ID models (reads 056/057):** the candidate ships the default
+`node_width: 240`. A card must fit its longest unbroken token (the ID has no
+wrap opportunity), so choose:
+
+    node_width ≥ 6.5 × longest ID length + 16 px   (at body_size 12)
+
+scaled by `body_size/12`, and with anatomy tokens use `6.5 × id_size/12` px
+per character for the ID line (at `id_size: 10` that is 5.42 px per
+character — a 73-character ID needs ≥ 412 px). `D4-L058` prints the width a
+label needs (`need ≥ N px vs W px`). For the pilot's `SYS-DATA-PLATFORM…`
+IDs `node_width: 340` is the working value; at 240 the long IDs wrap
+mid-token and the last stereotype line clips.
+
+**Over-long tokens and the vertical estimate (057):** a token wider than
+the box counts as one line in the vertical estimate, matching the renderer
+(which does not wrap an unbroken token). Clear the width warning first —
+`D4-L058` reports both, and the vertical check assumes the width fits.
 
 ## Layout and readability (v1.3)
 

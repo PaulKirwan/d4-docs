@@ -556,3 +556,29 @@ def test_l046_container_is_warned_when_components_are_also_unwired(tmp_path):
     messages = [d["message"] for d in payload["diagnostics"] if d["code"] == "D4-L046"]
     assert any("container SYS-HOLLOW.CNT-APP" in m for m in messages)
     assert any("component SYS-HOLLOW.CNT-APP.CMP-WORKER" in m for m in messages)
+
+
+def test_iac_rel_annotation_is_scanned(tmp_path):
+    """057 item 5: @arch-rel in IaC files counts (was src/tests only)."""
+    work = tmp_path / "iacrel"
+    shutil.copytree(EXAMPLE, work)
+    flows = work / "src" / "flows.go"
+    text = flows.read_text(encoding="utf-8")
+    flows.write_text(
+        text.replace("// @arch-rel: REL-OPERATOR-API-01\n", ""),
+        encoding="utf-8")
+    tests = work / "tests" / "flows_test.go"
+    tests.write_text(
+        tests.read_text(encoding="utf-8").replace(
+            "Test_REL_OPERATOR_API_01_ReviewPaymentExceptions",
+            "Test_ReviewPaymentExceptions"),
+        encoding="utf-8")
+    (work / "iac" / "rel.tf").write_text(
+        '# @arch-rel: REL-OPERATOR-API-01\nresource "null_resource" "x" {}\n',
+        encoding="utf-8")
+    result = lint(work / "system.arch.yaml", tmp_path,
+                  src=work / "src", tests=work / "tests", iac=work / "iac")
+    payload = lint_json(result)
+    assert not any(
+        d["code"] == "D4-L012" and "REL-OPERATOR-API-01" in d["message"]
+        for d in payload["diagnostics"]), payload["diagnostics"]

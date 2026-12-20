@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.12.0.
+"""D4 Multi-Target Compiler (tools/d4_compile.py), v2.13.0.
 
 Implements docs/compiler.md and
 specification.md §3–§5: deterministic rendering of `.arch.yaml` sidecars
@@ -55,6 +55,7 @@ from d4_theme import (  # noqa: E402
 )
 
 from d4_model import (  # noqa: E402
+    anatomy_active,
     DIAG_CODES,
     GENERATOR,
     ModelError,
@@ -672,17 +673,6 @@ def choose_label_position(route, layout, width: float, height: float,
     return 0.5, 0.0, 0.0, True
 
 
-def _anatomy_active(theme: Dict[str, Any]) -> bool:
-    """True when the theme sets the v2.11 anatomy tokens (id_size/id_text/
-    label_align left) that switch Draw.io node labels to styled spans."""
-    typo = theme.get("typography") or {}
-    palette = theme.get("palette") or {}
-    layout = theme.get("layout") or {}
-    return bool(typo.get("id_size") is not None
-                or palette.get("id_text") is not None
-                or layout.get("label_align") == "left")
-
-
 def drawio_html_label(entity: Dict[str, Any],
                       theme: Dict[str, Any]) -> str:
     """Draw.io node label HTML.
@@ -692,7 +682,7 @@ def drawio_html_label(entity: Dict[str, Any],
     ID, the title at ``title_size``/``title_weight``, a muted stereotype and
     standards line — keeping the same four-part content invariant.
     """
-    if not _anatomy_active(theme):
+    if not anatomy_active(theme):
         return html_label(entity, escape=False).replace("<br/>", "<br>")
     typo = theme.get("typography") or {}
     palette = theme.get("palette") or {}

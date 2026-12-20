@@ -14,7 +14,7 @@ import json
 import os
 import re
 import sys
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 # ---------------------------------------------------------------- diagnostics
 
@@ -93,7 +93,7 @@ ID_PATTERNS = {
     "REL": re.compile(r"^REL-[A-Z0-9]+(-[A-Z0-9]+)*-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{2}$"),
 }
 
-VERSION = "2.12.0"
+VERSION = "2.13.0"
 SCHEMA_VERSION = "1.0"
 GENERATOR = f"d4-compiler/{VERSION}"
 SUPPORTED_TARGETS = ("mermaid", "drawio", "plantuml", "structurizr", "markdown", "architecture-index")
@@ -690,6 +690,87 @@ def node_parts(entity: Dict[str, Any]) -> List[Tuple[str, str]]:
     if standards:
         parts.append(("standards", f"Standards: {', '.join(standards)}"))
     return parts
+
+
+LABEL_CHAR_WIDTH = 6.5   # px per char at 12 px body
+LABEL_LINE_HEIGHT = 16.0  # px per line at 12 px body
+
+
+def anatomy_active(theme: Optional[Dict[str, Any]]) -> bool:
+    """True when the theme sets the v2.11 anatomy tokens (id_size, id_text
+    or left alignment) that switch Draw.io node labels to styled spans."""
+    if not theme:
+        return False
+    typo = theme.get("typography") or {}
+    palette = theme.get("palette") or {}
+    layout = theme.get("layout") or {}
+    return bool(typo.get("id_size") is not None
+                or palette.get("id_text") is not None
+                or layout.get("label_align") == "left")
+
+
+def label_text_lines(entity: Dict[str, Any],
+                     theme: Optional[Dict[str, Any]] = None
+                     ) -> List[Tuple[str, float]]:
+    """Rendered label lines with their font sizes (v2.13).
+
+    Mirrors the Draw.io adapter's plain text — the stereotype is bracketed
+    and the standards line is emoji-prefixed — so the layout's height
+    estimate and the linter's D4-L058 check wrap identical text. With
+    anatomy tokens the per-part sizes apply (id_size for ID/standards,
+    title_size for the title, body-1 for the stereotype); otherwise every
+    line is rendered at body_size.
+    """
+    typo = (theme or {}).get("typography") or {}
+    body = float(typo.get("body_size", 12) or 12)
+    anatomy = anatomy_active(theme)
+    id_size = float(typo.get("id_size") or typo.get("code_size", 11) or 11)
+    title_size = float(typo.get("title_size", body) or body)
+    stereotype_size = max(9.0, body - 1.0)
+    out: List[Tuple[str, float]] = []
+    for role, text in node_parts(entity):
+        if role in ("boundary", "id"):
+            out.append((text, id_size if anatomy else body))
+        elif role == "title":
+            out.append((text, title_size if anatomy else body))
+        elif role == "stereotype":
+            out.append((f"[{text}]", stereotype_size if anatomy else body))
+        else:  # standards
+            out.append((f"🏷️ {text}", id_size if anatomy else body))
+    return out
+
+
+def estimate_label_height(lines: Sequence[Tuple[str, float]],
+                          available_width: float) -> Tuple[int, float]:
+    """Greedy wrap estimate shared by layout auto-height and D4-L058.
+
+    Each line wraps at its own font size (char width 6.5 px and line height
+    16 px at 12 px, scaled by size/12). Returns ``(wrapped_lines, height)``.
+    A token wider than the box counts as one line, matching the renderer.
+    """
+    total_lines = 0
+    total_height = 0.0
+    for text, size in lines:
+        scale = float(size) / 12.0
+        char_width = LABEL_CHAR_WIDTH * scale
+        words = text.split()
+        if not words:
+            total_lines += 1
+            total_height += LABEL_LINE_HEIGHT * scale
+            continue
+        current = 0.0
+        wrapped = 1
+        for word in words:
+            width = len(word) * char_width
+            if current and current + char_width + width <= available_width:
+                current += char_width + width
+            else:
+                if current:
+                    wrapped += 1
+                current = width
+        total_lines += wrapped
+        total_height += wrapped * LABEL_LINE_HEIGHT * scale
+    return total_lines, total_height
 
 
 def node_label(entity: Dict[str, Any]) -> str:

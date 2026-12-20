@@ -3646,3 +3646,54 @@ long-ID models need `node_width` guidance.
 - Negative: auto height changes per-node heights only when opted in; with
   `max_node_height` too small the vertical warning can remain by design.
 - Follow-ups: pilot re-verification of candidate v2.12.0; P4 font strategy.
+
+---
+
+## DEC-D4-092 — One shared label-wrap estimator, needed-width diagnostics, and small correctness fixes (v2.13.0)
+
+- **Date:** 2026-12-20
+- **Status:** accepted
+- **Deciders:** Architecture
+- **Traceability:** data-platform verification 057 (items 1–6); v2.13.0
+
+### Context
+
+Independent verification 057 confirmed the v2.12.0 claims on a fresh fixture
+and found six follow-ups: auto-height and D4-L058 wrapped different text
+(the layout used `node_parts`, the linter the bracketed rendered label);
+long-ID guidance was model-specific and D4-L058 did not say how wide the box
+needed to be (and used body width for anatomy ID lines); `display_width: 0`
+silently disabled D4-L062; D4-L062 still recommended a reader profile when
+one was in use; `@arch-rel` in IaC files was not scanned although the
+contract table lists `--iac`; and over-long tokens count as one line in the
+vertical estimate.
+
+### Decision
+
+- `d4_model.label_text_lines(entity, theme)` renders the same plain text the
+  Draw.io adapter emits (bracketed stereotype, emoji standards, per-part
+  font sizes on anatomy themes) and `d4_model.estimate_label_height` is the
+  single greedy wrap estimator used by both layout `auto_node_height` and
+  `D4-L058`'s vertical check (per-line font size from inline `font-size`
+  spans, else the theme body size).
+- `D4-L058` width check uses each line's rendered font size and reports the
+  needed width (`need ≥ N px vs W px`).
+- Theme schema: `layout.display_width` minimum is `1`.
+- `D4-L062` hint: body size ≥ 14 → "split the view"; smaller → the reader
+  profile advice.
+- Linter scans `@arch-rel` in IaC roots as well as src (matching the
+  contract table); tests cover a Terraform `@arch-rel`.
+- `docs/theming.md`: long-ID formula
+  `node_width ≥ 6.5 × longest ID + 16 px` (scaled by body/12; `6.5 ×
+  id_size/12` per char on anatomy themes) and the over-long-token note.
+
+### Consequences
+
+- Positive: auto height and D4-L058 agree exactly; width warnings are
+  actionable; display_width 0 cannot silently skip the reader check; IaC
+  relationship annotations count; docs explain the width/vertical
+  interaction.
+- Negative: per-line size parsing adds mild complexity in geometry; width
+  estimates become slightly smaller on anatomy themes (more accurate).
+- Follow-ups: pilot re-verification of v2.13.0; P4 font metrics (bundled
+  font idea from 057) and the shape-level P2 items remain staged.

@@ -4,6 +4,35 @@ All notable changes to D4 are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] — 2026-12-20
+
+**Status:** released. Tag `v2.13.0`.
+
+The v2.13 release addresses the six follow-ups from data-platform
+independent verification 057. The sidecar schema remains `1.0`.
+
+### Fixed
+
+- **Shared label-wrap estimator (057 item 1):** layout `auto_node_height`
+  and the linter's `D4-L058` vertical check now wrap the same rendered text
+  (bracketed stereotype, emoji standards) with the same per-part font sizes
+  (ID at `id_size`, title at `title_size`, stereotype at body-1) via
+  `d4_model.label_text_lines` + `estimate_label_height`; a capped node no
+  longer warns on a wrap-count mismatch.
+- **`D4-L058` width diagnostics (057 item 2):** the width check uses each
+  line's rendered font size and reports the width the label needs
+  (`need ≥ N px vs W px`).
+- **`display_width: 0` rejected (057 item 3):** schema minimum is `1`, so a
+  theme cannot silently disable `D4-L062`.
+- **`D4-L062` hint (057 item 4):** with a theme body size of 14 px or more
+  the hint recommends splitting the view instead of suggesting a reader
+  profile.
+- **`@arch-rel` in IaC (057 item 5):** relationship annotations are scanned
+  in `--iac` roots as well as src, matching the linter contract table.
+- **Docs (057 item 6):** `docs/theming.md` documents the long-ID formula
+  (`node_width ≥ 6.5 × longest ID + 16 px`, scaled by body/12) and the
+  over-long-token interaction with the vertical estimate.
+
 ## [2.12.0] — 2026-12-19
 
 **Status:** released. Tag `v2.12.0`.
